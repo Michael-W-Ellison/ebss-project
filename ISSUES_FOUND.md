@@ -32567,3 +32567,73 @@ unworn: where they were taken, skin clothing did not change. Skins are
 not what clothing is short of. About five thousand hides come in over
 two years, yet somebody is in a skin garment on about one in thirty of
 the person-days dressed; people dress in linen and cotton.
+
+### 445. Why so few hides are worn: they are left where the beast fell
+
+**Why.** #444 counted about five thousand hides taken off carcasses over
+two years, yet someone was in a skin garment on only about one in thirty
+of the person-days anyone was dressed. Two probes, kept out of the tree,
+followed the hides on the forty worlds, first draw, 720 days, at dfed1ee.
+Every STORE line of all forty runs is the same as in the #443/#444 runs,
+so the probes changed nothing.
+
+**Where the hides go.** 2,552 hides came off carcasses, the same total the
+#444 counter gives for this draw.
+
+| | hides |
+|---|---|
+| went into the hunter's pack | 137 |
+| left on the ground at the kill | 2,415 |
+| of those, by a hunt | 2,180 |
+| of those, by a fight | 235 |
+
+- **The pack is full by weight, not by slot.** A hide weighs 2 kg. Of the
+  465 times hides came off a carcass, the pack had less than 2 kg free in
+  405, too little for even one hide. Its slots were full in none of the
+  465. In 422 of the 465 the pack held 25 kg or more.
+- **What filled those packs.** At the 428 kills where the hides did not
+  all fit, the packs held 16,666 kg between them:
+
+  | | kg | share |
+  |---|---|---|
+  | wood | 3,354 | 20% |
+  | meat, including joints just cut off the same carcass | 2,008 | 12% |
+  | fish | 1,457 | 9% |
+  | fishing net | 1,248 | 7% |
+  | bow | 1,020 | 6% |
+  | stoneware | 702 | 4% |
+  | hand axe | 692 | 4% |
+  | stone | 662 | 4% |
+
+  Tools and gear make up much of the rest: fishing rod 622 kg, lashing
+  608, spear 454, sharpened stick 426, basket 391, bowl 342.
+- **Few are fetched back.** 2,528 hides went onto the ground in all, and
+  92 were picked up again. In 66 cases a hide was dropped during a
+  pick-up of hides. 1,811 weathered away where they lay; this is after a
+  season and a half (`HOW_LONG_A_THING_LIES_THERE`). The other 625 were
+  not followed to an end. In the code, a person stoops for something
+  only if it is on the list of things they are short of
+  (`something_worth_stooping_for`), or if it is a tool.
+- **The hides that are carried are used.** Of the 163 hides that went
+  into any pack, including later pick-ups, garments took 33 (fur hats 22,
+  fur wraps 6, fur coats 5), weaving took 29, scraping to rawhide 21,
+  swaps for lashing 13 and slings 9. Six rotted in a pack. Hides were in
+  someone's pack on 68 of the 393,211 person-days.
+
+**What people wanted.** Somebody wanted more clothing on 62,002 of the
+393,211 person-days (16%). On 37,964 of those they had nothing to pierce
+with. On the other 24,030 they had a tool and no hides. On 61,996 of the
+62,002 there was nothing they could make, and nothing in the pack they
+could put on. People were warm enough (`ENOUGH_INSULATION`) on 6,420
+person-days, so a single plant-fibre cloak is not what stops them
+wanting a coat.
+
+In ten of the forty worlds no hide ever went into a pack.
+
+**What this shows.** Skin clothing is not short of knowledge, of hides
+taken, or of people wanting it. It is short of hides carried. Nineteen
+hides in twenty stay where the beast fell, because the hunter's pack is
+already full, mostly of wood, the same carcass's meat, fish and gear.
+Fewer than one in twenty-five of those hides is ever fetched back. A
+person who wants a coat and has a needle almost never has hides with
+them. Nothing is changed here.
