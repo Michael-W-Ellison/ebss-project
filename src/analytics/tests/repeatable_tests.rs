@@ -715,7 +715,9 @@ fn a_fixed_world_rolls_a_recorded_number_of_times_over_a_whole_year() {
     // from home, by plan or out of curiosity.
     // Up 0.4% to 944,097 for #427: a crop standing by the camp holds its
     // nightly drift, so it sleeps nearer its fields.
-    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 944_097;
+    // Down 4.9% to 898,228 for #446: a hunter whose pack is full puts down
+    // wood where the beast fell to carry its hides home.
+    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 898_228;
 
     let a_year = crate::environment::seasons::PLANNING_PERIODS_PER_YEAR as usize;
     let (_, rolled) = a_world_from(0, a_year);

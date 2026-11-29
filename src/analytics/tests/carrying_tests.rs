@@ -469,3 +469,173 @@ fn what_fits_goes_in_and_the_rest_is_left() {
         "and what did not go in is left where it fell, not lost"
     );
 }
+
+// --------------------------------------------------------------------------
+// Making room for the hides (#446)
+// --------------------------------------------------------------------------
+
+/// A pack packed to the brim with firewood: `pieces` of a kilo each, and
+/// less than a kilo of room left over.
+fn a_pack_full_of_wood(simulation: &mut Simulation) -> u32 {
+    let room = simulation.population.agents[0]
+        .inventory
+        .weight_capacity_remaining();
+    let pieces = room.floor() as u32;
+    assert!(
+        simulation.population.agents[0]
+            .inventory
+            .add_item(InventoryItem::new_with_weight("wood".to_string(), pieces, 1.0)),
+        "the fixture's wood went in"
+    );
+    pieces
+}
+
+fn hides(how_many: u32) -> InventoryItem {
+    InventoryItem::new_with_weight("hides".to_string(), how_many, 2.0)
+}
+
+fn lying_here(simulation: &Simulation, here: &Position, called: &str) -> u32 {
+    simulation
+        .world
+        .what_is_lying_at(here)
+        .iter()
+        .filter(|left| left.item.item_id == called)
+        .map(|left| left.item.quantity)
+        .sum()
+}
+
+/// A hunter whose pack is full of wood puts wood down to carry the hides,
+/// and the wood stays where the beast fell rather than ceasing to exist.
+#[test]
+fn a_hunter_puts_down_wood_to_carry_the_hides() {
+    let mut simulation = one_person();
+    let here = Position::new(25, 25);
+    let wood = a_pack_full_of_wood(&mut simulation);
+    assert!(wood >= 6, "the fixture wants a pack that holds some wood");
+
+    let left = simulation.into_the_pack_or_on_the_ground(0, vec![hides(3)], here);
+
+    let agent = &simulation.population.agents[0];
+    assert_eq!(left, 0, "no hide was left behind");
+    assert_eq!(agent.how_many_i_have("hides"), 3);
+    assert_eq!(
+        agent.how_many_i_have("wood") + lying_here(&simulation, &here, "wood"),
+        wood,
+        "every piece of wood is in the pack or on the grass"
+    );
+    assert!(lying_here(&simulation, &here, "wood") > 0);
+    assert_eq!(
+        simulation.wood_put_down_for_hides,
+        lying_here(&simulation, &here, "wood") as u64
+    );
+}
+
+/// No more wood than the hides need: six kilos of hide is at most six
+/// pieces, and fewer if the pack had a little room already.
+#[test]
+fn only_as_much_wood_as_the_hides_need_is_put_down() {
+    let mut simulation = one_person();
+    let here = Position::new(25, 25);
+    let room_before = {
+        a_pack_full_of_wood(&mut simulation);
+        simulation.population.agents[0]
+            .inventory
+            .weight_capacity_remaining()
+    };
+
+    simulation.into_the_pack_or_on_the_ground(0, vec![hides(3)], here);
+
+    let put_down = lying_here(&simulation, &here, "wood");
+    assert_eq!(put_down, (6.0 - room_before).ceil() as u32);
+    assert!(
+        simulation.population.agents[0]
+            .inventory
+            .weight_capacity_remaining()
+            < 1.0,
+        "one piece fewer would not have carried them"
+    );
+}
+
+/// Wood that would not buy even one hide is kept.
+#[test]
+fn wood_that_will_not_make_room_for_a_hide_is_kept() {
+    let mut simulation = one_person();
+    let here = Position::new(25, 25);
+
+    let room = simulation.population.agents[0]
+        .inventory
+        .weight_capacity_remaining();
+    // Fill it with stone, then a single half-kilo stick on top
+    let stone = ((room - 0.5) / 1.0).floor() as u32;
+    simulation.population.agents[0]
+        .inventory
+        .add_item(InventoryItem::new_with_weight("stone".to_string(), stone, 1.0));
+    simulation.population.agents[0]
+        .inventory
+        .add_item(InventoryItem::new_with_weight("wood".to_string(), 1, 0.5));
+    let spare = simulation.population.agents[0]
+        .inventory
+        .weight_capacity_remaining();
+    assert!(spare + 0.5 < 2.0, "the fixture leaves no room for a hide even with the stick put down");
+
+    let left = simulation.into_the_pack_or_on_the_ground(0, vec![hides(1)], here);
+
+    assert_eq!(left, 1);
+    assert_eq!(simulation.population.agents[0].how_many_i_have("wood"), 1);
+    assert_eq!(lying_here(&simulation, &here, "wood"), 0);
+    assert_eq!(simulation.wood_put_down_for_hides, 0);
+}
+
+/// Wood is put down for hides and nothing else: the meat off the same beast
+/// is left as it always was.
+#[test]
+fn wood_is_not_put_down_for_meat() {
+    let mut simulation = one_person();
+    let here = Position::new(25, 25);
+    let wood = a_pack_full_of_wood(&mut simulation);
+
+    let left = simulation.into_the_pack_or_on_the_ground(
+        0,
+        vec![a_meal(ItemType::Meat, "meat", 5, 2.0, PreparationState::Raw)],
+        here,
+    );
+
+    assert_eq!(left, 5);
+    assert_eq!(simulation.population.agents[0].how_many_i_have("wood"), wood);
+    assert_eq!(lying_here(&simulation, &here, "wood"), 0);
+}
+
+/// When all the wood would carry only some of the hides, the hunter carries
+/// those and leaves the rest, and puts down all the wood to do it.
+#[test]
+fn not_enough_wood_carries_what_it_can() {
+    let mut simulation = one_person();
+    let here = Position::new(25, 25);
+
+    let room = simulation.population.agents[0]
+        .inventory
+        .weight_capacity_remaining();
+    let stone = (room - 4.0).floor() as u32;
+    simulation.population.agents[0]
+        .inventory
+        .add_item(InventoryItem::new_with_weight("stone".to_string(), stone, 1.0));
+    simulation.population.agents[0]
+        .inventory
+        .add_item(InventoryItem::new_with_weight("wood".to_string(), 4, 1.0));
+    let spare = simulation.population.agents[0]
+        .inventory
+        .weight_capacity_remaining();
+    let can_carry = ((spare + 4.0) / 2.0).floor() as u32;
+    assert!(can_carry < 10);
+
+    let left = simulation.into_the_pack_or_on_the_ground(0, vec![hides(10)], here);
+
+    let agent = &simulation.population.agents[0];
+    assert_eq!(agent.how_many_i_have("hides"), can_carry);
+    assert_eq!(left, 10 - can_carry);
+    assert_eq!(agent.how_many_i_have("stone"), stone, "only wood is put down");
+    assert_eq!(
+        agent.how_many_i_have("wood") + lying_here(&simulation, &here, "wood"),
+        4
+    );
+}

@@ -129,6 +129,7 @@ fn zz_discovery_watch() {
     for (what, how_many) in &garment_days {
         println!("STORE garment_days_{what} {how_many}");
     }
+    println!("STORE wood_put_down_for_hides {}", sim.wood_put_down_for_hides);
     for (what, how_many) in &sim.world.skins_off_carcasses {
         println!("STORE skins_{} {how_many}", what.replace(' ', "_"));
     }

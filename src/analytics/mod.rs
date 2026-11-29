@@ -144,6 +144,9 @@ pub struct Simulation {
     /// stayed where it fell. The other half of the waste - see
     /// `into_the_pack_or_on_the_ground`.
     pub what_would_not_fit_in_the_pack: u64,
+    /// Pieces of wood hunters set down where a beast fell to carry its hides
+    /// home instead (`put_down_wood_to_carry`, #446).
+    pub wood_put_down_for_hides: u64,
     /// And how much of that went straight back where it came from.
     ///
     /// Two different things were being added into one counter. A carcass too
@@ -470,6 +473,7 @@ impl Simulation {
             what_anybody_found_out: std::collections::BTreeMap::new(),
             what_anybody_was_told: std::collections::BTreeMap::new(),
             what_would_not_fit_in_the_pack: 0,
+            wood_put_down_for_hides: 0,
             what_went_back_on_the_bush: 0,
             food_items_into_packs: 0,
             what_went_down: std::collections::BTreeMap::new(),
@@ -867,7 +871,20 @@ impl Simulation {
         for item in items {
             // What fits goes in; a slot the pack has no room for at all comes
             // back as nought, and then the whole lot stays where it fell.
-            let fits = self.take_what_fits(agent_index, &item);
+            let mut fits = self.take_what_fits(agent_index, &item);
+
+            // A pack already full of firewood leaves the hides behind, and
+            // nineteen hides in twenty were staying where the beast fell
+            // (#445). Wood is lying about everywhere; a hide is the one thing
+            // a coat is cut from and turns in a week. So the hunter puts down
+            // as much wood as it takes to carry the hides, and no more.
+            if item.item_id == Self::WHAT_A_COAT_IS_CUT_FROM && fits < item.quantity {
+                let mut rest = item.clone();
+                rest.quantity = item.quantity - fits;
+                if self.put_down_wood_to_carry(agent_index, &rest, where_it_fell, turn_now) > 0 {
+                    fits += self.take_what_fits(agent_index, &rest);
+                }
+            }
 
             let over = item.quantity - fits;
             if over > 0 {
@@ -888,6 +905,75 @@ impl Simulation {
         }
 
         left_behind
+    }
+
+    /// What comes off a carcass to be worked into clothing: every skin,
+    /// whatever beast it came off, is "hides" once it is cut away
+    /// (`butchered_item_id`).
+    pub(in crate::analytics) const WHAT_A_COAT_IS_CUT_FROM: &'static str = "hides";
+
+    /// What the hunter will set down to make room, and leave where it is.
+    pub(in crate::analytics) const WHAT_IS_LYING_ABOUT_ANYWAY: &'static str = "wood";
+
+    /// Set down enough wood, where the beast fell, to carry as many of these
+    /// as it will make room for. Returns how many pieces were put down.
+    ///
+    /// Only what buys a whole one: wood put down for half a hide is wood
+    /// left in the grass for nothing. If all the wood in the pack would not
+    /// make room for even one, none of it is put down.
+    pub(in crate::analytics) fn put_down_wood_to_carry(
+        &mut self,
+        agent_index: usize,
+        wanted: &crate::agents::InventoryItem,
+        where_it_fell: crate::world::Position,
+        turn_now: u32,
+    ) -> u32 {
+        let wood = Self::WHAT_IS_LYING_ABOUT_ANYWAY;
+        let inventory = &self.population.agents[agent_index].inventory;
+
+        let Some(carried) = inventory.get_item(wood) else {
+            return 0;
+        };
+        let each_piece = carried.what_one_of_them_weighs();
+        let each_wanted = wanted.what_one_of_them_weighs();
+        if each_piece <= 0.0 || each_wanted <= 0.0 {
+            return 0;
+        }
+
+        let pieces = carried.quantity;
+        let room = inventory.weight_capacity_remaining();
+        let would_carry = |put_down: u32| {
+            (((room + put_down as f32 * each_piece) / each_wanted).floor() as u32).min(wanted.quantity)
+        };
+
+        let most = would_carry(pieces);
+        if most == 0 {
+            return 0;
+        }
+
+        // The fewest pieces that carry as many as all of them would
+        let mut put_down = (((most as f32 * each_wanted - room) / each_piece).ceil().max(0.0) as u32)
+            .min(pieces);
+        while put_down > 0 && would_carry(put_down - 1) >= most {
+            put_down -= 1;
+        }
+        while put_down < pieces && would_carry(put_down) < most {
+            put_down += 1;
+        }
+        if put_down == 0 {
+            return 0;
+        }
+
+        let Some(set_down) = self.population.agents[agent_index]
+            .inventory
+            .remove_item(wood, put_down)
+        else {
+            return 0;
+        };
+        self.world.somebody_left_this(set_down, where_it_fell, turn_now);
+        self.wood_put_down_for_hides = self.wood_put_down_for_hides.saturating_add(put_down as u64);
+
+        put_down
     }
 
     /// What one piece off a carcass weighs - a joint, a hide, a horn - in
@@ -2137,6 +2223,7 @@ impl Simulation {
             what_anybody_found_out: std::collections::BTreeMap::new(),
             what_anybody_was_told: std::collections::BTreeMap::new(),
             what_would_not_fit_in_the_pack: 0,
+            wood_put_down_for_hides: 0,
             what_went_back_on_the_bush: 0,
             food_items_into_packs: 0,
             what_went_down: std::collections::BTreeMap::new(),
