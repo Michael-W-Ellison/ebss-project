@@ -32690,7 +32690,7 @@ world-draw, person-days wasting are 180 under #443 and 138 under #446.
 
 In smooth 19 the two histories part on day 39, and only 20 pieces of
 wood were put down there in the two years. The people starved with the
-camp's stores full: about 12,400 put by on day 450 under #446, against
+camp's stores full: 12,371 put by on day 450 under #446, against
 12,542 under #443, where nobody went hungry. Three of the seven died
 together 14 cells from their hearth, the rest at or near it. Why they
 did not eat what was put by is not traced here.
