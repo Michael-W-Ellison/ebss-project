@@ -32711,7 +32711,7 @@ their reserve, days 360 to 480:
   said yes.
 - `something_out_of_the_store` offered each of them a walk to a pit every
   day. None of them took anything out of a pit.
-- Each made 50 to 310 Moves and 4 to 28 FleeFroms a day. They swung
+- Most days each made 50 to 310 Moves and up to 28 FleeFroms. They swung
   between about 25 and about 14 cells from their hearth, 1 to 3 paces
   from a pit at the far end of the swing and about 30 at the near end.
 - The seventh was a baby. It died on day 469, at its parents' pit, which
