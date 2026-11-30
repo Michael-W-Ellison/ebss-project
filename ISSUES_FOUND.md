@@ -32694,3 +32694,57 @@ camp's stores full: 12,371 put by on day 450 under #446, against
 12,542 under #443, where nobody went hungry. Three of the seven died
 together 14 cells from their hearth, the rest at or near it. Why they
 did not eat what was put by is not traced here.
+
+### 447. Why they starved beside full stores: a bear's ground, and "starving" that never came
+
+**Why.** Under #446, seven people in one world-draw (smooth 19, first
+draw) died of hunger on days 411 to 469 with the pits full. Two probes,
+kept out of the tree, reran that world-draw at 2791ab1. They print the
+same seven deaths on the same days, so they follow the same history.
+
+**What the hungry were doing.** A daily line for everybody under 0.6 of
+their reserve, days 360 to 480:
+
+- All seven remembered 61 pits with food in them, and the nearest real
+  pit with food held 79 to 190 units.
+- The six adults had room in their packs, and `could_i_take_another_handful`
+  said yes.
+- `something_out_of_the_store` offered each of them a walk to a pit every
+  day. None of them took anything out of a pit.
+- Each made 50 to 310 Moves and 4 to 28 FleeFroms a day. They swung
+  between about 25 and about 14 cells from their hearth, 1 to 3 paces
+  from a pit at the far end of the swing and about 30 at the near end.
+- The seventh was a baby. It died on day 469, at its parents' pit, which
+  held food. A small child is fed through its parent's body.
+
+**Turn by turn.** The first to die (e58a6d5e) was followed through his
+last 16 days, 768 turns:
+
+- On 516 turns the first thing he did was the store's own walk to the
+  pit at (456, 609). On 389 of them the walk ended "Stopped short of the
+  Bear's ground", one cell off the pit. That message came 2,856 times in
+  the 16 days, often 30 times in one turn. Every refusal he met was a
+  bear's.
+- He stood on the pit on 6 turns. Each time the store offered `PickUp`,
+  and each time he moved off instead, Safety pressing hardest.
+- He ate from his pack 36 times, a root or two at a time.
+
+**Why the starving exemption did not apply.** A walk stops short of a
+beast's ground (`does_this_one_stop_short`, #372) unless the walker is
+starving or nearly out of water. `is_starving` asks for an empty stomach
+*and* an empty gut, as well as three days of the reserve gone. A root or
+two a day keeps the gut from emptying. The six adults were wasting
+(`is_wasting`, under half their reserve and losing health) for 15, 20,
+25, 26, 28 and 40 days, 154 person-days in all, and were starving on
+three of them. The first died with his reserve at 0.00 and had not been
+starving on any day of the last sixteen.
+
+Two more things keep him at the one pit. The walk is refused as a
+success, so the store branch is decided again and offers the same walk.
+And the store branch stops at the first remembered pit that offers
+anything (`what_this_pit_offers`), so it never sends him to the next
+pit he remembered, 31 to 34 paces off.
+
+Nothing is changed here. In the #443 history of this world-draw nobody
+went hungry. The change in #446 parts the two histories on day 39, and
+this is a different history, not the hides.
