@@ -32637,3 +32637,60 @@ already full, mostly of wood, the same carcass's meat, fish and gear.
 Fewer than one in twenty-five of those hides is ever fetched back. A
 person who wants a coat and has a needle almost never has hides with
 them. Nothing is changed here.
+
+### 446. A hunter puts down wood to carry the hides
+
+**Why.** #445: 2,415 of 2,552 hides were left where the beast fell, nearly
+always because the pack was full by weight, and wood was the heaviest
+thing in those packs.
+
+**Change.** In `into_the_pack_or_on_the_ground`, when the hides off a kill
+will not all fit, the hunter sets down the fewest pieces of wood that
+carry as many hides as all the wood in the pack would
+(`put_down_wood_to_carry`). The wood goes on the ground where the beast
+fell, like anything else left there. Nothing but wood is put down, only
+for hides, and wood that would not make room for one whole hide is kept.
+Counted as `wood_put_down_for_hides`. Five tests in `carrying_tests.rs`.
+The year's dice count for seed 0 goes from 944,097 to 898,228
+(`repeatable_tests.rs`); the rest of the suite passes.
+
+**Measured.** The forty worlds, two draws each, 720 days, #443 against
+#446 (2791ab1), paired by world-draw. No world-draw is line-identical.
+
+| | #443 | #446 | up / down | t |
+|---|---|---|---|---|
+| pieces of wood put down for hides | 0 | 1,740 | 80 / 0 | +13.01 |
+| person-days in a skin garment | 3,731 | 24,879 | 62 / 2 | +10.05 |
+| garment-days in fur | 3,914 | 29,733 | 61 / 3 | +9.22 |
+| garment-days in leather | 642 | 1,521 | 4 / 1 | +1.15 |
+| garment-days in rawhide | 0 | 297 | 3 / 0 | +1.59 |
+| garment-days in bark | 4,097 | 9,077 | 35 / 16 | +3.65 |
+| garment-days in linen | 75,310 | 70,161 | 34 / 40 | -1.52 |
+| garment-days in cotton | 43,908 | 40,430 | 34 / 32 | -1.15 |
+| person-days dressed | 118,140 | 133,501 | 56 / 23 | +4.58 |
+| person-days chilly | 120,129 | 113,731 | 20 / 59 | -4.08 |
+| hides off carcasses, cows | 327 | 164 | 6 / 14 | -2.32 |
+| granaries built | 148 | 190 | 40 / 14 | +3.16 |
+| alive at day 720 | 1,343 | 1,345 | | |
+| deaths | 6 | 13 | | |
+
+Somebody wore a skin garment in 64 of the 80 world-draws, against 20.
+
+Of roughly a hundred STORE counts compared, a few others reach |t| of 2
+to 2.5 (rotted +2.45, hard births 41 to 63 +2.31, couplings tried 301
+to 228 -2.27, stores lined -2.26); with that many counts, some that
+size are expected by chance alone.
+
+**A famine in one world.** All six deaths under #443 and six of the
+thirteen under #446 are in childbirth. The other seven are of hunger, all
+in one world-draw (smooth 19, first draw), on days 411 to 469; that
+world-draw ends with 9 alive against 18. No hunger death appears in any
+of the 26 earlier sets of forty runs kept from #436 on. Outside that
+world-draw, person-days wasting are 180 under #443 and 138 under #446.
+
+In smooth 19 the two histories part on day 39, and only 20 pieces of
+wood were put down there in the two years. The people starved with the
+camp's stores full: about 12,400 put by on day 450 under #446, against
+12,542 under #443, where nobody went hungry. Three of the seven died
+together 14 cells from their hearth, the rest at or near it. Why they
+did not eat what was put by is not traced here.
