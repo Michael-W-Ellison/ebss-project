@@ -481,9 +481,21 @@ impl Simulation {
     /// And the same at the water: on smooth seed 24 two people died of thirst
     /// walking at a stream three cells off a thousand times a day, a boar's
     /// ground between them and it.
+    ///
+    /// **And somebody losing health to hunger, starving or not.** Starving
+    /// (`Physiology::is_starving`) wants an empty gut, and a root or two a day
+    /// out of the pack keeps a gut from emptying while the reserve runs out.
+    /// Six people on smooth seed 19 wasted for 15 to 40 days each, a bear's
+    /// ground over the pit the store sent them to, and read as starving on
+    /// three of those 154 days between them; the first died with nothing
+    /// left of his reserve, stopped one cell off the pit 389 times (#447).
+    /// A body that is eating itself (`Physiology::is_wasting`) takes the
+    /// chance as a starving one does.
     pub(in crate::analytics) fn does_this_one_stop_short(&self, agent_index: usize, here: (i32, i32), there: (i32, i32)) -> bool {
         let body = &self.population.agents[agent_index].state;
-        let desperate = body.is_starving() || body.physiology.hydration <= Self::DESPERATE_FOR_WATER;
+        let desperate = body.is_starving()
+            || body.physiology.is_wasting()
+            || body.physiology.hydration <= Self::DESPERATE_FOR_WATER;
         !desperate && self.walks_into_a_beasts_ground(here, there)
     }
 

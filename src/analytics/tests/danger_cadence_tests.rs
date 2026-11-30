@@ -535,6 +535,34 @@ fn somebody_starving_walks_into_a_beasts_ground() {
     assert!(apart <= Simulation::A_BEASTS_GROUND, "a starving man stopped {apart} paces off, short of his supper");
 }
 
+/// And somebody losing health to hunger who is not starving, because a root
+/// a day keeps their gut from emptying: six people wasted for weeks a cell
+/// off a pit under a bear's ground and starved there (#447).
+#[test]
+fn somebody_wasting_walks_into_a_beasts_ground() {
+    let mut simulation = one_person_beside("boar", 30);
+    simulation.population.agents[0].state.health = 100.0;
+    {
+        let body = &mut simulation.population.agents[0].state.physiology;
+        body.reserve = body.reserve_capacity * 0.2;
+        body.eat(1.0, 1.0);
+    }
+    assert!(simulation.population.agents[0].state.physiology.is_wasting());
+    assert!(
+        !simulation.population.agents[0].state.is_starving(),
+        "the fixture wants a body with something in it, which is not starving"
+    );
+    let boar = simulation.world.animals.get_all()[0].position;
+    simulation.population.agents[0].state.position = (boar.0 - 10, boar.1, 0);
+    simulation.execute_action(
+        &crate::environment::Action::Move { target: (boar.0 + 1, boar.1, 0) },
+        0,
+    );
+    let here = simulation.population.agents[0].state.position;
+    let apart = (here.0 - boar.0).abs().max((here.1 - boar.1).abs());
+    assert!(apart <= Simulation::A_BEASTS_GROUND, "a man eating himself stopped {apart} paces off, short of his supper");
+}
+
 /// And somebody down to the last of their water, for the same reason: two
 /// people died of thirst three cells from a stream with a boar's ground
 /// between (#376).
