@@ -32765,8 +32765,7 @@ starving) and fails without the change.
 with its #446 run.
 
 - 79 of the 80 world-draws are unchanged in every `STORE` count and in
-  births, deaths and the living. Nobody else was wasting beside a
-  beast's ground.
+  births, deaths and the living.
 - The one that changed is smooth seed 19, first draw, the world of #447:
 
   | | #446 | #448 |
@@ -32778,10 +32777,8 @@ with its #446 run.
   | Beasts struck by day | 0 | 5 |
   | Blows a call would have spared | 0 | 3 |
 
-- The one death is e58a6d5e, the first to starve in #446. He died on day
-  441 of "a blow" (40.7 of his ledger; hunger 17.2). Walking in where the
-  bear charges is now the price of reaching the pit, and once it was
-  paid by the weakest man there.
+- The one death is e58a6d5e, the first to starve in #446. They died on
+  day 441 of "a blow" (40.7 of their ledger; hunger 17.2).
 - Across all 80: deaths 13 → 7 (hunger 7 → 0, a blow 0 → 1, childbirth
   6 → 6); alive at day 720 1,345 → 1,353; person-days wasting 473 → 197.
 - The fixed-seed dice count did not change (898,228).
