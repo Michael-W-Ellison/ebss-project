@@ -32782,3 +32782,81 @@ with its #446 run.
 - Across all 80: deaths 13 → 7 (hunger 7 → 0, a blow 0 → 1, childbirth
   6 → 6); alive at day 720 1,345 → 1,353; person-days wasting 473 → 197.
 - The fixed-seed dice count did not change (898,228).
+
+### 449. How the blow that killed e58a6d5e happened
+
+A trace of smooth seed 19, first draw, at b34eabe. Each beast's charge
+and blow was logged, the person's health once a day from day 379, and
+every turn and act on days 393–397, 420–424 and 428–440. Days are
+counted as in the `HURT` and `DEATH` lines. The run gave the same
+history as the #448 measurement: the same three bear blows and the
+same death on day 441.
+
+**It was three blows, not one.** All three were struck by the same bear
+for driving them off its ground, and none was a hunting strike:
+
+| Day | Where | Landed | Health |
+|---|---|---|---|
+| 397 | (453, 607) | 30.0 of 30; broke a limb, bled 4.0 | 87.5 → 57.5 |
+| 424 | (456, 609), on the pit | 16.6 of 30 | 55.7 → 39.2 |
+| 432 | (456, 609), on the pit | 16.8 of 30 | 30.7 → 14.0 |
+
+After the third blow their health went 9.8, 9.1, 6.5, 5.0, 4.5, 4.1,
+3.7, 2.0 and 0.2 at the end of each day, and they died on day 441. At
+death the ledger held a blow 40.8, illness 18.0, hunger 17.1, a wound
+9.9 and less from six other things. "A blow" is the largest share, so
+it is the cause.
+
+**The bear never moved.** Each time it was seen, from day 377 to day
+444, it stood at (454, 609), two cells from the pit at (456, 609), so
+the pit was inside its ground. On 365 of the 366 watched turns it was
+seen it was `Attacking`, the state a beast takes when it stands its
+ground against what it sees (`what_the_beasts_make_of_us`). It hunted
+nobody: in 444 days no beast in this world rolled to strike a person
+from hunger.
+
+**How a blow lands.** A beast first comes at somebody in its ground and
+stops short (a warning). It strikes, one time in four
+(`HOW_OFTEN_IT_CHARGES` = 0.25), only somebody it has already warned in
+the last half hour who is in its ground again. Each blow came the same
+way. They walked in, were warned, ran about 19 cells, and walked
+straight back within the half hour:
+
+- Day 397: warned at minute 571,770. Back at 571,800, already warned,
+  and the roll missed. Warned again at 571,860, back at 571,890, and
+  struck.
+- Day 424: warned and struck in the same half hour on the pit.
+- Day 432: they walked onto the pit four times that day and ran on
+  arriving each time. On the fourth they were warned while on it, and
+  coming back the next half hour they were struck.
+
+**They walked in and got nothing.** On the watched days they were on
+the pit 193 times:
+
+- On 168 they arrived during a turn. The next act was `FleeFrom` 143
+  times; 22 times the turn ended there; and there was one each of
+  `PickUp`, `Eat` and `Gather`.
+- On 25 turns they began on the pit, with the store offering `PickUp`.
+  They did `FleeFrom` 20 times, `Freeze` twice, `Move` twice and `Wait`
+  once, and never `PickUp`.
+
+Their one take from that pit was 12 dried legumes on day 396, the day
+before the first blow.
+
+**The exemption went on and off with the reserve.** #448 lets a walker
+into a beast's ground only while they are wasting. Their reserve sat
+near the line, at 0.49 to 0.51 of capacity around day 397 and 0.50
+around day 424, so it went on and off. While they were not wasting,
+every walk stopped short: 1,908 times on the watched days, all of them
+while not wasting. All 219 flights from the bear's ground came while
+they were wasting.
+
+**Afterwards.** From day 435 they were at (445, 587) and (447, 585),
+about 25 cells from the bear. They took food out of a pit there seven
+times on days 436–440, by then at 5.0 health or less.
+
+Nothing is changed here. Under #448, wasting is what lets them reach
+the bear's pit, but once there, running from the bear wins over taking
+food. So the walk brings warnings and blows and almost no food. And a
+bear that stands its ground against the people it sees stays on the
+same cell for as long as they keep coming.
