@@ -32748,3 +32748,40 @@ pit he remembered, 31 to 34 paces off.
 Nothing is changed here. In the #443 history of this world-draw nobody
 went hungry. The change in #446 parts the two histories on day 39, and
 this is a different history, not the hides.
+
+### 448. Somebody wasting walks into a beast's ground
+
+**Change.** `does_this_one_stop_short` now lets a walker into a beast's
+ground when they are wasting (`is_wasting`, under half their reserve and
+losing health), as well as when they are starving or nearly out of
+water. In #447 six people on smooth seed 19 wasted for 15 to 40 days
+without ever counting as starving, because a root or two a day kept
+their guts from emptying, and a bear's ground kept them one cell off a
+pit that held food. The test `somebody_wasting_walks_into_a_beasts_ground`
+sets up that case (reserve at a fifth, a little in the gut, not
+starving) and fails without the change.
+
+**Measured.** 40 worlds × 2 draws, 720 days, farming on, each paired
+with its #446 run.
+
+- 79 of the 80 world-draws are unchanged in every `STORE` count and in
+  births, deaths and the living. Nobody else was wasting beside a
+  beast's ground.
+- The one that changed is smooth seed 19, first draw, the world of #447:
+
+  | | #446 | #448 |
+  |---|---|---|
+  | Deaths | 7, all hunger (days 411–469) | 1, a blow (day 441) |
+  | Births | 4 | 6 |
+  | Alive at day 720 | 9 | 17 |
+  | Person-days wasting | 335 | 59 |
+  | Beasts struck by day | 0 | 5 |
+  | Blows a call would have spared | 0 | 3 |
+
+- The one death is e58a6d5e, the first to starve in #446. He died on day
+  441 of "a blow" (40.7 of his ledger; hunger 17.2). Walking in where the
+  bear charges is now the price of reaching the pit, and once it was
+  paid by the weakest man there.
+- Across all 80: deaths 13 → 7 (hunger 7 → 0, a blow 0 → 1, childbirth
+  6 → 6); alive at day 720 1,345 → 1,353; person-days wasting 473 → 197.
+- The fixed-seed dice count did not change (898,228).
