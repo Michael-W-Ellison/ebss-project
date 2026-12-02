@@ -32860,3 +32860,48 @@ the bear's pit, but once there, running from the bear wins over taking
 food. So the walk brings warnings and blows and almost no food. And a
 bear that stands its ground against the people it sees stays on the
 same cell for as long as they keep coming.
+
+### 450. Someone desperate grabs the food before they run
+
+After #449, a person who is starving or wasting, standing on a pit
+that has food in it, makes one `PickUp` before running from a beast:
+a day's food for their household (e3a72de). It happens at most once
+every half hour, so they then run. Only running gives way; freezing,
+fighting and standing over one of their own happen as before. "Starving
+or wasting" is the same test that lets them into a beast's ground
+under #448, now one shared function (`too_hungry_to_turn_back`). The
+new counter `food_grabbed_before_running` counts the grabs.
+
+**Measured** on the same 80 world-draws as #448 (40 worlds, two draws,
+720 days, farming on), each paired with its #448 run:
+
+- 79 of the 80 gave exactly the same history: every counter, death
+  and survivor matched, and nobody grabbed.
+- Only smooth seed 19, first draw, changed. There were 3 grabs.
+
+| Smooth 19, first draw | #448 | #450 |
+|---|---|---|
+| Blows from beasts by day | 5 | 2 |
+| Blows a warning call would have spared | 3 | 0 |
+| Warnings from beasts by day | 103 | 61 |
+| Days spent wasting | 59 | 35 |
+| Beasts driven off | 10 | 4 |
+| Births | 6 | 5 |
+| Deaths | 1 (a blow) | 0 |
+| Alive on day 720 | 17 | 17 |
+
+The person traced in #449 (e58a6d5e) took the same first blow on day
+397 (30.0, health 87.5) and no other blow afterwards. They were alive
+on day 720. The only other blow that day was struck on day 458 (16.6)
+against bab99b4d, who was struck on day 456 under #448.
+
+Over all 80 world-draws:
+
+- Deaths fell from 7 to 6: the one death from a blow is gone, and
+  childbirth stays at 6.
+- 1,353 were alive on day 720 under both.
+- Days spent wasting fell from 197 to 173; blows from beasts by day
+  from 56 to 53; blows a warning call would have spared from 12 to 9.
+
+All of the change comes from that one world-draw, so this is one case,
+not a measured trend.
