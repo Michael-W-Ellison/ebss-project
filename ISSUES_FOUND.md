@@ -32892,8 +32892,9 @@ new counter `food_grabbed_before_running` counts the grabs.
 
 The person traced in #449 (e58a6d5e) took the same first blow on day
 397 (30.0, health 87.5) and no other blow afterwards. They were alive
-on day 720. The only other blow that day was struck on day 458 (16.6)
-against bab99b4d, who was struck on day 456 under #448.
+on day 720. The only other blow in this world-draw landed on day 458
+(16.6), on bab99b4d. Under #448, bab99b4d and one other person were
+each struck on day 456.
 
 Over all 80 world-draws:
 
