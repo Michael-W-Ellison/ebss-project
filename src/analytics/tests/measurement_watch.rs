@@ -238,6 +238,7 @@ fn zz_discovery_watch() {
         ("calls_raised", sim.world.calls_raised),
         ("heard_a_call", sim.world.heard_a_call),
         ("blows_a_call_would_have_spared", sim.world.blows_a_call_would_have_spared),
+        ("food_grabbed_before_running", sim.world.food_grabbed_before_running),
         ("ways_weighed_by_the_hand", sim.ways_weighed_by_the_hand.get()),
         ("better_hands_seen", sim.world.better_hands_seen),
         ("stores_reckoned_by_tally", sim.stores_reckoned_by_tally.get()),

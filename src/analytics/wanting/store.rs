@@ -1539,3 +1539,44 @@ impl Simulation {
     /// How much salt it takes to keep one lot of food.
     pub(in crate::analytics) const WHAT_IT_TAKES_TO_SALT_A_LOT: u32 = 1;
 }
+
+impl Simulation {
+    /// Somebody desperate for food, standing on a pit with food in it, takes
+    /// some before they run from the beast.
+    ///
+    /// Losing health to hunger, a person walks into a beast's ground for the
+    /// store (#448), and on arriving runs from what is there: on smooth seed
+    /// 19 a man was on a pit under a bear's ground 193 times, ran on arriving
+    /// 143 of them, never took from it on the 25 turns he began on it, and
+    /// took from it once in all. He walked back within the half hour each
+    /// time, which is what the bear strikes, and was struck three times and
+    /// died of it (#449).
+    ///
+    /// So the run waits on one `PickUp`: what the store offers somebody short
+    /// of a proper meal and standing on the pit, which is a day's food for
+    /// their household. One, because somebody who has taken from a store in
+    /// the last half hour runs. Only a run (`FleeFrom`) gives way: covering
+    /// up, fighting and standing over one's own are left as they are.
+    pub(in crate::analytics) fn grab_it_and_run(&mut self, agent_index: usize, action: Action) -> Action {
+        if !matches!(action, Action::FleeFrom { .. }) {
+            return action;
+        }
+        let agent = &self.population.agents[agent_index];
+        let just_took_some = agent.took_from_the_store_at.is_some_and(|at| {
+            self.current_turn.saturating_sub(at) <= crate::environment::seasons::MINUTES_PER_TURN
+        });
+        if agent.state.life_stage == crate::agents::LifeStage::Infant
+            || just_took_some
+            || !Self::too_hungry_to_turn_back(&agent.state)
+        {
+            return action;
+        }
+        match self.something_out_of_the_store(agent, agent.state.position) {
+            Some(grab @ Action::PickUp { .. }) => {
+                self.world.food_grabbed_before_running += 1;
+                grab
+            }
+            _ => action,
+        }
+    }
+}

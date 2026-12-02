@@ -493,10 +493,15 @@ impl Simulation {
     /// chance as a starving one does.
     pub(in crate::analytics) fn does_this_one_stop_short(&self, agent_index: usize, here: (i32, i32), there: (i32, i32)) -> bool {
         let body = &self.population.agents[agent_index].state;
-        let desperate = body.is_starving()
-            || body.physiology.is_wasting()
+        let desperate = Self::too_hungry_to_turn_back(body)
             || body.physiology.hydration <= Self::DESPERATE_FOR_WATER;
         !desperate && self.walks_into_a_beasts_ground(here, there)
+    }
+
+    /// Hungry enough to take a chance with a beast for food: starving, or
+    /// losing health to hunger (#448).
+    pub(in crate::analytics) fn too_hungry_to_turn_back(body: &crate::agents::AgentState) -> bool {
+        body.is_starving() || body.physiology.is_wasting()
     }
 
     /// How low the water in a body has to run before its owner walks past a

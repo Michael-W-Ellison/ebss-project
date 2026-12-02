@@ -658,3 +658,86 @@ fn freezing_whole_is_not_rest() {
     assert!(done.energy_cost > 0.0);
     assert_eq!(simulation.population.agents[0].state.energy, 0.0);
 }
+
+/// A bear beside a person standing on a pit of food, and the person losing
+/// health to hunger with nothing to eat about them: the bear's pit on smooth
+/// seed 19 (#449).
+fn wasting_on_a_pit_beside_a_bear() -> Simulation {
+    use crate::agents::InventoryItem;
+    use crate::world::{Belongs, Pit, Position};
+
+    let mut simulation = one_person_beside("bear", 30);
+    simulation.population.agents[0].state.life_stage = LifeStage::Adult;
+    simulation.world.climate.calendar.day_of_year = 340;
+    {
+        let body = &mut simulation.population.agents[0].state.physiology;
+        body.reserve = body.reserve_capacity * 0.2;
+    }
+    assert!(simulation.population.agents[0].state.physiology.is_wasting());
+    let ids: Vec<String> = simulation.population.agents[0].inventory.get_all_items().keys().cloned().collect();
+    for id in ids {
+        let n = simulation.population.agents[0].inventory.get_item(&id).map(|it| it.quantity).unwrap_or(0);
+        simulation.population.agents[0].inventory.remove_item(&id, n);
+    }
+
+    let here = simulation.population.agents[0].state.position;
+    let mut buried = InventoryItem::new_with_weight("food".to_string(), 150, 0.5);
+    buried.food_data = simulation.food_database.create_food_data(&crate::world::ItemType::Food, 0);
+    let mut pit = Pit { gnawed: 0, last_opened: None,
+        where_it_is: Position::new(here.0, here.1),
+        holds: Vec::new(),
+        covered: true,
+        dug: 0,
+        belongs: Belongs::ToNobody,
+    };
+    pit.put_in(buried);
+    simulation.world.pits.push(pit);
+    simulation.population.agents[0].memory.remember_how_much_is_there(
+        crate::core::memory::SpatialMemoryType::Storage,
+        here,
+        150,
+    );
+    simulation
+}
+
+/// Somebody losing health to hunger, on a pit with food in it, takes some
+/// before running from the bear. On smooth seed 19 a man walked onto a pit
+/// under a bear's ground 193 times and took from it once, running each time
+/// and coming back within the half hour to be struck (#449).
+#[test]
+fn somebody_desperate_grabs_the_food_before_they_run() {
+    let mut simulation = wasting_on_a_pit_beside_a_bear();
+    let bear = simulation.world.animals.get_all()[0].position;
+    let run = crate::environment::Action::FleeFrom { away_from: (bear.0, bear.1, 0) };
+
+    let done = simulation.grab_it_and_run(0, run.clone());
+    assert!(matches!(done, crate::environment::Action::PickUp { .. }), "they ran from a full pit: {done:?}");
+
+    // And with it in the pack, the next decision is the run.
+    let result = simulation.execute_action(&done, 0);
+    assert!(result.success, "the grab failed: {:?}", result.message);
+    let then = simulation.grab_it_and_run(0, run);
+    assert!(matches!(then, crate::environment::Action::FleeFrom { .. }), "they stayed for more: {then:?}");
+}
+
+/// Somebody not losing health to hunger runs as before.
+#[test]
+fn somebody_fed_runs_from_the_pit() {
+    let mut simulation = wasting_on_a_pit_beside_a_bear();
+    {
+        let body = &mut simulation.population.agents[0].state.physiology;
+        body.reserve = body.reserve_capacity * 0.9;
+    }
+    let bear = simulation.world.animals.get_all()[0].position;
+    let run = crate::environment::Action::FleeFrom { away_from: (bear.0, bear.1, 0) };
+    let done = simulation.grab_it_and_run(0, run);
+    assert!(matches!(done, crate::environment::Action::FleeFrom { .. }), "somebody fed stopped to dig: {done:?}");
+}
+
+/// Only a run gives way to the grab: covering up is left alone.
+#[test]
+fn covering_up_is_not_given_up_for_the_pit() {
+    let mut simulation = wasting_on_a_pit_beside_a_bear();
+    let done = simulation.grab_it_and_run(0, crate::environment::Action::Freeze);
+    assert!(matches!(done, crate::environment::Action::Freeze), "{done:?}");
+}

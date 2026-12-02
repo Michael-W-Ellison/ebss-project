@@ -450,6 +450,10 @@ pub struct World {
     pub heard_a_call: u64,
     #[serde(default)]
     pub blows_a_call_would_have_spared: u64,
+    /// Food taken out of a pit by somebody desperate before they ran from a
+    /// beast (#450).
+    #[serde(default)]
+    pub food_grabbed_before_running: u64,
     #[serde(default)]
     pub better_hands_seen: u64,
     #[serde(default)]
@@ -2203,6 +2207,7 @@ impl World {
             calls_raised: 0,
             heard_a_call: 0,
             blows_a_call_would_have_spared: 0,
+            food_grabbed_before_running: 0,
             better_hands_seen: 0,
             fields_sown_thin: 0,
             fields_sown_thick: 0,

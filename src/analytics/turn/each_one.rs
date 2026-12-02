@@ -885,6 +885,10 @@ impl Simulation {
         // agent can finish - see `Errand`.
         let action = self.stick_to_the_errand(agent_index, action, running_away);
 
+        // Somebody desperate for food, on a pit with some in it, takes it
+        // before they run (#450).
+        let action = self.grab_it_and_run(agent_index, action);
+
         // A wound bleeding, one's own or somebody's near, before anything
         // but running for it - the night included (#351).
         let action = self.what_a_wound_asks(agent_index, action, running_away);
