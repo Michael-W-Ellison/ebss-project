@@ -32989,3 +32989,66 @@ time they ran.
   twice in an hour.
 
 Nothing is changed here.
+
+### 452. Somebody too hungry to turn back does not hunt a beast that holds its ground
+
+After #451, `fit_to_take_it_on` turns down a beast that holds its
+ground (`would_it_charge`: a bear, a boar, a mammoth) for anybody who
+is starving or wasting (`too_hungry_to_turn_back`, the same test that
+lets them into a beast's ground under #448) (bc53fe6). The ground stays
+open to them for food and water, but not for a fight with whatever
+keeps it. The check is made when a hunt is chosen and again when it is
+made, so a hunt already under way is called off too. Fed, they hunt the
+same beasts as before. Wasting, they still hunt a deer or a seal. Two
+tests cover this (`hunting_tests.rs`).
+
+**Measured** on the same 80 world-draws as #450 (40 worlds, two draws,
+720 days, farming on), each paired with its #450 run:
+
+- 77 of the 80 gave byte-for-byte the same output.
+- In two, scattered seed 15 and smooth seed 7 (first draw each), only
+  `ways_weighed_by_the_hand` moved: 52,311 → 52,309 and
+  61,182 → 61,184. It counts how often a way of getting food was
+  weighed against the hand's skill (`roles.rs`). Every other line,
+  every death and every survivor matched, so nobody did anything
+  differently.
+- Only smooth seed 19, first draw, changed. Its output matches the
+  #450 run line for line up to day 458, the day traced in #451.
+
+On day 458 bab99b4d no longer hunts the bear, and both blows of that
+day (16.6 when the hunt turned, 16.6 when the bear struck) are gone.
+They were alive on day 720 and took no blow from a beast all run.
+
+From there the world-draw takes a different course:
+
+| Smooth 19, first draw | #450 | #452 |
+|---|---|---|
+| Blows from beasts by day | 2 | 1 |
+| Warnings from beasts by day | 61 | 59 |
+| Days spent wasting | 35 | 32 |
+| Times a beast ran somebody down | 0 | 7 |
+| Births | 5 | 6 |
+| Deaths | 0 | 0 |
+| Alive on day 720 | 17 | 18 |
+
+The one blow left is e58a6d5e's on day 397 (30.0), before the two runs
+part. The seven times somebody was run down came after they parted:
+two polar bears six times from day 594, a lion once on day 679. Under
+#450 neither polar bear came within 30 cells of anybody on days
+590–600. Under #452 they did from day 594. On day 607 one of them
+caught c8fa8ad9 with no energy left to run. Cornered, they fought it
+and took 35 (health 99.9 → 64.9). They lived. This is no hunt, and no
+beast holding its ground. It came 149 days after the runs parted and is
+part of the different course the world-draw took, not of this rule.
+
+Over all 80 world-draws:
+
+- Deaths stayed at 6, all in childbirth.
+- Alive on day 720 rose from 1,353 to 1,354; births from 399 to 400.
+- Days spent wasting fell from 173 to 170; blows from beasts by day
+  from 53 to 52; warnings by day from 560 to 558.
+- Blows a warning call would have spared stayed at 9, and food grabbed
+  before running at 3.
+
+All of the change comes from that one world-draw, so this is one case,
+not a measured trend.
