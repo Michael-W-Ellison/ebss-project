@@ -33035,11 +33035,12 @@ The one blow left is e58a6d5e's on day 397 (30.0), before the two runs
 part. The seven times somebody was run down came after they parted:
 two polar bears six times from day 594, a lion once on day 679. Under
 #450 neither polar bear came within 30 cells of anybody on days
-590–600. Under #452 they did from day 594. On day 607 one of them
-caught c8fa8ad9 with no energy left to run. Cornered, they fought it
-and took 35 (health 99.9 → 64.9). They lived. This is no hunt, and no
-beast holding its ground. It came 149 days after the runs parted and is
-part of the different course the world-draw took, not of this rule.
+590–600. Under #452 they did from day 594. On day 607 c8fa8ad9, with no
+energy left to run, fought one of them and took 35 (health
+99.9 → 64.9). They lived. This is no hunt, and no beast holding its
+ground. It came 149 days after the runs parted and is part of the
+different course the world-draw took, not of this rule. #453 traces
+it: the bear did not come at them; they walked onto its cell.
 
 Over all 80 world-draws:
 
@@ -33052,3 +33053,77 @@ Over all 80 world-draws:
 
 All of the change comes from that one world-draw, so this is one case,
 not a measured trend.
+
+### 453. Why c8fa8ad9 fought a polar bear on day 607
+
+Traced in smooth seed 19, first draw, under #452 (bc53fe6). The trace
+build adds only lines to the log; every HURT line it gave through day
+607 matches the measured run's. Days are counted as in the HURT lines,
+and the half hours of a day as 00:00 to 23:30.
+
+**The bear did not come at them.** Polar bear 20e17f16 stood at
+(432, 591) from the end of day 605. That is 5 cells from c8fa8ad9's
+hearth at (435, 586). It was fed (hunger 0.06 of its most), and its
+state named somebody else (b6bd22f5). It never struck c8fa8ad9. The 35
+they took came in a fight they started.
+
+**They were fed.** From 12:30 to 20:00 their reserve stood at 0.97 to
+0.99. They were neither starving nor wasting, and Curiosity was the
+drive pressing hardest.
+
+**Ten days marked as run down.** A polar bear ran them down on day 597
+(`chased_by`). The mark goes only once no polar bear is within the
+distance one runs somebody down (`run_down_by_it_already`). One stayed
+within it, and on day 607 they were still marked. While marked, a
+decision to run from that bear becomes "run down, walks on": they go
+about their business at a walk (#437).
+
+**Day 607:**
+
+1. Until 12:00 they were at (434, 607) and decided once a half hour.
+   Their energy fell from 99.5 to 68.3, about 1.4 a half hour.
+2. At 12:30 they set off for their hearth. The walk stopped at
+   (434, 599), 8 cells from the bear. They drank and tried to gather
+   wood with a full pack.
+3. From 15:00 they decided a minute at a time
+   (`something_is_after_me`), 20 to 30 actions a half hour. Their
+   walks toward the hearth stopped at (434, 594), 3 cells from the
+   bear, and they went back and forth between (434, 594) and
+   (434, 596). The log does not record which check stopped those
+   walks.
+4. Nearly every action was a `Gather` of food. With no room in the
+   pack, each one ate an item where they stood (`getting.rs`), at an
+   energy cost of 10. From 15:00 to 19:30 they did it 182 times.
+5. Each one-minute decision adds the whole energy cost of its action
+   to the half hour's effort (`effort_this_turn`), and the half hour
+   is charged as that much work. Their energy fell by 20 to 30 every
+   half hour. Each 10-turn sleep, taken in one minute, gave back 22.5.
+   At 19:30 the charge for the half hour before took them from 29.9 to
+   0.
+6. At 19:30, with 4.4 energy after a rest, they walked from
+   (434, 594) onto the bear's own cell, (432, 591), and drank there.
+   They slept back up to 19.0 and ate where they stood 24 more times.
+7. At 20:00 the charge took them from 19.0 to 0.0. With nothing left
+   (`could_i_run_at_all` needs more than 1.0), they could not run.
+   The bear was a thing they could not face, so the threat tree came
+   out "cornered, so fights". "Run down, walks on" replaces only a
+   run, so it did not apply. They fought the bear with a bow from
+   where they stood. The first exchange beat it back. In the second
+   it got the better of them: 35 of 35, health 99.9 → 64.9.
+8. They covered up and stayed by the bear for the rest of the day.
+   Health was 63.7 at its end.
+
+They lived.
+
+**So the fight came from three rules together:**
+
+- On the minute clock, each one-minute decision is charged a whole
+  half hour's cost of its action. Eating where they stand costs 10, so
+  30 of them in a half hour cost 300. Sleep is credited the same way.
+- Somebody fed, with a full pack, picks food 20 to 30 times a half
+  hour and eats it where they stand.
+- With their energy at or below 1.0, somebody who cannot face a beast
+  turns on it: "cornered, so fights". This holds even when the beast
+  has let them go and they would otherwise walk on.
+
+Nothing is changed here.
