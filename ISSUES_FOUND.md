@@ -32969,10 +32969,11 @@ ground, the walk to start a fight with the beast included (#448).
 4. The meat hunt was still worth most, 126. They walked back onto the
    bear's cell. The bear had warned them half an hour before, so it
    struck: 16.6 landed of 30, health 80.5 → 64.0. They ran again.
-5. Twice more they set out at the bear or at the pit at (449, 601).
-   Both times they ran when they reached (457, 609).
-6. In the sixth half hour after the blow, they reached the pit at
-   (449, 601) and took 12 dried legumes.
+5. Four more times they set out, once at the bear and three times at
+   the pit at (449, 601). Each time they ran when they reached
+   (457, 609).
+6. Four hours after the blow they reached the pit at (449, 601) and
+   took 12 dried legumes.
 
 They lived. #450's grab played no part: they were not on a pit any
 time they ran.
