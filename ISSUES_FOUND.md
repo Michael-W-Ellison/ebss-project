@@ -33080,9 +33080,10 @@ about their business at a walk (#437).
 
 **Day 607:**
 
-1. Until 12:00 they were at (434, 607) and decided once a half hour.
-   Their energy fell from 99.5 to 68.3, about 1.4 a half hour.
-2. At 12:30 they set off for their hearth. The walk stopped at
+1. From 00:00 to 12:00 they were at (434, 607) and decided once a
+   half hour. Their energy fell from 99.5 to 68.3, about 1.3 a half
+   hour.
+2. At 12:00 they set off for their hearth. The walk stopped at
    (434, 599), 8 cells from the bear. They drank and tried to gather
    wood with a full pack.
 3. From 15:00 they decided a minute at a time
@@ -33093,7 +33094,8 @@ about their business at a walk (#437).
    walks.
 4. Nearly every action was a `Gather` of food. With no room in the
    pack, each one ate an item where they stood (`getting.rs`), at an
-   energy cost of 10. From 15:00 to 19:30 they did it 182 times.
+   energy cost of 10. From 15:00 to the fight at 20:00 they did it 182
+   times.
 5. Each one-minute decision adds the whole energy cost of its action
    to the half hour's effort (`effort_this_turn`), and the half hour
    is charged as that much work. Their energy fell by 20 to 30 every
@@ -33102,7 +33104,8 @@ about their business at a walk (#437).
    0.
 6. At 19:30, with 4.4 energy after a rest, they walked from
    (434, 594) onto the bear's own cell, (432, 591), and drank there.
-   They slept back up to 19.0 and ate where they stood 24 more times.
+   They slept back up to 19.0 and, with the other eats of that half
+   hour, ate where they stood 26 times.
 7. At 20:00 the charge took them from 19.0 to 0.0. With nothing left
    (`could_i_run_at_all` needs more than 1.0), they could not run.
    The bear was a thing they could not face, so the threat tree came
