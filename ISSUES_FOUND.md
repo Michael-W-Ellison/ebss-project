@@ -32906,3 +32906,84 @@ Over all 80 world-draws:
 
 All of the change comes from that one world-draw, so this is one case,
 not a measured trend.
+
+### 451. Why the bear struck bab99b4d on day 458
+
+A trace of smooth seed 19, first draw, at b9ffc7a (the #450 code), with
+the #449 probes pointed at bab99b4d. Everyone's warnings and blows from
+beasts were logged, bab99b4d's turns and acts on days 448–457 and 458,
+and the bears within 40 cells once a day. Days are counted as in the
+`HURT` and `DEATH` lines. The run gave the same history as the #450
+measurement: the same blow on day 458, 16.6 landed of 30, health 80.5
+→ 64.0, at (454, 609).
+
+**It was the same bear, on the same cell.** Bear 48f6c427 stood at
+(454, 609) on every day logged here, days 429–457, holding its ground
+against whoever came near (`Attacking`), with its hunger between 0.05
+and 0.15 of its most. That is the bear and the cell of #449: its blow
+on day 397 landed two cells away, and it stood there on 365 of the 366
+turns watched then.
+
+**bab99b4d lived and worked beside it.**
+
+- Their field was at (457, 611), three cells from the bear, one cell
+  outside its ground.
+- Their fish traps were at (441, 602), on the far side of it.
+
+On days 448–457 their walks stopped short of the bear's ground 805
+times. 736 of them were walks to (442, 602), beside the traps; 12 were
+walks to the bear's own cell.
+
+**What they wanted was the bear's meat.** On days 452 and 458 their
+state was logged every turn:
+
+- They had not eaten meat for 47 days on day 452 and for 52 on day
+  458, so they craved it (`craves_meat`).
+- They wanted no skins (`wants_to_hunt` false).
+- They carried a bow.
+- On all 48 turns of each day, the meat hunt worth most within sight
+  (`the_best_prey_to_eat`) was this bear. It was worth between 20 and
+  199 in the foraging coin, and positive on every turn.
+
+The bear can be hunted:
+
+- It keeps its ground and does not hunt people, so
+  `one_that_hunts_people` does not rule it out.
+- `fit_to_take_it_on` passed: they had a hunting tool, and health of
+  80 or more against its blow of 30.
+
+On day 452 they walked at the bear's cell 13 times, and every walk
+stopped short at its ground. By day 457 they had less than half their
+reserve left, so they were wasting (`is_wasting`). From then on
+`does_this_one_stop_short` let every walk they made into a beast's
+ground, the walk to start a fight with the beast included (#448).
+
+**Day 458, each half hour:**
+
+1. At (440, 601), wasting, they ate fish from their pack.
+2. They walked from (440, 601) onto the bear's cell and threw at it.
+   The throw missed and the bear turned on them for 17.
+3. The bear warned them, on its own cell. They pressed on the wound
+   twice and ran 22 cells to (476, 609). Health was 80.7.
+4. The meat hunt was still worth most, 126. They walked back onto the
+   bear's cell. The bear had warned them half an hour before, so it
+   struck: 16.6 landed of 30, health 80.5 → 64.0. They ran again.
+5. Twice more they set out at the bear or at the pit at (449, 601).
+   Both times they ran when they reached (457, 609).
+6. In the sixth half hour after the blow, they reached the pit at
+   (449, 601) and took 12 dried legumes.
+
+They lived. #450's grab played no part: they were not on a pit any
+time they ran.
+
+**So the blow came from two rules together:**
+
+- A meat hunt can pick a beast that keeps its ground, when the hunter
+  has a weapon and the health for one blow.
+- Under #448, the exception that lets someone wasting walk into a
+  beast's ground covers every walk, not only a walk to food or water.
+  Until day 457 the stop-short rule had kept this hunter off the bear.
+  The day after they began wasting, they walked straight onto it,
+  twice in an hour.
+
+Nothing is changed here.
