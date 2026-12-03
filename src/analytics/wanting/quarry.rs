@@ -105,6 +105,23 @@ impl Simulation {
             return false;
         }
 
+        // Nor a beast that holds its ground (`would_it_charge`), for somebody
+        // too hungry to turn back from one (`too_hungry_to_turn_back`).
+        //
+        // That hunger is what lets them walk into a beast's ground at all
+        // (#448), so the walk to start the fight goes through as readily as
+        // the walk to the food. On smooth seed 19 a hunter with a bow had
+        // stopped short of a bear's ground 805 times in ten days, 12 of them
+        // walking at the bear itself for its meat. The day after they began
+        // wasting they walked onto its cell, missed, and took 17 from it;
+        // half an hour later they walked back on and it struck them for 16.6
+        // more (#451). The ground is let open for food and water, not for a
+        // fight with whatever keeps it.
+        if Self::would_it_charge(species) && Self::too_hungry_to_turn_back(&agent.state)
+        {
+            return false;
+        }
+
         // And for a body that could take the blow it is inviting.
         //
         // The reactive half of this has always been asked:

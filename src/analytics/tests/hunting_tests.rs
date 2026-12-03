@@ -818,3 +818,78 @@ fn a_hunt_at_a_lion_is_refused_where_it_is_made() {
     assert_eq!(lion.current_health, whole, "the lion was struck");
     assert_eq!(simulation.population.agents[0].state.health, 100.0, "the hunter was struck");
 }
+
+/// Somebody wasting leaves a beast that holds its ground alone, armed and
+/// whole or not (#451).
+///
+/// Wasting is what lets them walk into a beast's ground (#448), so a hunt at
+/// the beast itself went straight in: on smooth seed 19 a hunter with a bow,
+/// the day after they began wasting, walked onto a bear's cell for its meat
+/// and was struck twice in an hour. The same hunter fed still goes after the
+/// bear, and wasting still goes after a deer and a seal: only the beasts that
+/// keep their ground are turned down.
+#[test]
+fn somebody_wasting_leaves_a_beast_that_holds_its_ground_alone() {
+    let waste = |simulation: &mut Simulation| {
+        let body = &mut simulation.population.agents[0].state.physiology;
+        body.reserve = body.reserve_capacity * 0.3;
+        assert!(body.is_wasting(), "the fixture should be wasting");
+    };
+
+    let simulation = an_armed_hunter_among(&[("bear", (30, 31))]);
+    let bear = simulation.world.animals.get_all()[0].clone();
+    assert!(
+        simulation.worth_hunting(&simulation.population.agents[0], &bear),
+        "fed, the armed hunter goes after the bear"
+    );
+
+    let mut simulation = an_armed_hunter_among(&[("bear", (30, 31))]);
+    waste(&mut simulation);
+    let bear = simulation.world.animals.get_all()[0].clone();
+    let species = simulation.world.animals.get_species("bear").unwrap();
+    assert!(Simulation::would_it_charge(species), "a bear holds its ground");
+    assert!(
+        !simulation.worth_hunting(&simulation.population.agents[0], &bear),
+        "somebody wasting went after a bear"
+    );
+    let hunter = &simulation.population.agents[0];
+    let here = hunter.state.position;
+    assert!(simulation.the_best_prey_to_eat(hunter, here, 8).is_none(), "the bear was chosen for supper");
+
+    for kind in ["deer", "seal"] {
+        let mut simulation = an_armed_hunter_among(&[(kind, (30, 31))]);
+        waste(&mut simulation);
+        let beast = simulation.world.animals.get_all()[0].clone();
+        let species = simulation.world.animals.get_species(kind).unwrap();
+        assert!(!Simulation::would_it_charge(species), "a {kind} does not hold its ground");
+        assert!(
+            simulation.worth_hunting(&simulation.population.agents[0], &beast),
+            "somebody wasting should still go after a {kind}"
+        );
+    }
+}
+
+/// And a hunt at one is refused where it is made, however it was chosen.
+/// Nothing is thrown, and neither the hunter nor the bear is hurt.
+#[test]
+fn a_hunt_at_a_bear_by_somebody_wasting_is_refused_where_it_is_made() {
+    let mut simulation = an_armed_hunter_among(&[("bear", (30, 31))]);
+    {
+        let body = &mut simulation.population.agents[0].state.physiology;
+        body.reserve = body.reserve_capacity * 0.3;
+    }
+    let bear = simulation.world.animals.get_all()[0].id;
+    let whole = simulation.world.animals.get(&bear).unwrap().current_health;
+
+    for _ in 0..20 {
+        simulation.population.agents[0].busy_until = 0;
+        let result = simulation.execute_action(&Action::Hunt { animal_id: bear, weapon: None }, 0);
+        assert!(
+            !result.success && result.message.as_deref().is_some_and(|said| said.starts_with("Not fit")),
+            "a hunt at a bear by somebody wasting went ahead: {:?}",
+            result.message
+        );
+    }
+    assert_eq!(simulation.world.animals.get(&bear).unwrap().current_health, whole, "the bear was struck");
+    assert_eq!(simulation.population.agents[0].state.health, 100.0, "the hunter was struck");
+}
