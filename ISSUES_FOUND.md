@@ -32941,9 +32941,10 @@ state was logged every turn:
   458, so they craved it (`craves_meat`).
 - They wanted no skins (`wants_to_hunt` false).
 - They carried a bow.
-- On all 48 turns of each day, the meat hunt worth most within sight
-  (`the_best_prey_to_eat`) was this bear. It was worth between 20 and
-  199 in the foraging coin, and positive on every turn.
+- On 29 of the 48 turns of day 452 and 19 of day 458, the meat hunt
+  worth most within sight (`the_best_prey_to_eat`) was this bear. It
+  was worth between 5.2 and 199 in the foraging coin. On the other
+  turns nothing in sight was worth a hunt.
 
 The bear can be hunted:
 
