@@ -33130,3 +33130,80 @@ They lived.
   has let them go and they would otherwise walk on.
 
 Nothing is changed here.
+
+### 454. An action decided on the minute clock is charged for its minute
+
+The first of #453's three rules is changed (ae0da5c). Somebody with a
+threat at hand decides minute by minute (`something_is_after_me`), and
+each of those decisions was charged its action's whole half-hour cost.
+Now an action's cost is weighted by its share of the half hour
+(`its_share_of_the_half_hour`): the minutes left in the half hour over
+30 on the minute clock, and 1 otherwise. So 30 one-minute decisions
+cost what one half-hour decision does, and the half-hour clock is
+charged exactly as before. Walking was already charged by the minute
+and is unchanged.
+
+Tests (`danger_cadence_tests.rs`):
+
+- The share is the whole of it on the half-hour clock, 1/30 with one
+  minute left on the minute clock, and nothing with none left.
+- Somebody a polar bear has run down, with it three cells off, covers
+  up 30 times in a half hour. That half hour is now charged 0.5, one
+  half hour of covering up. Before the change it was charged 15. The
+  test fails without the change.
+
+`somebody_run_down_is_not_kept_down_by_a_lion_lying_beside_them`
+(`chase_tests.rs`) assumed the lion would be gone within 12 half hours.
+On the new dice it squared up to them three times first and left a
+little later. The test now checks what its comment says it checks:
+they cover up only in a half hour when the lion stands over them, and
+are not kept down all 12. It passes on the old dice and the new.
+
+Dice counts (`repeatable_tests.rs`): seed 4242 over 120 turns, 6,765 →
+6,714; seed 0 over a year, 898,228 → 960,424 (up 6.9%).
+
+**Measured** on the same 80 world-draws as #452 (40 worlds, two draws,
+720 days, farming on), each paired with its #452 run. The dice change
+from the first day, so all 80 take a different course, and no single
+day can be set beside its #452 counterpart. This includes day 607 in
+smooth seed 19: in the #454 run no polar bear struck anybody there.
+
+What the change was for:
+
+| Over all 80 | #452 | #454 |
+|---|---|---|
+| People cornered with no energy to run ("cornered, so fights") | 9, in 8 world-draws | 0 |
+| Decisions made that way | 31 | 0 |
+| Decisions "beaten down and cornered, covers up" | 924 | 0 |
+| Decisions made run down and covering up | 21,180 | 26,796 |
+| … with energy under 10 | 1,264, in 9 world-draws | 0 |
+| … mean energy at them | 69.0 | 87.3 |
+
+Somebody run down still covers up, but no longer wears themselves out
+doing it, so nobody was left with nothing to run on.
+
+The rest moved within what two draws of 40 worlds can tell apart (t is
+the paired t over the 80, worlds up / worlds down):
+
+| Over all 80 | #452 | #454 | Up / down | t |
+|---|---|---|---|---|
+| Times a beast ran somebody down | 450 | 541 | 30 / 29 | 0.66 |
+| Blows from beasts by day | 52 | 66 | 27 / 16 | 0.72 |
+| Blows from beasts by night | 16 | 7 | 4 / 8 | −1.49 |
+| Warnings from beasts by day | 558 | 434 | 29 / 40 | −1.23 |
+| Warnings from beasts by night | 305 | 227 | 29 / 34 | −1.05 |
+| Fights with a beast holding its ground | 51 | 31 | 13 / 20 | −1.72 |
+| Days spent wasting | 170 | 150 | 15 / 12 | −0.22 |
+| Blows a warning call would have spared | 9 | 6 | 2 / 2 | −0.54 |
+| Food grabbed before running | 3 | 0 | 0 / 1 | −1.00 |
+| Mothers lost in childbirth | 6 | 8 | 8 / 6 | 0.53 |
+
+Births stayed at 400. Alive on day 720 went from 1,354 to 1,352.
+Every death in both was in childbirth (6 and 8).
+
+Not changed: a one-minute sleep is still credited a whole half hour's
+sleep (#453's first rule, the credit side). #453's other two rules are
+not changed either: somebody fed with a full pack still eats where
+they stand 20 to 30 times a half hour, and somebody with energy at or
+below 1.0 is still "cornered, so fights" though the beast has let them
+go. In these runs nobody's energy got that low while run down.
