@@ -721,7 +721,9 @@ fn a_fixed_world_rolls_a_recorded_number_of_times_over_a_whole_year() {
     // wood where the beast fell to carry its hides home.
     // Up 6.9% to 960,424 for #454: an action decided on the minute clock is
     // charged for the minute it has, not for a whole half hour.
-    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 960_424;
+    // Down 2.5% to 936,047 for #455: a sleep decided on the minute clock
+    // gives back the minute it has and holds the sleeper only that minute.
+    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 936_047;
 
     let a_year = crate::environment::seasons::PLANNING_PERIODS_PER_YEAR as usize;
     let (_, rolled) = a_world_from(0, a_year);
