@@ -286,6 +286,29 @@ impl Simulation {
         })
     }
 
+    /// What share of the half hour an action has, which is the share of
+    /// its cost it is charged: the whole of it on the half-hour clock, and on
+    /// the minute clock the minute it has.
+    ///
+    /// The verb matrix prices a half hour of a thing, and every decision used
+    /// to be charged the whole price, whatever minutes it took. Somebody on
+    /// the minute clock decides thirty times a half hour, so they were
+    /// charged thirty half hours of work in one. A fed person with a full
+    /// pack and a polar bear in sight ate where they stood 182 times in five
+    /// hours at 10 apiece, their energy fell by 20 to 30 a half hour, and at
+    /// nothing they could not run and turned on the bear (#453).
+    ///
+    /// Only walking takes minutes off the half hour while it is done, and a
+    /// walk is charged by the minute already (`walking`), so the minutes left
+    /// when an action begins are the minutes it has.
+    pub(in crate::analytics) fn its_share_of_the_half_hour(state: &crate::agents::AgentState) -> f32 {
+        if state.deciding_by_the_minute {
+            (state.minutes_left_this_turn / crate::environment::seasons::MINUTES_PER_TURN as f32).clamp(0.0, 1.0)
+        } else {
+            1.0
+        }
+    }
+
     /// Fewer minutes than this left of the half hour is not enough to start
     /// anything on.
     pub(in crate::analytics) const TIME_ENOUGH_TO_DO_SOMETHING: f32 = 2.0;
@@ -430,6 +453,7 @@ impl Simulation {
             // How this turn's need gets answered is said by whatever answers
             // it, this turn - see `Agent::by_what_way`.
             self.population.agents[agent_index].by_what_way = None;
+            let its_share = Self::its_share_of_the_half_hour(&self.population.agents[agent_index].state);
             let action_result = self.execute_action(&action, agent_index);
 
             // A move of camp proposed while deciding is carried out only if
@@ -467,6 +491,7 @@ impl Simulation {
                 agent_id,
                 drive_type,
                 is_plan_action,
+                its_share,
             );
 
             self.look_in_at_the_storehouse(agent_index);
@@ -964,14 +989,17 @@ impl Simulation {
         agent_id: uuid::Uuid,
         drive_type: DriveType,
         is_plan_action: bool,
+        its_share: f32,
     ) {
         // What the turn's work cost is what the body burned doing it.
         // A body walking and digging burns and sweats faster than one
         // asleep, which is the whole of "increased physical activity
         // should increase the rate at which hunger and thirst
         // increase". The action matrix already prices this.
+        //
+        // For the minutes it took (`its_share_of_the_half_hour`).
         self.population.agents[agent_index].state.effort_this_turn +=
-            action_result.energy_cost;
+            action_result.energy_cost * its_share;
 
         // A refusal is counted; a spoiled attempt is not. The work began and
         // went wrong, which costs the turn and the makings - see

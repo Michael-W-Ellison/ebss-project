@@ -272,7 +272,9 @@ fn a_fixed_world_rolls_a_recorded_number_of_times() {
     // Down to 6,765 for #411: a tool is made once to see it, spare tools go
     // on the grass to make room, nobody walks to a pit their pack cannot
     // take from, and a whole fish counts as something to eat.
-    const WHAT_SEED_4242_ROLLS_IN_120_TURNS: u64 = 6_765;
+    // Down to 6,714 for #454: an action decided on the minute clock is
+    // charged for the minute it has, not for a whole half hour.
+    const WHAT_SEED_4242_ROLLS_IN_120_TURNS: u64 = 6_714;
 
     let (_, rolled) = a_world_from(4_242, LONG_ENOUGH_TO_TELL);
 
@@ -717,7 +719,9 @@ fn a_fixed_world_rolls_a_recorded_number_of_times_over_a_whole_year() {
     // nightly drift, so it sleeps nearer its fields.
     // Down 4.9% to 898,228 for #446: a hunter whose pack is full puts down
     // wood where the beast fell to carry its hides home.
-    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 898_228;
+    // Up 6.9% to 960,424 for #454: an action decided on the minute clock is
+    // charged for the minute it has, not for a whole half hour.
+    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 960_424;
 
     let a_year = crate::environment::seasons::PLANNING_PERIODS_PER_YEAR as usize;
     let (_, rolled) = a_world_from(0, a_year);

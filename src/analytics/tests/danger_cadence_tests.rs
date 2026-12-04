@@ -741,3 +741,75 @@ fn covering_up_is_not_given_up_for_the_pit() {
     let done = simulation.grab_it_and_run(0, crate::environment::Action::Freeze);
     assert!(matches!(done, crate::environment::Action::Freeze), "{done:?}");
 }
+
+/// On the half-hour clock an action is charged the whole of its price, the
+/// half hour it is priced at, after a walk as before it.
+#[test]
+fn the_half_hour_clock_charges_an_action_whole() {
+    let simulation = one_person_alone();
+    let mut state = simulation.population.agents[0].state.clone();
+    state.deciding_by_the_minute = false;
+    state.minutes_left_this_turn = MINUTES_PER_TURN as f32;
+    assert_eq!(Simulation::its_share_of_the_half_hour(&state), 1.0);
+    state.minutes_left_this_turn = 12.0;
+    assert_eq!(Simulation::its_share_of_the_half_hour(&state), 1.0);
+}
+
+/// On the minute clock an action is charged for the minute it has (#453).
+#[test]
+fn the_minute_clock_charges_an_action_its_minute() {
+    let simulation = one_person_alone();
+    let mut state = simulation.population.agents[0].state.clone();
+    state.deciding_by_the_minute = true;
+    state.minutes_left_this_turn = 1.0;
+    let share = Simulation::its_share_of_the_half_hour(&state);
+    assert!((share - 1.0 / MINUTES_PER_TURN as f32).abs() < 1e-6, "{share}");
+    state.minutes_left_this_turn = 0.0;
+    assert_eq!(Simulation::its_share_of_the_half_hour(&state), 0.0);
+}
+
+/// Somebody a polar bear has run down, with it three paces off: they cover
+/// up a minute at a time for as long as it is there (#437).
+fn run_down_beside_a_polar_bear() -> Simulation {
+    let mut world = an_empty_country();
+    world.spawn_animal("polar_bear".to_string(), (30, 33)).expect("it should spawn");
+    let mut population = Population::new();
+    population.spawn_agent(AgentConfig::default());
+    let mut simulation = Simulation::new(world, population);
+    let agent = &mut simulation.population.agents[0];
+    agent.state.position = (30, 30, 0);
+    agent.state.now_this_many_years_old(30);
+    agent.state.chased_by = Some("polar_bear".to_string());
+    agent.state.chased_at = Some(0);
+    simulation
+}
+
+/// A half hour taken a minute at a time is charged as one half hour of what
+/// was done in it, not one for every minute. Thirty minutes covered up are a
+/// half hour of covering up; they were charged as thirty (#453).
+#[test]
+fn a_half_hour_decided_by_the_minute_is_charged_as_one() {
+    let a_half_hour_covered_up = run_down_beside_a_polar_bear()
+        .execute_action(&crate::environment::Action::Freeze, 0)
+        .energy_cost;
+    assert!(a_half_hour_covered_up > 0.0);
+
+    let mut simulation = run_down_beside_a_polar_bear();
+    let mut seen = false;
+    for _ in 0..4 {
+        let minutes = simulation.minutes_spent_in_danger;
+        let froze = simulation.actions_taken.get("Freeze").copied().unwrap_or(0);
+        simulation.take_a_turn();
+        let minutes = simulation.minutes_spent_in_danger - minutes;
+        let froze = simulation.actions_taken.get("Freeze").copied().unwrap_or(0) - froze;
+        if minutes == MINUTES_PER_TURN as u64 && froze == MINUTES_PER_TURN as u64 {
+            let charged = simulation.population.agents[0].state.effort_this_turn;
+            assert!(
+                (charged - a_half_hour_covered_up).abs() < 1e-4,
+                "thirty minutes covered up were charged {charged}, and a half hour of it costs {a_half_hour_covered_up}"
+            );
+            seen = true;
+        }
+    }
+    assert!(seen, "nobody spent a whole half hour covered up a minute at a time");
+}

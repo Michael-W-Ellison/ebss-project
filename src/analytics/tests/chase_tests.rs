@@ -425,29 +425,45 @@ fn somebody_run_down_walks_away_from_a_lion_that_has_let_up() {
 
 /// Over whole half hours: covered up while the lion stands over them, and
 /// once it has let up they are no longer kept down beside it.
+///
+/// Every half hour they spend covered up begins or ends with the lion
+/// standing over them, and they are not kept down the whole time. A fed lion
+/// a pace off squares up to them again when they come near it and lets up
+/// when its nerve runs out, as often as the dice say; this used to ask that
+/// it had gone for good within twelve half hours, which held on one run of
+/// the dice and not on the next (#454).
 #[test]
 fn somebody_run_down_is_not_kept_down_by_a_lion_lying_beside_them() {
     let mut simulation = run_down_by_a_lion();
     let at = simulation.population.agents[0].state.position;
     simulation.world.animals.get_all_mut()[0].position = (at.0, at.1 - 1);
+    let them = simulation.population.agents[0].id;
+    let over_them = |simulation: &Simulation| {
+        matches!(
+            simulation.world.animals.get_all()[0].state,
+            crate::environment::fauna::AnimalState::Attacking { target_id } if target_id == them
+        )
+    };
 
     simulation.take_a_turn();
     simulation.take_a_turn();
     assert!(simulation.population.agents[0].state.covered_up_at.is_some(), "covered up while it stands over them");
 
-    let mut last_covered = None;
-    for _ in 0..12 {
+    let mut half_hours_down = 0;
+    let half_hours = 12;
+    for _ in 0..half_hours {
+        let over_them_before = over_them(&simulation);
         simulation.take_a_turn();
-        let them = &simulation.population.agents[0];
-        if them.state.covered_up_at == Some(simulation.current_turn) {
-            last_covered = Some(simulation.current_turn);
+        let covered = simulation.population.agents[0].state.covered_up_at == Some(simulation.current_turn);
+        if covered {
+            half_hours_down += 1;
+            let lion = &simulation.world.animals.get_all()[0];
+            assert!(
+                over_them_before || over_them(&simulation),
+                "covered up at {} with the lion {:?} at {:?} neither before nor after, them at {:?}",
+                simulation.current_turn, lion.state, lion.position, simulation.population.agents[0].state.position
+            );
         }
     }
-    let lion = simulation.world.animals.get_all()[0].clone();
-    let them = &simulation.population.agents[0];
-    assert!(
-        last_covered.is_none_or(|t| t + 4 * crate::environment::seasons::MINUTES_PER_TURN < simulation.current_turn),
-        "still covered up at {last_covered:?} (now {}), lion {:?} at {:?}, them at {:?}",
-        simulation.current_turn, lion.state, lion.position, them.state.position
-    );
+    assert!(half_hours_down < half_hours, "kept down all {half_hours} half hours");
 }
