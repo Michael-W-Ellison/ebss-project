@@ -10925,10 +10925,26 @@ impl Agent {
     /// Sleep for one turn with quality factors affecting recovery
     /// Returns the fatigue decrease this turn
     pub fn sleep_turn(&mut self, current_turn: u32, sleep_quality_factors: &super::fatigue::SleepQualityFactors) -> f32 {
+        self.sleep_part_of_a_turn(current_turn, sleep_quality_factors, 1.0)
+    }
+
+    /// Sleep for a share of one turn: what `sleep_turn` gives back, times
+    /// `share`.
+    ///
+    /// Somebody on the minute clock who sleeps sleeps the minute they have
+    /// and decides again at the next, so a sleep there is a thirtieth of a
+    /// turn of it, not a turn (#455).
+    pub fn sleep_part_of_a_turn(
+        &mut self,
+        current_turn: u32,
+        sleep_quality_factors: &super::fatigue::SleepQualityFactors,
+        share: f32,
+    ) -> f32 {
         let sleep_quality = sleep_quality_factors.calculate_quality();
 
-        // Apply trait modifiers to recovery rate
-        let recovery_modifier = self.sleep_recovery_modifier();
+        // Apply trait modifiers to recovery rate, and the share of the turn
+        // slept to all of it
+        let recovery_modifier = self.sleep_recovery_modifier() * share.clamp(0.0, 1.0);
         let fatigue_decrease = self.fatigue.turn_sleeping_with_modifier(sleep_quality, current_turn, recovery_modifier);
 
         // And stamina, which is what sleep is for now that a meal does not

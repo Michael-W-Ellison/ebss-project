@@ -309,6 +309,27 @@ impl Simulation {
         }
     }
 
+    /// How many minutes an action holds its doer before they may decide
+    /// again: what the verb matrix says it takes (`how_long_this_takes`), or
+    /// what the doing of it said, whichever is longer.
+    ///
+    /// Except a sleep on the minute clock, which holds them the minutes it
+    /// has and no longer. It is credited for those minutes (`sleeping`), and
+    /// held for its whole length it would be hours asleep with a minute of
+    /// them counted (#455).
+    pub(in crate::analytics) fn how_long_it_holds_them(
+        action: &crate::environment::Action,
+        state: &crate::agents::AgentState,
+        its_share: f32,
+        took_periods: u32,
+    ) -> u32 {
+        if matches!(action, crate::environment::Action::Sleep { .. }) && state.deciding_by_the_minute {
+            return ((its_share * crate::environment::seasons::MINUTES_PER_TURN as f32).ceil() as u32).max(1);
+        }
+        crate::agents::AgentState::how_long_this_takes(action)
+            .max(took_periods * crate::environment::seasons::TICKS_BETWEEN_PLANS)
+    }
+
     /// Fewer minutes than this left of the half hour is not enough to start
     /// anything on.
     pub(in crate::analytics) const TIME_ENOUGH_TO_DO_SOMETHING: f32 = 2.0;
@@ -477,8 +498,11 @@ impl Simulation {
             // Or from what the doing of it said, where that was longer: a
             // making takes an unpractised hand more than one period.
             {
-                let takes = crate::agents::AgentState::how_long_this_takes(&action).max(
-                    action_result.took_periods * crate::environment::seasons::TICKS_BETWEEN_PLANS,
+                let takes = Self::how_long_it_holds_them(
+                    &action,
+                    &self.population.agents[agent_index].state,
+                    its_share,
+                    action_result.took_periods,
                 );
                 let now = self.current_turn;
                 self.population.agents[agent_index].busy_until = now + takes;

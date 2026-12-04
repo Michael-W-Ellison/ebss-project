@@ -46,16 +46,30 @@ impl Simulation {
         // agent re-selects Sleep every turn and never does anything else.
         let energy_before = agent.state.energy;
         let mut fatigue_recovered = 0.0;
-        for _ in 0..(*duration).max(1) {
-            fatigue_recovered += agent.sleep_turn(current_turn, &quality_factors);
+        // **On the minute clock, the minute it has.** Somebody with something
+        // after them decides again at the next minute, and is woken then if
+        // it is still there, so a sleep there is held only the minute it has
+        // (`one_persons_turn`) and gives back that minute's worth. It gave
+        // back all of its turns every minute, so a half hour of one-minute
+        // sleeps was credited as thirty whole sleeps (#453, #455).
+        let on_the_minute = agent.state.deciding_by_the_minute;
+        let share = Self::its_share_of_the_half_hour(&agent.state);
+        if on_the_minute {
+            fatigue_recovered += agent.sleep_part_of_a_turn(current_turn, &quality_factors, share);
+        } else {
+            for _ in 0..(*duration).max(1) {
+                fatigue_recovered += agent.sleep_turn(current_turn, &quality_factors);
+            }
         }
         // A Sleep holds its sleeper a turn for each step above (see
         // `AgentState::how_long_this_takes`), and all of it pays back what is
         // owed (#298, #299).
-        agent.fatigue.slept_for(
-            (*duration).max(1) * crate::environment::seasons::MINUTES_PER_TURN,
-            quality_factors.calculate_quality(),
-        );
+        let minutes_slept = if on_the_minute {
+            (share * crate::environment::seasons::MINUTES_PER_TURN as f32).round() as u32
+        } else {
+            (*duration).max(1) * crate::environment::seasons::MINUTES_PER_TURN
+        };
+        agent.fatigue.slept_for(minutes_slept, quality_factors.calculate_quality());
         // **And asleep until the night is over, not until this turn is.** The
         // sleep is reckoned here all at once, and this woke the sleeper on the
         // spot, so through every turn of the night that followed the body
@@ -69,7 +83,7 @@ impl Simulation {
         let energy_restored = agent.state.energy - energy_before;
 
         ActionResult::success()
-            .with_drive_change(DriveType::Rest, -0.5)
+            .with_drive_change(DriveType::Rest, -0.5 * share)
             .with_message(format!(
                 "Slept for {} turns, recovered {:.2} fatigue and {:.1} energy",
                 duration, fatigue_recovered, energy_restored

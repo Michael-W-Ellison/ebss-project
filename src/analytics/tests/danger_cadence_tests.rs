@@ -813,3 +813,74 @@ fn a_half_hour_decided_by_the_minute_is_charged_as_one() {
     }
     assert!(seen, "nobody spent a whole half hour covered up a minute at a time");
 }
+
+/// What one Sleep gave back: energy, fatigue, sleep debt, and the Rest drive.
+fn what_a_sleep_gives_back(on_the_minute: bool, duration: u32) -> (f32, f32, f32, f32) {
+    let mut simulation = one_person_alone();
+    {
+        let agent = &mut simulation.population.agents[0];
+        agent.state.energy = 20.0;
+        agent.fatigue.level = 80.0;
+        agent.fatigue.sleep_debt = 8.0;
+        agent.state.deciding_by_the_minute = on_the_minute;
+        agent.state.minutes_left_this_turn = if on_the_minute { 1.0 } else { MINUTES_PER_TURN as f32 };
+    }
+    let result = simulation.execute_action(&crate::environment::Action::Sleep { duration }, 0);
+    let agent = &simulation.population.agents[0];
+    let rest = result.drive_changes.get(&crate::core::DriveType::Rest).copied().unwrap_or(0.0);
+    (agent.state.energy - 20.0, 80.0 - agent.fatigue.level, 8.0 - agent.fatigue.sleep_debt, -rest)
+}
+
+/// A sleep decided on the minute clock gives back the minute it has, not
+/// its whole length: a thirtieth of a half hour's sleep, however long a
+/// sleep was chosen. It gave back all of a ten-turn sleep every minute
+/// (#453, #455). On the half-hour clock a sleep gives back what it did.
+#[test]
+fn a_sleep_on_the_minute_clock_gives_back_its_minute() {
+    let a_half_hour = what_a_sleep_gives_back(false, 1);
+    assert!(a_half_hour.0 > 0.0 && a_half_hour.1 > 0.0 && a_half_hour.2 > 0.0 && a_half_hour.3 > 0.0);
+
+    let a_minute = what_a_sleep_gives_back(true, 10);
+    let thirtieth = 1.0 / MINUTES_PER_TURN as f32;
+    for (what, minute, half_hour) in [
+        ("energy", a_minute.0, a_half_hour.0),
+        ("fatigue", a_minute.1, a_half_hour.1),
+        ("sleep debt", a_minute.2, a_half_hour.2),
+        ("rest", a_minute.3, a_half_hour.3),
+    ] {
+        assert!(
+            (minute - half_hour * thirtieth).abs() < 1e-4,
+            "a minute's sleep gave back {minute} of {what}, and a half hour's {half_hour}"
+        );
+    }
+
+    // And on the half-hour clock, ten turns of sleep are ten turns of it.
+    let ten_turns = what_a_sleep_gives_back(false, 10);
+    assert!((ten_turns.0 - 10.0 * a_half_hour.0).abs() < 1e-3, "{} against {}", ten_turns.0, a_half_hour.0);
+    assert!((ten_turns.2 - 10.0 * a_half_hour.2).abs() < 1e-3, "{} against {}", ten_turns.2, a_half_hour.2);
+}
+
+/// And it holds them the minute it has, so they decide again at the next:
+/// held for all ten turns they would be asleep five hours with one minute
+/// of it given back (#455). Anything else, and a sleep on the half-hour
+/// clock, holds them as long as it did.
+#[test]
+fn a_sleep_on_the_minute_clock_holds_them_its_minute() {
+    use crate::environment::Action;
+    let simulation = one_person_alone();
+    let mut state = simulation.population.agents[0].state.clone();
+    let a_sleep = Action::Sleep { duration: 10 };
+
+    state.deciding_by_the_minute = true;
+    state.minutes_left_this_turn = 1.0;
+    let share = Simulation::its_share_of_the_half_hour(&state);
+    assert_eq!(Simulation::how_long_it_holds_them(&a_sleep, &state, share, 0), 1);
+    assert_eq!(
+        Simulation::how_long_it_holds_them(&Action::Freeze, &state, share, 0),
+        crate::agents::AgentState::how_long_this_takes(&Action::Freeze)
+    );
+
+    state.deciding_by_the_minute = false;
+    state.minutes_left_this_turn = MINUTES_PER_TURN as f32;
+    assert_eq!(Simulation::how_long_it_holds_them(&a_sleep, &state, 1.0, 0), 10 * MINUTES_PER_TURN);
+}
