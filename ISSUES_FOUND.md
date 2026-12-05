@@ -33302,7 +33302,7 @@ matches the run line for line):
 3. At 02:30 on day 60 their energy was 1.0. The threat tree came out
    "cornered, so fights": each minute they made for the nearest
    mammoth, at (329, 779), and stopped short of its ground. That went
-   on for 17 half hours, energy 0.0 from 03:00, health 86.3 → 85.2.
+   on for 17 half hours, energy 0.0 from 03:30, health 86.3 → 85.2.
    The mammoths were marked as attacking them and struck no blow.
 4. At 11:30 the mammoths had gone. They slept on the half-hour clock
    that evening, and ended day 60 at 40.4.
