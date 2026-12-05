@@ -33207,3 +33207,110 @@ not changed either: somebody fed with a full pack still eats where
 they stand 20 to 30 times a half hour, and somebody with energy at or
 below 1.0 is still "cornered, so fights" though the beast has let them
 go. In these runs nobody's energy got that low while run down.
+
+### 455. A sleep decided on the minute clock is credited for its minute
+
+The credit side of #453's first rule is changed (04cabb4). A Sleep
+decided on the minute clock gave back all of its turns every minute: a
+ten-turn sleep, 22.5 energy at the quality the test uses, for one
+minute's decision. It also held the sleeper for all ten turns, and
+anything still in sight woke them at the next minute. Now:
+
+- it gives back its share of the half hour (`its_share_of_the_half_hour`,
+  1/30 for one minute) in energy, fatigue, sleep debt and Rest
+  (`Agent::sleep_part_of_a_turn`);
+- it holds them that minute and no longer (`how_long_it_holds_them`),
+  so they decide again at the next.
+
+A sleep on the half-hour clock gives back and holds exactly what it
+did.
+
+Tests (`danger_cadence_tests.rs`):
+
+- `a_sleep_on_the_minute_clock_gives_back_its_minute`: a ten-turn sleep
+  on the minute clock gives back 1/30 of a one-turn sleep on the
+  half-hour clock, in each of the four; on the half-hour clock ten
+  turns are still ten times one.
+- `a_sleep_on_the_minute_clock_holds_them_its_minute`: one minute on
+  the minute clock, ten half hours on the half-hour clock, and Freeze
+  as before.
+
+Both fail with the change taken out: the minute's sleep gave back 22.5
+energy against 2.25, and the hold was 300 minutes.
+
+Dice count (`repeatable_tests.rs`): seed 0 over a year, 960,424 →
+936,047 (down 2.5%) (09b445f). Seed 4242 over 120 turns did not move.
+
+**Measured** on the same 80 world-draws as #454, each paired with its
+#454 run. The dice change from the first day, so all 80 take a
+different course.
+
+How often it happens (the #455 runs log each sleep decided on the
+minute clock; the #454 runs did not, so there is nothing to set this
+beside):
+
+- 21,262 sleeps were decided on the minute clock, in all 80
+  world-draws, on 4,050 person-days. Every one was a ten-turn sleep
+  with one minute of the half hour left.
+- Energy when deciding was 69.5 on average; 1,478 were under 25 and
+  8,389 at 75 or over.
+- The most on one person-day were 365 (smooth 10, first draw, day 416).
+
+Each of those was credited ten turns of sleep under #454 and is
+credited a thirtieth of one now.
+
+Over all 80:
+
+| | #454 | #455 | Up / down | t |
+|---|---|---|---|---|
+| Times a beast ran somebody down | 541 | 341 | 26 / 30 | −1.59 |
+| Blows from beasts by day | 66 | 43 | 16 / 23 | −1.63 |
+| Blows from beasts by night | 7 | 12 | 8 / 5 | 0.96 |
+| Warnings from beasts by day | 434 | 610 | 30 / 33 | 1.29 |
+| Warnings from beasts by night | 227 | 260 | 24 / 30 | 0.59 |
+| Fights with a beast holding its ground | 31 | 44 | 20 / 11 | 1.24 |
+| Days spent wasting | 150 | 125 | 11 / 14 | −0.32 |
+| Woken by the watch | 335 | 95 | 14 / 11 | −1.45 |
+| Mothers lost in childbirth | 8 | 6 | 5 / 7 | −0.57 |
+
+None of these is beyond what two draws of 40 worlds can tell apart.
+Births went from 400 to 395, alive on day 720 from 1,352 to 1,349.
+Every death in both was in childbirth (8 and 6).
+
+**Cornered with no energy, again.** #454 had nobody "cornered, so
+fights". #455 has 511 such decisions: 510 by 5135bf19 on day 60 of
+smooth 19, first draw, and one in scattered 9, second draw. Decisions
+made run down and covering up with energy under 10 went from 0 to 336:
+306 by 0b24e8a2 on day 47 of smooth 10, first draw (run down by a
+lion), and 30 by ecd9c4a5 on day 117 of smooth 3, second draw.
+
+None of the three had a sleep decided on the minute clock before that
+day, or on it: their first came on days 382, 60 and 141. So the change
+did not bring them low; it is in them only as the different course the
+dice took.
+
+5135bf19 was traced (days 59–62, smooth 19, first draw; the trace
+matches the run line for line):
+
+1. Day 59 they spent treating wounds, gathering and storing, and their
+   energy fell from 25.6 to 4.7. At 16:00 they slept on the half-hour
+   clock, to 11.9.
+2. From 18:00, with hunger pressing, they set out every half hour for
+   (331, 813). Each time three woolly mammoths came into sight at
+   (329, 776), they ran once on the minute clock, back to (329, 757),
+   and set out again the next half hour. They did not sleep that night.
+3. At 02:30 on day 60 their energy was 1.0. The threat tree came out
+   "cornered, so fights": each minute they made for the nearest
+   mammoth, at (329, 779), and stopped short of its ground. That went
+   on for 17 half hours, energy 0.0 from 03:00, health 86.3 → 85.2.
+   The mammoths were marked as attacking them and struck no blow.
+4. At 11:30 the mammoths had gone. They slept on the half-hour clock
+   that evening, and ended day 60 at 40.4.
+
+Every sleep they had on days 59–61 was on the half-hour clock, which
+this does not change. What kept them at nothing for eight and a half
+hours is #453's third rule: at 1.0 or below, somebody who cannot face
+a beast turns on it, even one that is not coming at them. Their
+"fight" was a minute's step toward a mammoth, every minute, with no
+rest in it. That and the night spent walking at the mammoths after
+food are not changed here.
