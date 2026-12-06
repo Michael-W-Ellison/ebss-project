@@ -648,15 +648,19 @@ fn covered_up_a_person_gets_the_legs_to_go() {
     }
 }
 
-/// Frozen with fright, whole, it is not resting: freezing costs what it did.
+/// Frozen with fright, whole and with something left in them, it is not
+/// resting: freezing costs what it did. (With nothing left, it is covering
+/// up, and is rest: `threat_tests::covering_up_with_nothing_left_is_rest`,
+/// #456.)
 #[test]
 fn freezing_whole_is_not_rest() {
     let mut simulation = one_person_beside("mammoth", 30);
     simulation.population.agents[0].state.an_open_wound = 0.0;
-    simulation.population.agents[0].state.energy = 0.0;
+    simulation.population.agents[0].state.energy = 20.0;
     let done = simulation.execute_action(&crate::environment::Action::Freeze, 0);
     assert!(done.energy_cost > 0.0);
-    assert_eq!(simulation.population.agents[0].state.energy, 0.0);
+    assert_eq!(simulation.population.agents[0].state.energy, 20.0);
+    assert_eq!(simulation.population.agents[0].state.covered_up_at, None);
 }
 
 /// A bear beside a person standing on a pit of food, and the person losing

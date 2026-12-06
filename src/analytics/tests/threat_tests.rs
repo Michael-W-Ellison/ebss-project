@@ -360,6 +360,9 @@ fn a_man_who_cannot_win_runs() {
 /// Cannot overcome it and cannot run: turn and fight anyway. This is the
 /// cornered case, and it did not exist — an agent with nowhere to go went
 /// back to gathering berries with a wolf at its elbow.
+///
+/// Cornered here by his legs, not by having nothing left: somebody spent
+/// covers up instead (#456, below).
 #[test]
 fn a_cornered_man_turns_and_fights() {
     let mut world = an_empty_country();
@@ -369,8 +372,8 @@ fn a_cornered_man_turns_and_fights() {
     let mut simulation = one_person(world);
     afraid_of(&mut simulation, "wolf");
 
-    // Nothing left in him to run with
-    simulation.population.agents[0].state.energy = 1.0;
+    // No legs to run on, and plenty left in him
+    cripple(&mut simulation, &[BodyPartType::LeftLeg, BodyPartType::RightLeg]);
 
     let here = simulation.population.agents[0].state.position;
     let answer = simulation
@@ -428,6 +431,8 @@ fn an_angry_man_beaten_down_with_nowhere_to_go_covers_up() {
 }
 
 /// Low with no wound open is not beaten down: cornered, he still fights.
+/// Cornered by his legs; cornered by having nothing left, he would cover up
+/// (#456).
 #[test]
 fn a_cornered_man_low_without_a_wound_still_fights() {
     let mut world = an_empty_country();
@@ -437,7 +442,7 @@ fn a_cornered_man_low_without_a_wound_still_fights() {
     let mut simulation = one_person(world);
     afraid_of(&mut simulation, "wolf");
     simulation.population.agents[0].traits = crate::core::TraitSet::new();
-    simulation.population.agents[0].state.energy = 1.0;
+    cripple(&mut simulation, &[BodyPartType::LeftLeg, BodyPartType::RightLeg]);
     simulation.population.agents[0].state.health = 40.0;
     simulation.population.agents[0].state.an_open_wound = 0.0;
 
@@ -623,5 +628,71 @@ fn freezing_is_in_the_matrix() {
         one.family,
         verbs::Family::Combat,
         "it is one of the three answers to a fight"
+    );
+}
+
+/// Cornered for want of anything left in him, he covers up rather than
+/// fight, struck or not. At nothing, a fed person fought a polar bear that
+/// had let them go (#453), and another made for one of three mammoths every
+/// minute for seventeen half hours (#455) (#456).
+#[test]
+fn a_cornered_man_with_nothing_left_covers_up() {
+    let mut world = an_empty_country();
+    world
+        .spawn_animal("wolf".to_string(), (31, 30))
+        .expect("a wolf should spawn");
+    let mut simulation = one_person(world);
+    afraid_of(&mut simulation, "wolf");
+    simulation.population.agents[0].state.energy = 1.0;
+    simulation.population.agents[0].state.an_open_wound = 0.0;
+
+    let here = simulation.population.agents[0].state.position;
+    let (branch, answer) =
+        simulation.what_this_threat_comes_to(&simulation.population.agents[0], here);
+
+    assert_eq!(branch, "spent and cornered, covers up");
+    assert!(matches!(answer, Some(Action::Freeze)), "{answer:?}");
+}
+
+/// Angry rather than afraid, with nothing left, it is the same.
+#[test]
+fn an_angry_man_with_nothing_left_covers_up() {
+    let mut world = an_empty_country();
+    world
+        .spawn_animal("wolf".to_string(), (31, 30))
+        .expect("a wolf should spawn");
+    let mut simulation = one_person(world);
+    angry_at(&mut simulation, "wolf");
+    simulation.population.agents[0].state.energy = 0.0;
+
+    let here = simulation.population.agents[0].state.position;
+    let (branch, answer) =
+        simulation.what_this_threat_comes_to(&simulation.population.agents[0], here);
+
+    assert_eq!(branch, "spent and cornered, covers up");
+    assert!(matches!(answer, Some(Action::Freeze)), "{answer:?}");
+}
+
+/// And covered up with nothing left, unstruck, it is covered up as somebody
+/// beaten down is: a beast keeping its ground lets up on them, and they get
+/// their breath back a minute at a time (#456).
+#[test]
+fn covering_up_with_nothing_left_is_rest() {
+    let mut simulation = one_person(an_empty_country());
+    simulation.current_turn = 100;
+    simulation.population.agents[0].state.energy = 0.5;
+    simulation.population.agents[0].state.an_open_wound = 0.0;
+
+    let result = simulation.execute_action(&Action::Freeze, 0);
+
+    let agent = &simulation.population.agents[0];
+    assert_eq!(agent.state.covered_up_at, Some(100), "{:?}", result.message);
+    assert_eq!(result.energy_cost, 0.0);
+    let a_minute_of_rest = crate::agents::Agent::A_TURN_OF_SLEEP_RESTORES
+        / crate::environment::seasons::MINUTES_PER_TURN as f32;
+    assert!(
+        (agent.state.energy - (0.5 + a_minute_of_rest)).abs() < 1e-5,
+        "lying still at nothing should give back a minute's breath: {}",
+        agent.state.energy
     );
 }

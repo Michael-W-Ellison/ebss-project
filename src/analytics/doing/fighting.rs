@@ -555,7 +555,10 @@ impl Simulation {
         if for_what_ran_me_down && !Self::beaten_down(agent) {
             agent.state.covered_up_at = Some(now);
         }
-        if Self::beaten_down(agent) {
+        // And so is lying still with nothing left in it, struck or not: it
+        // has stopped, and needs its breath back as much as somebody beaten
+        // down does (#456).
+        if Self::beaten_down(agent) || Self::spent(agent) {
             agent.state.covered_up_at = Some(now);
 
             // **And lying still is rest.** Covered up, it gets its breath

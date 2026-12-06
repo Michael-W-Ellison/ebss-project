@@ -652,6 +652,19 @@ impl Simulation {
             (_, true, false) if Self::beaten_down(agent) => {
                 ("beaten down and cornered, covers up", Some(Action::Freeze))
             }
+            // And with nothing left in them, it covers up too, whether or not
+            // it has been struck. Cornered for want of legs, somebody with no
+            // energy turned on whatever was there: a fed person at nothing
+            // fought a polar bear that had let them go (#453), and another
+            // made for one of three woolly mammoths every minute for
+            // seventeen half hours, struck by none of them, at nothing the
+            // whole time because a step at a mammoth is no rest (#455).
+            // Covered up, a beast keeping its ground lets up on them, and
+            // they get their breath back (`freezing`). Afraid or angry, it is
+            // the same: nobody spent picks a fight.
+            (_, true, false) if Self::spent(agent) => {
+                ("spent and cornered, covers up", Some(Action::Freeze))
+            }
             (true, true, _) => ("stands its ground", Some(fight())),
             (false, _, true) => ("runs", Some(run())),
 
@@ -685,6 +698,13 @@ impl Simulation {
     pub(in crate::analytics) fn beaten_down(agent: &crate::agents::Agent) -> bool {
         agent.state.an_open_wound > 0.0
             && Self::where_the_next_blow_leaves_me(agent) <= Self::the_shape_this_one_breaks_off_at(agent)
+    }
+
+    /// Whether this one has nothing left in them: no more energy than it
+    /// takes to run at all (`NOTHING_LEFT`), the line below which they
+    /// cannot run. Somebody spent covers up rather than fight (#456).
+    pub(in crate::analytics) fn spent(agent: &crate::agents::Agent) -> bool {
+        agent.state.energy <= Self::NOTHING_LEFT
     }
 
     /// The shape this one would be in after another blow like the hardest
