@@ -550,6 +550,12 @@ impl Simulation {
             if Self::beaten_down(agent) {
                 return ("beaten down over its own, covers up", Some(Action::Freeze));
             }
+            // And with nothing left in them, struck or not, it covers up over
+            // them too, as somebody spent and cornered does (#456): a step
+            // at a beast is no rest, and lying still over them is.
+            if Self::spent(agent) {
+                return ("spent over its own, covers up", Some(Action::Freeze));
+            }
             return (
                 "stands over one of its own",
                 Some(if paces <= Self::HUNT_REACH {

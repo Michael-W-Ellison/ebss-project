@@ -173,12 +173,43 @@ fn a_parent_beaten_down_with_no_legs_covers_up_over_the_child() {
 }
 
 /// Without a wound open, a parent with no legs left is not beaten down, and
-/// stands over the child as before.
+/// stands over the child as before. The legs are taken rather than the
+/// energy: somebody with no energy left covers up over their own (#457).
 #[test]
 fn a_parent_with_no_legs_and_no_wound_still_stands_over_the_child() {
     let mut simulation = wolves_at_the_child_and_the_parent_at_forty(0.0);
     simulation.population.agents[0].traits = crate::core::TraitSet::new();
-    simulation.population.agents[0].state.energy = 0.0;
+    for leg in [
+        crate::agents::body::BodyPartType::LeftLeg,
+        crate::agents::body::BodyPartType::RightLeg,
+    ] {
+        if let Some(limb) = simulation.population.agents[0].body.get_part_mut(leg) {
+            limb.status = crate::agents::body::BodyPartStatus::Disabled;
+        }
+    }
+    let (branch, _) = what_the_parent_does(&mut simulation);
+    assert_eq!(branch, "stands over one of its own");
+}
+
+/// The same parent with no energy left, struck or not, covers up over the
+/// child instead of going at the wolves (#457).
+#[test]
+fn a_parent_with_nothing_left_covers_up_over_the_child() {
+    let mut simulation = wolves_at_the_child_and_the_parent_at_forty(0.0);
+    simulation.population.agents[0].traits = crate::core::TraitSet::new();
+    simulation.population.agents[0].state.energy = 1.0;
+    let (branch, answer) = what_the_parent_does(&mut simulation);
+    assert_eq!(branch, "spent over its own, covers up");
+    assert!(matches!(answer, Some(Action::Freeze)), "{answer:?}");
+}
+
+/// With a little left in them, the same parent stands over the child as
+/// before (#457).
+#[test]
+fn a_parent_with_a_little_left_still_stands_over_the_child() {
+    let mut simulation = wolves_at_the_child_and_the_parent_at_forty(0.0);
+    simulation.population.agents[0].traits = crate::core::TraitSet::new();
+    simulation.population.agents[0].state.energy = 1.5;
     let (branch, _) = what_the_parent_does(&mut simulation);
     assert_eq!(branch, "stands over one of its own");
 }

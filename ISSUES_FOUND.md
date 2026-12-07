@@ -33396,3 +33396,34 @@ The blow f770072c took under #455 is the only one the change kept off
 somebody spent. The counter of blows from beasts by day did not move
 with it: it counts blows struck by a beast keeping its ground
 (`happening/beasts.rs`), not a wound taken fighting one.
+
+### 457. Somebody spent covers up over their own
+
+What #456 left alone. Somebody standing over one of their own, with no
+energy left (1.0 or under, `NOTHING_LEFT`) and no wound to beat them
+down, still went at the beast. Now they cover up over them instead
+("spent over its own, covers up"), as somebody spent and cornered
+does: covered up, they get a minute's breath back each minute
+(`freezing`), and a step at a beast never gave them that. Somebody
+beaten down over their own covers up as before (#434); with energy left
+and no wound, they stand over them as before.
+
+Tests (`sacrifice_tests.rs`):
+
+- `a_parent_with_nothing_left_covers_up_over_the_child`: a parent at
+  energy 1.0, unwounded, with wolves at the child, comes out "spent over
+  its own, covers up" and freezes. It fails with the change taken out.
+- `a_parent_with_a_little_left_still_stands_over_the_child`: the same
+  parent at 1.5 stands over the child.
+
+One test encoded the old rule and is restated, not loosened:
+`a_parent_with_no_legs_and_no_wound_still_stands_over_the_child` took
+the parent's legs by setting energy to 0.0. It now disables both legs,
+so it still tests that a parent with no legs and no wound is not beaten
+down and stands over the child.
+
+Not measured in the worlds. The #456 runs log every decision to stand
+over one's own: ten on the same 80 world-draws, by two people (smooth
+3 and smooth 16, second draw), at energy 65.9 and 95.9. None was at 1.0 or under, so
+the new branch would not have been reached in any of them, and those
+80 runs would come out exactly as they did.
