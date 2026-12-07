@@ -33314,3 +33314,85 @@ a beast turns on it, even one that is not coming at them. Their
 "fight" was a minute's step toward a mammoth, every minute, with no
 rest in it. That and the night spent walking at the mammoths after
 food are not changed here.
+
+### 456. Somebody spent covers up instead of fighting
+
+#453's third rule is changed (d7538f9). Somebody cornered because they
+had no energy left (1.0 or under, `NOTHING_LEFT`, the line below which
+they cannot run) turned on the beast, afraid or angry, even one that
+was not coming at them. Now, cornered and not struck, they cover up
+where they stand ("spent and cornered, covers up"). Covering up is what
+somebody beaten down already did: a beast keeping its ground lets them
+be, and each minute of it gives back a minute's breath (5/30 energy at
+no cost) until they have the legs to go again.
+
+Somebody cornered with energy left, because their legs are gone or
+there is nowhere to run, still fights. Somebody standing over one of
+their own still does, spent or not; that is not changed here.
+
+Tests (`threat_tests.rs`):
+
+- `a_cornered_man_with_nothing_left_covers_up`: energy 1.0, afraid of a
+  wolf, comes out "spent and cornered, covers up".
+- `an_angry_man_with_nothing_left_covers_up`: energy 0.0, angry, the
+  same.
+- `covering_up_with_nothing_left_is_rest`: an unwounded person freezing
+  at 0.5 is marked covered up, pays nothing and gets 5/30 back.
+
+Each fails with its half of the change taken out. Three tests encoded
+the old rule and are restated, none loosened:
+
+- `a_cornered_man_turns_and_fights` and
+  `a_cornered_man_low_without_a_wound_still_fights` cornered the man by
+  setting his energy to 1.0. They now take both his legs, so they still
+  test that somebody cornered who is not spent fights.
+- `freezing_whole_is_not_rest` tested an unwounded person freezing at
+  energy 0, the case this changes. It now tests the same thing at 20,
+  where it still holds: freezing costs, gives nothing back, and does
+  not cover them up.
+
+Dice count (`repeatable_tests.rs`): neither seed moved, so nobody in
+the two test worlds is spent and cornered.
+
+**Measured** on the same 80 world-draws as #455, each paired with its
+#455 run. 76 of the 80 logged exactly what they did under #455, byte
+for byte. The other four each had somebody spent and cornered:
+
+| World-draw | Who, day | Under #455 | Under #456 |
+|---|---|---|---|
+| smooth 19, first | 5135bf19, day 60 | 510 decisions "cornered, so fights", energy 1.0, at three woolly mammoths | one decision to cover up, at 1.0 |
+| scattered 9, second | f770072c, day 136 | "cornered, so fights" at 0.3; the woolly mammoth struck them for 40.0 (health 98.2 → 58.2), then they covered up beaten down for five minutes | covered up for five minutes, energy 0.3, 0.5, 0.6, 0.8, 1.0, health 98.2 untouched |
+| smooth 10, first | 0b24e8a2, day 47 | run down by a lion to 0.2, then stood their ground | covered up for two minutes at 0.2 |
+| smooth 17, first | 7eafaab1, day 644 | at 0.0, stood their ground | covered up for two minutes at 0.0 |
+
+"Stood their ground" is by elimination: the #455 runs log "cornered,
+so fights" and logged nothing for those two, and the only other branch
+for somebody cornered and not struck is "stands its ground". No beast
+struck 5135bf19, 0b24e8a2 or 7eafaab1 that day in either run.
+
+Across all 80 there is now no decision "cornered, so fights" (511
+under #455, all by 5135bf19 and f770072c) and ten "spent and cornered,
+covers up". Nobody spent fought a beast.
+
+Over all 80:
+
+| | #455 | #456 | Up / down | t |
+|---|---|---|---|---|
+| Times a beast ran somebody down | 341 | 347 | 2 / 0 | 1.18 |
+| Blows from beasts by day | 43 | 43 | 0 / 0 | |
+| Blows from beasts by night | 12 | 12 | 0 / 0 | |
+| Warnings from beasts by day | 610 | 593 | 2 / 2 | −0.77 |
+| Warnings from beasts by night | 260 | 262 | 2 / 1 | 0.53 |
+| Beasts driven off | 271 | 268 | 1 / 1 | −0.24 |
+| Days spent wasting | 125 | 125 | 1 / 1 | 0.00 |
+| Woken by the watch | 95 | 92 | 0 / 1 | −1.00 |
+| Mothers lost in childbirth | 6 | 6 | 0 / 0 | |
+
+Births went from 395 to 394 and alive on day 720 from 1,349 to 1,348,
+both in smooth 10, first draw, which took a different course after
+day 47. Every death in both was in childbirth (6 and 6).
+
+The blow f770072c took under #455 is the only one the change kept off
+somebody spent. The counter of blows from beasts by day did not move
+with it: it counts blows struck by a beast keeping its ground
+(`happening/beasts.rs`), not a wound taken fighting one.
