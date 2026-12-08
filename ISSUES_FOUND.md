@@ -33422,6 +33422,9 @@ the parent's legs by setting energy to 0.0. It now disables both legs,
 so it still tests that a parent with no legs and no wound is not beaten
 down and stands over the child.
 
+Dice count (`repeatable_tests.rs`): neither seed moved. The full suite
+passes (3,220).
+
 Not measured in the worlds. The #456 runs log every decision to stand
 over one's own: ten on the same 80 world-draws, by two people (smooth
 3 and smooth 16, second draw), at energy 65.9 and 95.9. None was at 1.0 or under, so
