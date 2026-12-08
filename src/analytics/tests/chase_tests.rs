@@ -467,3 +467,56 @@ fn somebody_run_down_is_not_kept_down_by_a_lion_lying_beside_them() {
     }
     assert!(half_hours_down < half_hours, "kept down all {half_hours} half hours");
 }
+
+/// A lion does not run down somebody who has covered up, hungry or not
+/// (#458): gone down, they are no quarry.
+#[test]
+fn a_lion_does_not_run_down_somebody_covered_up() {
+    let mut simulation = ran_from_a_lion(1.0);
+    simulation.population.agents[0].state.covered_up_at = Some(NOW);
+    let before = where_the_lion_is(&simulation);
+
+    simulation.predators_try_their_luck_at(0);
+
+    assert_eq!(where_the_lion_is(&simulation), before);
+    assert_eq!(simulation.population.agents[0].state.chased_at, None);
+    assert_eq!(simulation.world.people_run_down, 0);
+}
+
+/// Covered up more than a half hour ago is not covered up now: the lion
+/// runs them down as anybody who ran from it (#458).
+#[test]
+fn covering_up_long_over_is_no_shield_from_a_lion() {
+    let mut simulation = ran_from_a_lion(1.0);
+    simulation.population.agents[0].state.covered_up_at =
+        Some(NOW - crate::environment::seasons::MINUTES_PER_TURN - 1);
+
+    simulation.predators_try_their_luck_at(0);
+
+    assert_eq!(simulation.world.people_run_down, 1);
+}
+
+/// A starving lion a pace off somebody strikes at them sooner or later.
+fn a_starving_lion_a_pace_off(covered_up: bool) -> f32 {
+    let mut simulation = ran_from_a_lion(1.0);
+    let agent = &mut simulation.population.agents[0];
+    agent.state.position = (30, 32, 0);
+    agent.state.ran_from = None;
+    agent.state.health = 100.0;
+    if covered_up {
+        agent.state.covered_up_at = Some(NOW);
+    }
+    for _ in 0..100 {
+        simulation.predators_try_their_luck_at(0);
+    }
+    simulation.population.agents[0].state.health
+}
+
+/// And a starving lion with somebody covered up a pace off lets them be:
+/// a hundred tries and no blow, where the same lion strikes somebody who
+/// has not covered up (#458).
+#[test]
+fn a_starving_lion_lets_somebody_covered_up_be() {
+    assert!(a_starving_lion_a_pace_off(false) < 100.0, "it strikes somebody who has not covered up");
+    assert_eq!(a_starving_lion_a_pace_off(true), 100.0);
+}

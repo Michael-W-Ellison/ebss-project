@@ -87,7 +87,7 @@ impl Simulation {
             // beside a person covered up for them for five days, none of
             // them striking and none moving off, while the person, wounded
             // and kept still by lions a pace away, died of the wounds and
-            // thirst (#437). A hungry hunter still hunts them.
+            // thirst (#437). Nor does a hunter hunt them (#458).
             .filter(|agent| {
                 !agent.state.covered_up_at.is_some_and(|at| {
                     now.saturating_sub(at) <= crate::environment::seasons::MINUTES_PER_TURN
@@ -322,6 +322,16 @@ impl Simulation {
             })
             .min_by_key(|(_, at)| (at.0 - animal.position.0).abs() + (at.1 - animal.position.1).abs())
             .map(|(index, at)| (*index, self.where_a_chase_ends(animal.position, *at, self.population.agents[*index].state.position.2)))
+    }
+
+    /// Whether somebody has covered up within the half hour: gone down where
+    /// they stand and stopped contesting anything (`freezing`). A beast
+    /// keeping its ground lets up on them (#431, #432), and so does a
+    /// hunter (#458).
+    pub(in crate::analytics) fn covered_up_now(state: &crate::agents::AgentState, now: u32) -> bool {
+        state
+            .covered_up_at
+            .is_some_and(|at| now.saturating_sub(at) <= crate::environment::seasons::MINUTES_PER_TURN)
     }
 
     /// Where a hunter that has run somebody down stops: a strike's length
@@ -585,6 +595,19 @@ impl Simulation {
             .map(|(index, agent)| (index, (agent.state.position.0, agent.state.position.1)))
             .collect();
 
+        // **And who a hunter would go for: not somebody who has covered
+        // up.** A beast keeping its ground had let up on them since #431 and
+        // #432, and a hunter had not: hungry, it struck at them where they
+        // lay, and anybody who had run from it it ran down and struck at
+        // the end of the chase, covered up or not. Somebody who has gone
+        // down is no quarry for the half hour; a hunter takes whoever else
+        // is in reach, or nobody (#458).
+        let hunted: Vec<(usize, (i32, i32))> = agent_positions
+            .iter()
+            .copied()
+            .filter(|(index, _)| !Self::covered_up_now(&self.population.agents[*index].state, current_turn))
+            .collect();
+
         if agent_positions.is_empty() {
             return;
         }
@@ -635,8 +658,8 @@ impl Simulation {
                     // down is no longer contesting the ground. A person too
                     // tired to run who covered up in a mammoth's ground was
                     // charged twice more where they lay and died of it, and a
-                    // second the same afternoon (#431). A beast that is
-                    // hungry still hunts them, below.
+                    // second the same afternoon (#431). Nor does a hunter
+                    // hunt them, below (#458).
                     .filter(|(index, _)| {
                         !self.population.agents[*index]
                             .state
@@ -692,7 +715,7 @@ impl Simulation {
 
             // Nearest agent within striking distance, for a hunter that is
             // hungry. A fed one keeps away from people.
-            let target = agent_positions
+            let target = hunted
                 .iter()
                 .filter(|_| animal.is_hungry())
                 .filter(|(_, position)| {
@@ -715,7 +738,7 @@ impl Simulation {
             // was never more than 0.18 hungry, against 0.5 for hungry (#437).
             let chased = match target {
                 Some(_) => None,
-                None => self.who_it_runs_down(animal, species, &agent_positions, current_turn),
+                None => self.who_it_runs_down(animal, species, &hunted, current_turn),
             };
             let (agent_index, _) = match (target, &chased) {
                 (Some(target), _) => target,
