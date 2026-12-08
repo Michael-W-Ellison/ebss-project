@@ -33430,3 +33430,51 @@ over one's own: ten on the same 80 world-draws, by two people (smooth
 3 and smooth 16, second draw), at energy 65.9 and 95.9. None was at 1.0 or under, so
 the new branch would not have been reached in any of them, and those
 80 runs would come out exactly as they did.
+
+### 458. A hunter lets up on somebody covered up
+
+A beast keeping its ground had let up on somebody covered up since #431
+and #432; a beast that hunts people had not. Hungry, it struck at
+somebody covered up within a strike of it, and anybody who had just run
+from it it ran down and struck at the end of the chase, covered up or
+not (e792217). Now `predators_try_their_luck` takes neither from among
+those who have covered up within the half hour (`covered_up_now`, the
+same half hour a beast keeping its ground goes by). A hunter takes
+whoever else is in reach, or nobody. That can be a child beside a
+parent who has covered up over them.
+
+Tests (`chase_tests.rs`):
+
+- `a_lion_does_not_run_down_somebody_covered_up`: a starving lion
+  stays where it is and runs nobody down.
+- `a_starving_lion_lets_somebody_covered_up_be`: a starving lion a
+  pace off, a hundred tries, strikes somebody who has not covered up
+  and never somebody who has.
+- `covering_up_long_over_is_no_shield_from_a_lion`: covered up more
+  than a half hour ago, they are run down as before.
+
+The first two fail with the change taken out. No test encoded the old
+rule. Dice count (`repeatable_tests.rs`): neither seed moved. The full
+suite passes (3,223).
+
+**Measured** on the same 80 world-draws as #456 (#457 would come out
+exactly as #456 did, see there). The #458 runs log each time a hungry
+hunter has somebody covered up within a strike of it, and each time a
+hunter would have run down somebody covered up.
+
+Neither happened once. All 80 world-draws logged exactly what they did
+under #456, byte for byte. The 55 blows from beasts (lion 23, boar 13,
+polar bear 10, seal 8, wolf 1) all landed on somebody who had not
+covered up.
+
+The one person who covered up under a hunter was ecd9c4a5, day 595 of
+smooth 3, first draw. They ran from a lion, it ran them down and struck
+them for 28.0 (health 59.8 to 27.8) at the end of the chase, and they
+covered up beside it for 30 minutes, energy 34.9 to 39.7, with no
+further blow. The lion was at 0.05 hungry, and a fed hunter strikes
+only at the end of a chase, so under #456 it would not have struck
+them either.
+
+So in these worlds the change does nothing yet: the one person covered
+up within reach of a hunter was there because it had run them down, and
+it was fed.
