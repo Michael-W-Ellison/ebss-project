@@ -576,3 +576,132 @@ fn a_quarry_does_not_gain_stone_from_being_refused() {
         simulation.world.resources[which].amount
     );
 }
+
+/// The same man on the same bush, fed: not hungry, and his reserve full, so a
+/// meal would not be kept. He does not eat it where he stands, and it stays
+/// on the bush. Sent to the bush for something else, a person fed with a
+/// full pack ate where they stood every time they were sent: 182 times in
+/// one afternoon, ten energy a time (#453, #459).
+#[test]
+fn a_fed_man_with_a_full_pack_leaves_the_bush_be() {
+    let mut simulation = a_pack_of_nothing_but_food_on_a_berry_patch();
+    simulation.take_a_turn();
+    fill_the_pack(&mut simulation, "meat");
+    simulation.world.resources[0].amount = 100;
+
+    let agent = &mut simulation.population.agents[0];
+    if let Some(hunger) = agent.drives.get_mut(DriveType::Hunger) {
+        hunger.value = 0.0;
+    }
+    agent.state.physiology.reserve = agent.state.physiology.reserve_capacity;
+    assert!(
+        !crate::analytics::Simulation::would_this_one_eat_it_here(agent),
+        "the fixture is meant to be somebody fed"
+    );
+
+    let in_the_belly_before = agent.state.physiology.in_the_stomach();
+    let carried_before = agent.food_put_by();
+    let energy_before = agent.state.energy;
+
+    let result = simulation.execute_action(
+        &Action::Gather {
+            resource_type: "food".to_string(),
+        },
+        0,
+    );
+
+    assert!(!result.success, "{:?}", result.message);
+    let agent = &simulation.population.agents[0];
+    assert_eq!(agent.state.physiology.in_the_stomach(), in_the_belly_before);
+    assert_eq!(agent.food_put_by(), carried_before);
+    assert_eq!(agent.state.energy, energy_before);
+    assert_eq!(simulation.world.resources[0].amount, 100, "it stays on the bush");
+}
+
+/// Not hungry, but with half his reserve gone, a meal would be kept: he eats
+/// it where he stands, as a hungry man does (#459).
+#[test]
+fn a_man_who_would_keep_the_meal_still_eats_where_he_stands() {
+    let mut simulation = a_pack_of_nothing_but_food_on_a_berry_patch();
+    simulation.take_a_turn();
+    fill_the_pack(&mut simulation, "meat");
+
+    let agent = &mut simulation.population.agents[0];
+    if let Some(hunger) = agent.drives.get_mut(DriveType::Hunger) {
+        hunger.value = 0.0;
+    }
+    agent.state.physiology.reserve = agent.state.physiology.reserve_capacity / 2.0;
+    assert!(
+        crate::analytics::Simulation::would_this_one_eat_it_here(agent),
+        "the fixture is meant to be somebody who would keep a meal"
+    );
+    let in_the_belly_before = agent.state.physiology.in_the_stomach();
+
+    let result = simulation.execute_action(
+        &Action::Gather {
+            resource_type: "food".to_string(),
+        },
+        0,
+    );
+
+    assert!(result.success, "{:?}", result.message);
+    assert!(simulation.population.agents[0].state.physiology.in_the_stomach() > in_the_belly_before);
+}
+
+/// Somebody curious, a pack with room for three quarters of a unit, on a
+/// patch of berries and a patch of roots. Nobody has fermented fruit, so
+/// food is something nobody has tried.
+fn curious_beside_berries(and_roots: bool) -> crate::analytics::Simulation {
+    let mut world = World::new(WorldConfig::default());
+    world.animals.get_all_mut().clear();
+    world.resources.clear();
+    let mut population = Population::new();
+    population.spawn_agent(AgentConfig::default());
+    let mut simulation = crate::analytics::Simulation::new(world, population);
+    simulation.population.agents[0].state.position = (25, 25, 0);
+    let here = Position::new(25, 25);
+    simulation.world.resources.push(ResourceNode::new(ResourceType::Food, here, 500));
+    if and_roots {
+        simulation.world.resources.push(ResourceNode::new(ResourceType::Roots, here, 500));
+    }
+    let pack = &mut simulation.population.agents[0].inventory;
+    pack.get_all_items_mut().clear();
+    pack.max_weight = pack.current_weight() + 0.75;
+    simulation
+}
+
+/// With only the berries, the berries fit, and curiosity sends them (#369).
+#[test]
+fn curiosity_sends_somebody_for_berries_that_fit() {
+    let simulation = curious_beside_berries(false);
+    let agent = &simulation.population.agents[0];
+    assert_eq!(
+        simulation
+            .something_nobody_has_tried_within_reach(agent, agent.state.position)
+            .as_deref(),
+        Some("food")
+    );
+}
+
+/// With the roots there too, a gather of food takes the roots, a whole unit
+/// apiece, and they do not fit: curiosity does not send them. Priced as the
+/// berries, at half a unit, it sent them every half hour, and they ate the
+/// roots on the spot each time (#459).
+#[test]
+fn curiosity_does_not_send_somebody_for_food_the_gather_could_not_carry() {
+    let simulation = curious_beside_berries(true);
+    let (node, _) = simulation
+        .the_node_this_gather_takes(0, ResourceType::Food)
+        .expect("a gather of food takes something here");
+    assert_eq!(
+        simulation.world.resources[node].resource_type,
+        ResourceType::Roots,
+        "the fixture is meant to have the gather take the roots"
+    );
+
+    let agent = &simulation.population.agents[0];
+    assert_eq!(
+        simulation.something_nobody_has_tried_within_reach(agent, agent.state.position),
+        None
+    );
+}

@@ -630,6 +630,28 @@ impl Simulation {
 
         let now = self.current_turn;
 
+        // What a gather of food would take is not the food node this finds:
+        // a request for food takes the nearest thing edible of any kind
+        // (`the_node_this_gather_takes`). Priced as the berries this saw,
+        // half a unit, a pack with three fifths of a unit of room passed,
+        // and the gather took roots at a whole unit, which did not go in.
+        // Sent back every half hour, or every minute on the minute clock,
+        // they ate it on the bush each time (#459). So food is priced at
+        // what that gather would actually bring.
+        let what_a_gather_of_food_weighs = self
+            .population
+            .agents
+            .iter()
+            .position(|them| them.id == agent.id)
+            .and_then(|index| self.the_node_this_gather_takes(index, crate::world::ResourceType::Food))
+            .map(|(node, _)| {
+                let found = match self.world.resources[node].resource_type {
+                    crate::world::ResourceType::StrangePlant => crate::world::ResourceType::Food,
+                    found => found,
+                };
+                Self::what_one_of_these_weighs(found)
+            });
+
         self.nodes_known_to(agent, here, Self::AS_FAR_AS_CURIOSITY_WALKS)
             .filter(|resource| resource.anything_to_take())
             .filter(|resource| {
@@ -640,6 +662,11 @@ impl Simulation {
             .filter(|resource| here.distance_to(&resource.position) <= Self::AS_FAR_AS_CURIOSITY_WALKS)
             .filter_map(|resource| {
                 let each = Self::what_one_of_these_weighs(resource.resource_type);
+                let each = if resource.resource_type == crate::world::ResourceType::Food {
+                    what_a_gather_of_food_weighs.map_or(each, |taken| taken.max(each))
+                } else {
+                    each
+                };
                 Self::gathered_as(resource.resource_type)
                     .filter(|named| wanted.contains(named))
                     // And only what there is room to carry home. A full body

@@ -17,6 +17,19 @@ use log::debug;
 use rand::Rng;
 
 impl Simulation {
+    /// Whether somebody who cannot carry what they picked would eat it where
+    /// they stand: there is room in them for it, and they are hungry or
+    /// would keep the meal (#459). What `Eat` asks of food carried, asked
+    /// of food in the hand.
+    pub(in crate::analytics) fn would_this_one_eat_it_here(agent: &crate::agents::Agent) -> bool {
+        let hungry = agent
+            .drives
+            .get(DriveType::Hunger)
+            .is_some_and(|hunger| hunger.is_active());
+        agent.state.physiology.room_for_another_mouthful()
+            && (hungry || agent.state.physiology.would_a_sitting_be_banked())
+    }
+
     /// Set down what is worth less than food, to make room for food.
     ///
     /// The carrying invariant - `what_nobody_can_carry_any_more` - only fires
@@ -945,7 +958,17 @@ impl Simulation {
                     // the bush. Nothing else changes: a full pack still cannot
                     // carry wood, and a man who is not hungry still cannot
                     // pick up what he has no room for.
-                    if it_is_food {
+                    //
+                    // **Nor eat it.** This was asked of anybody at all, and
+                    // somebody fed with a full pack, sent to a bush for
+                    // something else, ate where they stood every time they
+                    // were sent: 1,991 times in four worlds' first 120 days,
+                    // 1,984 of them by somebody whose hunger was not up, 1,436
+                    // with no room in the stomach for it, and 182 times in an
+                    // afternoon by one person, ten energy a time (#453, #459).
+                    // A meal eaten by a body that is not hungry and would not
+                    // keep it is thrown away (#235), so it stays on the bush.
+                    if it_is_food && Self::would_this_one_eat_it_here(&self.population.agents[agent_index]) {
                         if let Some(kind) = Self::edible_item_for(resource_type_enum) {
                             let (eaten, went_in, nutrition) =
                                 self.a_sitting_from_the_hand(agent_index, kind, harvested);
