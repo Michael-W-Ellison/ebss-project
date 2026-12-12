@@ -95,6 +95,20 @@ impl Simulation {
 
     /// `Action::Eat`.
     pub(in crate::analytics) fn eating(&mut self, food_type: &String, agent_index: usize, rng: &mut rand::rngs::StdRng) -> ActionResult {
+        // Not a thing in the pack that is not food. Curiosity tries eating
+        // each thing carried, and this never read the name it was handed: a
+        // try at eating a fishing rod ate whatever food was carried, or
+        // foraged off the nearest bush, and came back "Ate fishingrod and
+        // restored 45.0 energy", which is what the lesson wrote down
+        // (#460). Somebody who bites a fishing rod learns it is no supper.
+        let carried = self.population.agents[agent_index]
+            .inventory
+            .get_item(food_type)
+            .is_some_and(|item| item.quantity > 0);
+        if carried && !crate::world::nutrition::is_this_food(food_type) {
+            return ActionResult::failure(format!("{food_type} is not food"));
+        }
+
         // A full stomach will not take more, however much the reserve
         // wants it. Somebody who has gone without cannot put it right
         // in one sitting; it takes as many days to come back as a
