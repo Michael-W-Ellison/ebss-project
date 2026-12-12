@@ -30,6 +30,33 @@ impl Simulation {
             && (hungry || agent.state.physiology.would_a_sitting_be_banked())
     }
 
+    /// Whether a gather of `named` would pick food this one can neither carry
+    /// nor eat: the pack has no room for a handful of what the gather would
+    /// take, nothing in it would be set down for food, and they would not
+    /// eat it where they stood (#459). The executor would put it back on
+    /// the bush and fail. Anything that is not food, or nothing to take at
+    /// all, is left to the executor to answer.
+    pub(in crate::analytics) fn would_this_gather_come_to_nothing(&self, agent_index: usize, named: &str) -> bool {
+        use crate::world::ResourceType;
+
+        let Some(asked) = Self::what_a_gather_asks_for(named) else {
+            return false;
+        };
+        let Some((node, _)) = self.the_node_this_gather_takes(agent_index, asked) else {
+            return false;
+        };
+        let found = match self.world.resources[node].resource_type {
+            ResourceType::StrangePlant => ResourceType::Food,
+            found => found,
+        };
+        if Self::edible_item_for(found).is_none() {
+            return false;
+        }
+        let agent = &self.population.agents[agent_index];
+        !agent.could_i_take_another_handful(Self::what_one_of_these_weighs(found))
+            && !Self::would_this_one_eat_it_here(agent)
+    }
+
     /// Set down what is worth less than food, to make room for food.
     ///
     /// The carrying invariant - `what_nobody_can_carry_any_more` - only fires

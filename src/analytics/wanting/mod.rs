@@ -721,8 +721,23 @@ impl Simulation {
                 .what_presses_hardest()
                 .unwrap_or(DriveType::Curiosity);
 
+            // Not a gather of food this one can neither carry nor eat.
+            // Stocking the house with food is a goal hunger sets, and it
+            // outlives the hunger: fed, with a pack of food and tools and
+            // nothing to set down, they were sent to the bush, refused, and
+            // sent again, 1,107 times in one day by one person (#459).
+            let comes_to_nothing = |action: &Action| match action {
+                Action::Gather { resource_type } => self
+                    .population
+                    .agents
+                    .iter()
+                    .position(|them| them.id == agent.id)
+                    .is_some_and(|index| self.would_this_gather_come_to_nothing(index, resource_type)),
+                _ => false,
+            };
             if let Some(goal_action) =
                 Self::generate_action_for_goal(&goal, agent_position, fallback_drive)
+                    .filter(|action| !comes_to_nothing(action))
             {
                 return (goal_action, false);
             }

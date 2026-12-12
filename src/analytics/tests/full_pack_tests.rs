@@ -705,3 +705,76 @@ fn curiosity_does_not_send_somebody_for_food_the_gather_could_not_carry() {
         None
     );
 }
+
+/// Fed, nothing pressing, standing on the bush, with stocking the house with
+/// food as the one goal: the goal hunger sets, outliving the hunger. With
+/// `full`, the pack is all meat, so nothing in it would go down for berries.
+fn fed_and_set_on_stocking_the_house(full: bool) -> crate::analytics::Simulation {
+    let mut simulation = a_pack_of_nothing_but_food_on_a_berry_patch();
+    simulation.take_a_turn();
+    // Nothing they came with, either: a spare point is something that
+    // would go down for a handful.
+    simulation.population.agents[0].inventory.get_all_items_mut().clear();
+    if full {
+        fill_the_pack(&mut simulation, "meat");
+    }
+    simulation.world.resources[0].amount = 100;
+
+    let agent = &mut simulation.population.agents[0];
+    for drive in DriveType::all() {
+        if let Some(it) = agent.drives.get_mut(drive) {
+            it.value = 0.0;
+        }
+    }
+    agent.state.physiology.reserve = agent.state.physiology.reserve_capacity;
+    agent.recent_percepts.clear();
+    agent.goals.goals.clear();
+    agent.goals.add_goal(crate::core::goals::Goal::new_external(
+        crate::core::ExternalGoal::StockHouseFood(20),
+        0.8,
+        0,
+    ));
+    simulation
+}
+
+/// With room in the pack, the goal sends them to the bush.
+#[test]
+fn the_goal_to_stock_food_sends_somebody_with_room_to_the_bush() {
+    let simulation = fed_and_set_on_stocking_the_house(false);
+    let agent = simulation.population.agents[0].clone();
+    assert!(!simulation.would_this_gather_come_to_nothing(0, "food"));
+    let (action, _) = simulation.generate_non_emotional_action(&agent, agent.state.position);
+    assert!(
+        matches!(&action, Action::Gather { resource_type } if resource_type == "food"),
+        "they should go for food, and did {action:?}"
+    );
+}
+
+/// Fed, with a pack of meat and nothing to set down, the gather would put the
+/// berries back on the bush and fail: the goal does not send them. It did,
+/// and they were refused 1,107 times in one day by one person (#459).
+#[test]
+fn the_goal_to_stock_food_does_not_send_somebody_who_could_not_take_any() {
+    let simulation = fed_and_set_on_stocking_the_house(true);
+    let agent = simulation.population.agents[0].clone();
+    assert!(
+        !crate::analytics::Simulation::would_this_one_eat_it_here(&agent),
+        "the fixture is meant to be somebody fed"
+    );
+    assert!(simulation.would_this_gather_come_to_nothing(0, "food"));
+    let (action, _) = simulation.generate_non_emotional_action(&agent, agent.state.position);
+    assert!(
+        !matches!(&action, Action::Gather { resource_type } if resource_type == "food"),
+        "they should leave the bush be, and did {action:?}"
+    );
+}
+
+/// Hungry with the same full pack, they would eat it where they stood, so
+/// the gather is not for nothing.
+#[test]
+fn a_gather_somebody_would_eat_comes_to_something() {
+    let mut simulation = fed_and_set_on_stocking_the_house(true);
+    simulation.population.agents[0].state.physiology.reserve =
+        simulation.population.agents[0].state.physiology.reserve_capacity / 2.0;
+    assert!(!simulation.would_this_gather_come_to_nothing(0, "food"));
+}
