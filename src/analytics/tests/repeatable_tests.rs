@@ -726,7 +726,9 @@ fn a_fixed_world_rolls_a_recorded_number_of_times_over_a_whole_year() {
     // Up 4.4% to 977,066 for #459: somebody fed with a full pack leaves food
     // they cannot carry on the bush, and curiosity prices a gather of food
     // by what it would take.
-    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 977_066;
+    // Down 3.6% to 942,122 for #459 again: a goal to stock food does not send
+    // somebody to the bush who could neither carry nor eat what they picked.
+    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 942_122;
 
     let a_year = crate::environment::seasons::PLANNING_PERIODS_PER_YEAR as usize;
     let (_, rolled) = a_world_from(0, a_year);
