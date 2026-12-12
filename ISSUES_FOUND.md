@@ -33478,3 +33478,98 @@ them either.
 So in these worlds the change does nothing yet: the one person covered
 up within reach of a hunter was there because it had run them down, and
 it was fed.
+
+### 459. Somebody fed does not eat where they stand, nor go to be refused
+
+Food picked by somebody with no room in their pack was eaten where it
+stood (the "mouth is not a pack" branch of the gather), whoever they
+were. In four smooth worlds (seeds 19, 3, 7, 12), over the first 120
+days, people ate where they stood 1,991 times. 1,984 of those were by
+somebody whose hunger was not up, and 1,436 were by somebody with no
+room in the stomach for it. One person did it 182 times in one
+afternoon, at ten energy a time. 1,751 of the 1,991 came from
+curiosity. It wanted food to try fermenting fruit, and priced the trip
+at a berry's weight (half a unit), while the gather took whatever
+edible thing was nearest. That was often roots at a whole unit, which
+did not go in.
+
+**First change** (e88de96):
+
+- The gather eats the food where it stands only if the person would
+  eat it (`would_this_one_eat_it_here`): there is room in the stomach,
+  and they are hungry or would keep the meal. Otherwise the food goes
+  back on the bush and the gather fails.
+- Curiosity prices a trip for food at what the gather would actually
+  take (`the_node_this_gather_takes`), not at the node it saw.
+
+**Measured** on the 80 world-draws of #456 (40 worlds, two draws each,
+720 days). Each run logs every time food would not fit in the pack.
+Under the #458 rule, 20 of those world-draws picked food into a full
+pack 586,472 times; under the first change, 37,440. Over all 80:
+
+- Births 394 → 406, alive at the end 1,348 → 1,360, deaths 6 → 6,
+  all in childbirth.
+- Field crop brought in rose 886,223 → 1,420,876 (t 9.6).
+- Sparing harvests fell 2,362,241 → 1,009,232 (t −24.0), and stands
+  tended to at least half fell 3,833 → 2,077. The meals eaten where
+  people stood had been tending the wild stands they were picked from.
+- Days spent wasting went 125 → 288 (t 1.57, not significant).
+
+The waste had moved, not gone. Of 98,008 times food would not fit,
+96,505 now ended in a refusal. One person was refused 1,107 times in one
+day, and 267 person-days had a hundred or more refusals. A trace of
+seeds 1 and 11 over 120 days put every food refusal (935 and 480) on the
+goal path. The goal "stock the house with food", which hunger sets,
+outlives the hunger and kept sending somebody fed, with a pack of food
+and tools and nothing to set down, back to the bush.
+
+**Second change** (5be1a63): the goal path steps aside for a gather of
+food that the pack has no room for, with nothing in it worth setting
+down, when the person would not eat it either
+(`would_this_gather_come_to_nothing`). The turn passes to whatever
+comes after the goals.
+
+Tests (`full_pack_tests.rs`):
+
+- `a_fed_man_with_a_full_pack_leaves_the_bush_be`: fed, he is refused;
+  stomach, pack, energy and bush are all unchanged.
+- `a_man_who_would_keep_the_meal_still_eats_where_he_stands`: with half
+  his reserve gone he eats it.
+- `curiosity_sends_somebody_for_berries_that_fit`.
+- `curiosity_does_not_send_somebody_for_food_the_gather_could_not_carry`.
+- `the_goal_to_stock_food_sends_somebody_with_room_to_the_bush`.
+- `the_goal_to_stock_food_does_not_send_somebody_who_could_not_take_any`:
+  fails with the second change taken out.
+- `a_gather_somebody_would_eat_comes_to_something`.
+
+Dice count (`repeatable_tests.rs`): seed 0's year went 936,047 → 977,066
+with the first change and → 942,122 with the second, each recorded. The
+full suite passes (3,229).
+
+**Measured** with both changes, on the same 80 world-draws against #458:
+
+- Food would not fit 17,648 times: eaten 1,173, refused 16,475. The
+  most anybody was refused in one day was 215, and two person-days had
+  a hundred or more.
+- Births 394 → 416, alive at the end 1,348 → 1,364.
+- Field crop brought in 886,223 → 1,460,127 (t 9.7). Sparing harvests
+  2,362,241 → 948,753 (t −24.7). Stands tended 3,833 → 2,003. Days
+  wasting 125 → 268 (t 1.31).
+- Deaths 6 → 12: 10 in childbirth (t 1.07), and 2 of hunger, the first
+  deaths from hunger in these runs.
+
+Both deaths from hunger were traced action by action over their last
+25 days: d2c4fed8 (smooth 12, first draw, day 608) and 61d044b3 (smooth
+21, first draw, day 533). Neither change touched them. On every action
+logged they counted as somebody who would keep a meal, so the goal
+check could only have turned them from the bush when their stomach was
+full, when they could not have eaten anyway. They starved hungry, with
+room in the stomach, a full pack (limit 12) and no food in it. They ate
+from somewhere else (38 and 36 meals) and at the bush (13 and 7).
+Their hungry turns went mostly to drinking (212 and 224 gathers of
+water), checking snares that came up empty, and seeking shelter. In the
+same worlds under the first change alone, nobody died. These worlds had
+already diverged, so this is a hungry person not going for food, not
+something either change did. It is not yet explained. One of them,
+61d044b3, ate a fishing rod on day 531 ("Ate fishingrod and restored
+45.0 energy"). That is a separate fault, not fixed here.
