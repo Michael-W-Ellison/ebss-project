@@ -33620,3 +33620,58 @@ worlds and moves nothing measurable. The one hunger death (e91753a3,
 smooth 23, second draw, day 448) is in a different world from #459's
 two, which these worlds no longer have; the worlds diverged, so this
 says nothing about the open fault of hungry people not going for food.
+
+### 461. A hungry person with a full pack goes for food
+
+Two people starved in #459's worlds, hungry, with room in the stomach and
+on a fifth of their reserve (d2c4fed8, smooth 12, first draw, day 608;
+61d044b3, smooth 21, first draw, day 533). Each stood on their own snare,
+with a catch in it, on a bush they had eaten from. Their packs were full of
+kit and held nothing worth less than food to set down. The catch at your
+feet sits at the head of the hunger chain (`a_catch_at_my_feet`), so hunger
+offered the snare check every turn, and the check was refused: "No room in
+the pack for the catch", and the catch went back in the snare. When their
+lessons set the check aside, hunger had nothing else to offer and the turn
+went to drinking, sleeping and shelter. Over their last three weeks they
+were refused at their snares 178 and 213 times, drew water 212 and 224
+times, and ate from the bush 13 and 0 times besides the meals eaten.
+
+**Change** (8f8fef7): the catch at your feet, the walk to a catch, and the
+round of the line are offered only when a catch would go in the pack
+(`would_a_catch_go_in`). That means room by weight once what is worth less
+than food is set down, as `going_round_the_line` does, and room for meat
+among the kinds of thing carried. Otherwise hunger goes on to the bush.
+
+Tests (`catch_with_no_room_tests.rs`):
+
+- `a_hungry_person_with_no_room_for_the_catch_goes_for_food`: fails with
+  the change taken out ("did CheckSnares").
+- `and_the_bush_feeds_them`: the stomach fills and the catch waits in the
+  snare. Also fails with the change taken out.
+- `a_hungry_person_with_room_takes_the_catch`.
+- `a_pack_full_of_kinds_takes_meat_only_where_meat_is`.
+
+Dice count (`repeatable_tests.rs`): seed 0's year went 952,754 →
+955,822, recorded. The full suite passes (3,236).
+
+**Measured** on the 80 world-draws of #459 (40 worlds, two draws each,
+720 days), against #460. Both runs log every snare check refused for lack
+of room. The #460 build with that probe was run on 20 of the world-draws
+(smooth 1 to 10, both draws) and matched the #460 run's outcomes on
+every one.
+
+- Snare checks refused for lack of room, on those 20: 1,979 → 3. Before,
+  105 people were refused, one of them 85 times in one day. Over all 80
+  with the change, 16 were refused. What still sends them is not traced.
+- Deaths 6 → 2: childbirth 5 → 1 (t −1.65), hunger 1 → 0, and one
+  killed by a boar (scattered 11, second draw, day 617).
+- Births 403 → 399, alive at the end 1,357 → 1,357.
+- Days spent wasting 304 → 213 (t −0.99), not significant.
+- Food in granaries at the end 57,201 → 71,448 (t 2.29). Food put by at
+  the end 1,564,141 → 1,611,791 (t 1.43), field crop brought in
+  1,440,436 → 1,415,256 (t −0.56), sparing harvests 956,562 → 935,976
+  (t −1.18): none of these is significant.
+
+Nobody starved in the 80 world-draws. The worlds diverge, so the two
+traced people are not in them to follow; the trace above is what ties the
+deaths to the snare.
