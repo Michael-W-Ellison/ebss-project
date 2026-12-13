@@ -33633,8 +33633,9 @@ offered the snare check every turn, and the check was refused: "No room in
 the pack for the catch", and the catch went back in the snare. When their
 lessons set the check aside, hunger had nothing else to offer and the turn
 went to drinking, sleeping and shelter. Over their last three weeks they
-were refused at their snares 178 and 213 times, drew water 212 and 224
-times, and ate from the bush 13 and 0 times besides the meals eaten.
+were refused at their snares 178 and 213 times and drew water 212 and 224
+times, against 13 and 7 handfuls picked and eaten at the bush and 38 and
+37 other meals.
 
 **Change** (8f8fef7): the catch at your feet, the walk to a catch, and the
 round of the line are offered only when a catch would go in the pack
