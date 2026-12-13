@@ -1026,17 +1026,39 @@ impl Simulation {
     /// It was a hundred and fifty metres while a walk was a cell a turn.
     pub(in crate::analytics) const AS_FAR_AS_A_LINE_IS_WORTH_WALKING: i32 = 15 * crate::world::pace::HOW_MUCH_FURTHER_IS_WORTH_WALKING as i32;
 
+    /// Whether a catch would go in this one's pack, setting down what is
+    /// worth less than food to make room, as `going_round_the_line` does: room by
+    /// weight, and room for meat among the kinds of thing carried (#461).
+    pub(in crate::analytics) fn would_a_catch_go_in(agent: &crate::agents::Agent) -> bool {
+        let pack = &agent.inventory;
+        let a_kind_to_spare = pack.get_all_items().len() < pack.max_slots
+            || pack.get_item("meat").is_some();
+        a_kind_to_spare && agent.could_i_take_another_handful(Self::WHAT_A_CATCH_WEIGHS)
+    }
+
     /// A catch in a snare the agent is standing on. Free: no walk, no
     /// weighing, take it.
     ///
     /// This is the half that goes in front of everything else in the hunger
     /// chain, and it is safe there precisely because it costs nothing. The
     /// walk is a different question and is answered further down.
+    ///
+    /// Not when the catch would not go in. With a full pack and nothing
+    /// worth less than food to set down, the check is refused ("No room in
+    /// the pack for the catch") and the rabbit goes back in the snare. This
+    /// sat at the head of the hunger chain and answered for hunger every turn
+    /// it stood by the snare, so hunger never got as far as the berries: two
+    /// people wasting on a fifth of their reserve, hungry, with room in the
+    /// stomach, were refused at their snares 178 and 213 times in their last
+    /// three weeks and starved (#461).
     pub(in crate::analytics) fn a_catch_at_my_feet(
         &self,
         agent: &crate::agents::Agent,
         agent_position: (i32, i32, i32),
     ) -> Option<Action> {
+        if !Self::would_a_catch_go_in(agent) {
+            return None;
+        }
         let here = (agent_position.0, agent_position.1);
 
         self.world
@@ -1069,6 +1091,10 @@ impl Simulation {
         agent: &crate::agents::Agent,
         agent_position: (i32, i32, i32),
     ) -> Option<Action> {
+        // Nor a walk to a catch that would not go in when he got there (#461).
+        if !Self::would_a_catch_go_in(agent) {
+            return None;
+        }
         let here = (agent_position.0, agent_position.1);
         // A catch left where it is gets taken, and the thinner the country
         // the faster - which is why this is worth a turn at all. But only
@@ -1118,6 +1144,11 @@ impl Simulation {
         agent_position: (i32, i32, i32),
     ) -> Option<Action> {
         use crate::agents::practices::Undertaking;
+
+        // Nor a round nothing could be brought back from (#461).
+        if !Self::would_a_catch_go_in(agent) {
+            return None;
+        }
 
         if !agent.is_it_time_i(Undertaking::Trapping, self.current_turn) {
             return None;
