@@ -33573,3 +33573,50 @@ already diverged, so this is a hungry person not going for food, not
 something either change did. It is not yet explained. One of them,
 61d044b3, ate a fishing rod on day 531 ("Ate fishingrod and restored
 45.0 energy"). That is a separate fault, not fixed here.
+
+### 460. Nobody eats a fishing rod
+
+Curiosity offers to try eating each thing in the pack ("eat:fishingrod"),
+because eating takes a thing held. The eat never read the name it was
+handed. It ate the best food carried, or foraged the best bush nearby,
+and then reported the thing it was named for: "Ate fishingrod and
+restored 45.0 energy" (61d044b3, day 531, in #459's trace). So the rod
+was never eaten, but the meal was one nobody chose, and the message and
+the lesson learnt both named the rod.
+
+**Change** (f8df0ca): an eat that names a thing carried that is not food
+(`is_this_food`) fails with "{thing} is not food" and eats nothing. An
+eat naming food carried, or naming nothing carried, goes on as before.
+
+Tests (`not_food_tests.rs`):
+
+- `nobody_eats_a_fishing_rod`: the eat fails; stomach, rod, the food
+  carried and the bush are all unchanged. Fails with the change taken
+  out.
+- `asked_to_eat_the_food_they_carry_they_eat_it`.
+- `a_meal_of_whatever_is_carried_is_eaten`.
+
+Dice count (`repeatable_tests.rs`): seed 0's year went 942,122 →
+952,754, recorded. The full suite passes (3,232).
+
+**Measured** on the 80 world-draws of #459 (40 worlds, two draws each,
+720 days), against #459's second change. This run logs every eat naming
+a thing carried that is not food:
+
+- 5,392 such eats, every one now refused, across 52 kinds of thing and
+  269 people, in all 80 world-draws. Most often a sharpened stick (521),
+  a basket (513), a fishing net (420), a bow (342), a hand axe (336) and
+  a fishing rod (332). The most by one person was 87 over the two years,
+  and the most in one day was 8.
+- Births 416 → 403, alive at the end 1,364 → 1,357, deaths 12 → 6
+  (childbirth 10 → 5, t −1.22; hunger 2 → 1).
+- Field crop brought in 1,460,127 → 1,440,436 (t −0.28), sparing
+  harvests 948,753 → 956,562 (t 0.37), days spent wasting 268 → 304
+  (t 0.22), food put by at the end 1,538,128 → 1,564,141 (t 0.61). None
+  is significant.
+
+The change takes a few thousand misnamed meals out of two years of 80
+worlds and moves nothing measurable. The one hunger death (e91753a3,
+smooth 23, second draw, day 448) is in a different world from #459's
+two, which these worlds no longer have; the worlds diverged, so this
+says nothing about the open fault of hungry people not going for food.
