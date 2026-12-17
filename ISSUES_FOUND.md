@@ -33676,3 +33676,60 @@ every one.
 Nobody starved in the 80 world-draws. The worlds diverge, so the two
 traced people are not in them to follow; the trace above is what ties the
 deaths to the snare.
+
+### 462. A gift is the thing that was offered
+
+When two people who love each other meet, about one time in ten the giver
+offers something from their pack. The choice is by the thing's name, but
+the gift was then mapped to one of five kinds (wood, stone, food, water,
+tools), and any other name was taken for wood. So a basket, a pot of
+dried legumes or a fish was offered and a piece of wood was taken from the
+pack instead; somebody with no wood got "Don't have enough to give as
+gift". When the wood was taken, whether it went into the other pack was
+not checked, so a gift to a full pack was lost.
+
+**Change** (6aa25f2): a gift is the thing in the pack, by its name
+(`GiveGift { what, quantity }`). That thing is taken out of the giver's
+pack. If it goes into the other pack, the gift is made and priced by what
+it is (`what_a_gift_is_worth`). If it does not, it goes back to the giver
+and the gift fails: "They had no room for it".
+
+Tests (`gift_tests.rs`):
+
+- `a_basket_offered_is_a_basket_given`: fails with the old mapping put
+  back ("Don't have enough to give as gift").
+- `a_gift_with_no_room_for_it_stays_with_the_giver`: also fails with the
+  old mapping put back.
+- `a_gift_is_priced_by_what_it_is`.
+
+Dice count (`repeatable_tests.rs`): unchanged at 955,822; seed 0's year
+has no gift in it. The full suite passes (3,239).
+
+**Measured** on the 80 world-draws of #459 (40 worlds, two draws each,
+720 days), against #461. Both runs log every gift tried and how it went.
+The #461 build with that probe was run on 20 of the world-draws (smooth
+1 to 10, both draws) and matched the #461 run's outcomes on every one.
+
+- Gifts on those 20, before: 105 tried, every one of them wood. 47 were
+  given, 57 failed with "Don't have enough to give as gift", 1 was
+  refused.
+- After, on the same 20: 149 tried, 95 given, 53 failed for want of room,
+  1 refused. The things given were baskets (24), dried legumes (23), fish
+  (11), dried nuts (11), clay (6), lashing (5) and others.
+- Over all 80 after: 424 tried, of 22 kinds; 244 given, 174 failed for
+  want of room, 6 refused. Most often offered: dried legumes (109), clay
+  (72), fish (53), baskets (48), lashing (37).
+- Deaths 2 → 4: childbirth 1 → 3 (t 1.00), and one person starved
+  (smooth 23, second draw, day 451), with illness also high in their
+  ledger. That world's only gift was a handful of dried roots on day 58,
+  so it went another way from there; the death was not traced.
+- Births 399 → 390, alive at the end 1,357 → 1,346.
+- Days spent wasting 213 → 237 (t 0.28), food in granaries at the end
+  71,448 → 79,238 (t 1.06), food put by at the end 1,611,791 → 1,577,340
+  (t −1.14), field crop brought in 1,415,256 → 1,400,474 (t −0.25),
+  sparing harvests 935,976 → 923,009 (t −1.08), children lost at birth
+  19 → 24 (t 0.96). None of these is significant.
+
+What is offered is still the first thing in the pack by name that the
+giver holds more than one of, so clay and baskets go as often as food;
+that choice is unchanged here.
