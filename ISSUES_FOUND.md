@@ -33681,8 +33681,8 @@ deaths to the snare.
 
 When two people who love each other meet, about one time in ten the giver
 offers something from their pack. The choice is by the thing's name, but
-the gift was then mapped to one of five kinds (wood, stone, food, water,
-tools), and any other name was taken for wood. So a basket, a pot of
+the gift was then mapped to one of five kinds (wood, stone, iron, food,
+bread), and any other name was taken for wood. So a basket, a pot of
 dried legumes or a fish was offered and a piece of wood was taken from the
 pack instead; somebody with no wood got "Don't have enough to give as
 gift". When the wood was taken, whether it went into the other pack was
