@@ -195,25 +195,26 @@ impl Simulation {
                             help_type: HelpType::General,
                         }
                     } else {
-                        // Try to give a gift if we have something
-                        let initiator = &self.population.agents[agent_index];
-                        if let Some((item_id, item)) = initiator.inventory.get_all_items().iter().next() {
-                            if item.quantity > 1 {
-                                // The thing itself, by its name. This mapped
-                                // the name onto five kinds and took anything
-                                // else for wood, and then gave wood: a basket
-                                // offered was wood given, or nothing (#462).
-                                SocialInteractionType::GiveGift {
-                                    what: item_id.clone(),
-                                    quantity: 1,
-                                }
-                            } else {
+                        // A gift is what I would hand this person: a coat if
+                        // they are going bare, a meal if they are hungry with
+                        // nothing to eat, food for a child of mine, or else
+                        // something I have more of than I need and they have
+                        // much less of. The same answer `giving_to` asks for.
+                        //
+                        // This took the first thing in the pack by name that
+                        // there were two of. So clay, baskets and lashing
+                        // went as often as food, a giver handed over the one
+                        // spare of a thing they used, and somebody hungry
+                        // beside them was given a pot (#463).
+                        match self.what_i_would_hand_over(agent_index, target_index) {
+                            Some((what, spare)) => SocialInteractionType::GiveGift {
+                                what,
+                                quantity: (spare / 2).max(1),
+                            },
+                            None => {
                                 let topic = select_conversation_topic(&current_relationship, &initiator_traits, &recipient_traits);
                                 SocialInteractionType::Converse { topic }
                             }
-                        } else {
-                            let topic = select_conversation_topic(&current_relationship, &initiator_traits, &recipient_traits);
-                            SocialInteractionType::Converse { topic }
                         }
                     }
                 }
@@ -264,36 +265,19 @@ impl Simulation {
             SocialInteractionType::GiveGift { what, quantity } => {
                 // Check if gift would be accepted
                 if would_accept_gift(&current_relationship, &current_trust, &recipient_traits) {
-                    // Remove from initiator inventory
-                    let initiator = &mut self.population.agents[agent_index];
-                    if let Some(given) = initiator.inventory.remove_item(what, *quantity) {
-                        // What is handed over is the thing itself.
-                        //
-                        // It used to be a *new* item built out of the
-                        // name: same id, same count, and nothing else
-                        // - no food data, no freshness, no
-                        // preparation, and a flat weight of 2.0
-                        // whatever it was. So giving somebody a week-old
-                        // fish handed them a fish that would never go
-                        // off, and giving away a dried strip threw the
-                        // drying away. See ISSUES_FOUND #61.
-                        //
-                        // And only if it goes in. Whether it went in was
-                        // thrown away, so a gift to somebody with a full pack
-                        // stopped existing. What will not go in stays with
-                        // the giver (#462).
-                        let recipient = &mut self.population.agents[target_index];
-                        if recipient.inventory.add_item(given.clone()) {
-                            let gift_value = what_a_gift_is_worth(what, *quantity);
-                            message = format!("Gave {} {} to agent (value: {:.1})", quantity, what, gift_value);
-                            success = true;
-                        } else {
-                            self.population.agents[agent_index].inventory.add_item(given);
-                            message = "They had no room for it".to_string();
-                            success = false;
-                        }
+                    // Across whole, as far as it will go in, and what will
+                    // not go in stays with the giver: `hand_over`, as for
+                    // every other thing handed from one pack to another. It
+                    // makes room in a full pack the way picking a thing up
+                    // does, so somebody with a pack of stones and nothing to
+                    // eat puts a stone down and takes the meal (#462, #463).
+                    let handed = self.hand_over(agent_index, target_index, what, *quantity);
+                    if handed > 0 {
+                        let gift_value = what_a_gift_is_worth(what, handed);
+                        message = format!("Gave {} {} to agent (value: {:.1})", handed, what, gift_value);
+                        success = true;
                     } else {
-                        message = "Don't have enough to give as gift".to_string();
+                        message = "They had no room for it".to_string();
                         success = false;
                     }
                 } else {
