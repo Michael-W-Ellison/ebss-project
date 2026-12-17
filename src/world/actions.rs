@@ -1289,7 +1289,7 @@ mod tests {
         let target_id = crate::core::dice::name();
 
         let interaction_type = SocialInteractionType::GiveGift {
-            item_type: ItemType::Jewelry,
+            what: "jewelry".to_string(),
             quantity: 30,
         };
         let result = world.execute_social_interaction(initiator_id, target_id, &interaction_type);

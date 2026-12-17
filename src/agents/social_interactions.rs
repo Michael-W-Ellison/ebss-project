@@ -22,9 +22,9 @@ pub enum SocialInteractionType {
     Converse {
         topic: ConversationTopic,
     },
-    /// Give item as gift
+    /// Give item as gift: the thing in the pack, by its name (#462)
     GiveGift {
-        item_type: ItemType,
+        what: String,
         quantity: u32,
     },
     /// Offer to help with a task
@@ -331,6 +331,15 @@ pub fn calculate_gift_value(item_type: &ItemType, quantity: u32) -> f32 {
     };
 
     base_value * (quantity as f32)
+}
+
+/// What a gift of this thing, by its name in the pack, is worth: priced as
+/// its kind where the name has one, and as an ordinary thing where it has not.
+pub fn what_a_gift_is_worth(what: &str, quantity: u32) -> f32 {
+    match crate::agents::storage_integration::id_to_item_type(what) {
+        Some(kind) => calculate_gift_value(&kind, quantity),
+        None => 2.0 * quantity as f32,
+    }
 }
 
 /// Determine if an agent would accept a gift

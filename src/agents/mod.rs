@@ -92,7 +92,7 @@ pub use relationships::{SocialNetwork, RelationshipLevel, TrustLevel};
 pub use social_interactions::{
     SocialInteractionType, ConversationTopic, HelpType, SocialInteractionResult,
     calculate_relationship_change, calculate_social_satisfaction, should_greet,
-    select_conversation_topic, would_accept_gift, calculate_gift_value,
+    select_conversation_topic, would_accept_gift, calculate_gift_value, what_a_gift_is_worth,
 };
 pub use exploration::{
     ExplorationKnowledge, Discovery, DiscoveryType,

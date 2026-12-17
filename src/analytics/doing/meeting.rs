@@ -128,7 +128,7 @@ impl Simulation {
         use crate::agents::social_interactions::{
             SocialInteractionType, HelpType,
             calculate_relationship_change, calculate_social_satisfaction,
-            should_greet, select_conversation_topic, calculate_gift_value, would_accept_gift
+            should_greet, select_conversation_topic, what_a_gift_is_worth, would_accept_gift
         };
         use crate::core::traits::Trait;
 
@@ -199,17 +199,12 @@ impl Simulation {
                         let initiator = &self.population.agents[agent_index];
                         if let Some((item_id, item)) = initiator.inventory.get_all_items().iter().next() {
                             if item.quantity > 1 {
-                                // Map item_id string to ItemType
-                                let item_type = match item_id.to_lowercase().as_str() {
-                                    "wood" => crate::world::ItemType::Wood,
-                                    "stone" => crate::world::ItemType::Stone,
-                                    "iron" => crate::world::ItemType::Iron,
-                                    "food" => crate::world::ItemType::Food,
-                                    "bread" => crate::world::ItemType::Bread,
-                                    _ => crate::world::ItemType::Wood, // Default
-                                };
+                                // The thing itself, by its name. This mapped
+                                // the name onto five kinds and took anything
+                                // else for wood, and then gave wood: a basket
+                                // offered was wood given, or nothing (#462).
                                 SocialInteractionType::GiveGift {
-                                    item_type,
+                                    what: item_id.clone(),
                                     quantity: 1,
                                 }
                             } else {
@@ -266,15 +261,12 @@ impl Simulation {
         let message;
 
         match &interaction_type {
-            SocialInteractionType::GiveGift { item_type, quantity } => {
+            SocialInteractionType::GiveGift { what, quantity } => {
                 // Check if gift would be accepted
                 if would_accept_gift(&current_relationship, &current_trust, &recipient_traits) {
-                    // Format item_type as string for inventory operations
-                    let item_str = format!("{:?}", item_type).to_lowercase();
-
                     // Remove from initiator inventory
                     let initiator = &mut self.population.agents[agent_index];
-                    if let Some(given) = initiator.inventory.remove_item(&item_str, *quantity) {
+                    if let Some(given) = initiator.inventory.remove_item(what, *quantity) {
                         // What is handed over is the thing itself.
                         //
                         // It used to be a *new* item built out of the
@@ -285,12 +277,21 @@ impl Simulation {
                         // fish handed them a fish that would never go
                         // off, and giving away a dried strip threw the
                         // drying away. See ISSUES_FOUND #61.
+                        //
+                        // And only if it goes in. Whether it went in was
+                        // thrown away, so a gift to somebody with a full pack
+                        // stopped existing. What will not go in stays with
+                        // the giver (#462).
                         let recipient = &mut self.population.agents[target_index];
-                        recipient.inventory.add_item(given);
-
-                        let gift_value = calculate_gift_value(item_type, *quantity);
-                        message = format!("Gave {} {:?} to agent (value: {:.1})", quantity, item_type, gift_value);
-                        success = true;
+                        if recipient.inventory.add_item(given.clone()) {
+                            let gift_value = what_a_gift_is_worth(what, *quantity);
+                            message = format!("Gave {} {} to agent (value: {:.1})", quantity, what, gift_value);
+                            success = true;
+                        } else {
+                            self.population.agents[agent_index].inventory.add_item(given);
+                            message = "They had no room for it".to_string();
+                            success = false;
+                        }
                     } else {
                         message = "Don't have enough to give as gift".to_string();
                         success = false;

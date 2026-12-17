@@ -146,6 +146,7 @@ pub mod night_tests;
 pub mod by_hand_tests;
 pub mod not_food_tests;
 pub mod catch_with_no_room_tests;
+pub mod gift_tests;
 mod spare_tools_tests;
 mod a_basket_kept_tests;
 pub mod minding_tests;
