@@ -33733,3 +33733,64 @@ The #461 build with that probe was run on 20 of the world-draws (smooth
 What is offered is still the first thing in the pack by name that the
 giver holds more than one of, so clay and baskets go as often as food;
 that choice is unchanged here.
+
+### 463. A giver chooses a gift worth giving
+
+After #462 a gift was the thing offered, but what was offered was still
+the first thing in the pack by name that the giver held more than one of.
+So clay and baskets went as often as food, one at a time, whether or not
+the other person had any use for them.
+
+**Change** (e478086): a gift between two who love each other is what the
+giver would hand them in a trade or a kindness
+(`what_i_would_hand_over`): a coat for somebody going bare, a meal for
+somebody hungry with nothing to eat (from a giver who keeps a day's food),
+a meal for one's own child, or else the thing the giver has most of past
+what they keep, if it is not food and the other has less than half as
+much. Half of that spare is offered, at least one. It goes over with
+`hand_over`, which makes room in the other pack by setting down what is
+worth less than food, and gives as many as fit. If none fit, the gift
+stays with the giver: "They had no room for it". If there is nothing
+worth giving, the two talk instead.
+
+Tests (`gift_tests.rs`):
+
+- `a_lover_gives_what_they_have_plenty_of`: a giver with 3 baskets and 10
+  stone gives 2 stone.
+- `a_hungry_loved_one_with_nothing_to_eat_is_given_food`.
+- `nobody_gives_away_what_they_have_no_more_of_than_they_need`: 2 baskets,
+  no gift in 2,000 sittings.
+- `a_gift_with_no_room_for_it_stays_with_the_giver`.
+- `a_gift_is_priced_by_what_it_is`.
+
+The first three fail with the old choice put back ("Gave 1 basket").
+
+Dice count (`repeatable_tests.rs`): 955,822 → 946,648, recorded with a
+comment. The full suite passes (3,241).
+
+**Measured** on the same 80 world-draws as #462 (40 worlds, two draws
+each, 720 days), against #462, with the same probe on every gift tried.
+
+- Gifts tried 424 → 411. Given 244 → 244, failed for want of room
+  174 → 150, refused 6 → 17.
+- Before, 249 of the 424 were food (153 given): dried legumes, fish,
+  dried nuts, honey and so on, to whoever was loved. After, food was given
+  twice, both times dried legumes (37 and 16) to somebody hungry with none.
+  One coat (a linen cloak) was given to somebody going bare.
+- The rest after were surpluses: herbs (182 tried), flint (84), wood (62),
+  flax (46), stoneware (30), cotton (3), leather (1). Clay, baskets and
+  lashing are no longer offered.
+- Before, every gift given was one thing. After, 89 of the 244 were more
+  than one (most 2 to 6, up to 9, and the 37 dried legumes).
+- Births 390 → 405, deaths 4 → 4 (childbirth 3 → 4, hunger 1 → 0), alive
+  at the end 1,346 → 1,361.
+- Days spent wasting 237 → 155 (t −0.82), sparing harvests 923,009 →
+  953,016 (t 1.42), food put by at the end 1,577,340 → 1,626,287 (t 1.17),
+  food in granaries at the end 79,238 → 72,978 (t −0.84), field crop
+  brought in 1,400,474 → 1,423,300 (t 0.31), rotted 94,484 → 94,073
+  (t −0.13), mothers lost in childbirth 3 → 4 (t 0.38), children lost at
+  birth 24 → 27 (t 0.44). None of these is significant.
+
+Food is no longer a token between lovers: it goes only to somebody who is
+hungry and has none. Over these runs that left about 150 small food gifts
+ungiven, and days spent wasting did not rise.
