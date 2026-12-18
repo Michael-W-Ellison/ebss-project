@@ -732,7 +732,10 @@ fn a_fixed_world_rolls_a_recorded_number_of_times_over_a_whole_year() {
     // food, a fishing rod, fails rather than eating something else.
     // Up 0.3% to 955,822 for #461: somebody whose pack has no room for a catch
     // is not sent to a snare, to walk to a catch, or round the line.
-    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 955_822;
+    // Down 1.0% to 946,648 for #463: a gift between two who love each other
+    // is what the giver would hand them - a coat, a meal, or a surplus they
+    // lack - rather than the first thing by name there were two of.
+    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 946_648;
 
     let a_year = crate::environment::seasons::PLANNING_PERIODS_PER_YEAR as usize;
     let (_, rolled) = a_world_from(0, a_year);
