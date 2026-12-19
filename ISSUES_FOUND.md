@@ -33794,3 +33794,68 @@ each, 720 days), against #462, with the same probe on every gift tried.
 Food is no longer a token between lovers: it goes only to somebody who is
 hungry and has none. Over these runs that left about 150 small food gifts
 ungiven, and days spent wasting did not rise.
+
+### 464. Why ripe field crop falls: berry fields nobody can be sent to pick
+
+**Why.** Over the 80 world-draws of #463 (40 farming worlds, two draws
+each, 720 days), 845,951 units of field crop fell and 1,423,300 were
+brought in. By distance from the nearest home, the fallen crop was
+321,484 within a walk, 314,805 within two walks and 209,662 farther.
+Most of it fell where people live.
+
+**How it was traced.** Measurement builds only, which change nothing:
+every one of the 80 runs came out identical to #463's.
+`tools/measure/trace_crop_ends.py` logs each field crop from the day it
+ripens to the day its harvest is brought in or it starts to fall, read by
+`crop_ends.py`. `trace_food_gathers.py` logs every choice of a patch for
+a food gather: what was chosen, and the best ripe `Food` field in reach.
+
+**Found.** 9,468 crops started to fall, holding 1,165,414 units on that
+day (some of it was still picked while it fell). Of that, 332,601 was the
+quarter of each crop that is the plant and can never be picked.
+
+- **Most of it was never touched.** 5,413 of those crops had nothing
+  picked off them after they ripened, and they held 757,084 units.
+  6,638 of the 9,468 had stood ripe for 98 days or more.
+- **The berry fields are the largest part.** Fields of `Food`, the
+  generic berry crop, held 502,496 of the 1,165,414 units. 2,856 of them
+  fell and 1,143 were brought in, but those 1,143 gave 7,671 units in
+  all. By contrast, 6,308 legume crops were brought in (941,855 units)
+  against 1,220 that fell, and 10,103 root crops (624,015) against
+  4,988.
+- **Within a walk of home it is mostly berries.** There, 1,674 `Food`
+  crops fell holding 293,250 units, and 1,282 of them were never touched.
+  All the other crops falling within a walk held about 152,000.
+
+**Why berries are not picked**, from four worlds (smooth 1, 8 and 21 and
+scattered 16, first draw) with `trace_food_gathers.py`:
+
+1. **The harvest cannot take them.** Bringing a harvest in (#395) sends
+   somebody to the ripe crop and then asks for it by its gathered name.
+   For roots, legumes and grain that name matches only that crop. For
+   berries it is `"food"`, which is the request that takes *anything*
+   edible, and the gather then takes the best patch in reach by
+   `what_this_patch_is_worth`. 60,752 times somebody standing on a ripe
+   `Food` field had a food patch chosen for them, by the gather or by a
+   decision asking ahead; not once was it that field. They got nuts and
+   legumes (wild or in a field), roots and grain.
+2. **On the worth of a trip, berries always lose.** A unit of berries is
+   20 energy, roots 30, legumes 45, nuts 80, and the worth of a trip is
+   capped at what one trip carries off. On smooth 21, day 115, wild
+   legumes 15 paces off with 14 to take were worth 2,802, and a `Food`
+   field 4 paces off with 120 to take was worth 1,352. A forager going
+   one trip at a time is right to choose the legumes; nothing in that
+   choice knows the field will be lost when its season ends.
+3. **Berry fields are sown by default.** Somebody breaking ground with
+   nothing sowable in the pack puts in "what it has been eating", which
+   is `Food` (`what_this_one_would_sow_on`).
+
+So the crop most often lost near home is one the harvest rule walks
+people to and then cannot take. That is the decision and the executor
+asking different questions, which this project keeps finding.
+
+**Not changed.** This is a trace only. The narrow remedy is for a
+harvest to take the crop it walked to: a ripe field crop under the
+gatherer's feet answers a harvest's request before anything else in
+reach. Whether berry fields are worth sowing at all is a separate
+question.
