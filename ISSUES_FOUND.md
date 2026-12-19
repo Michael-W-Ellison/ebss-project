@@ -33859,3 +33859,96 @@ harvest to take the crop it walked to: a ripe field crop under the
 gatherer's feet answers a harvest's request before anything else in
 reach. Whether berry fields are worth sowing at all is a separate
 question.
+
+### 465. A harvest takes the ripe crop it walked to
+
+**The problem** (#464): bringing in a berry field ends in a request for
+`"food"`, which takes the best patch in reach by the worth of a trip, and
+berries always lose that comparison. So the harvest walked people to a
+ripe berry field and then took wild legumes or nuts instead.
+
+**Change** (2185898, `the_node_this_gather_takes` in
+`analytics/doing/getting.rs`): when the request is for food and somebody
+is standing on a ripe field crop that can be eaten and has something
+left to take, that crop is the one taken, before anything else in reach
+is weighed. If more than one is underfoot, the one with most to take wins.
+
+This is wider than the remedy #464 named. It holds for **every** request
+for food made on a ripe field, not only for a harvest, because a
+harvest's request and an ordinary forager's are the same request. A
+forager one pace off a field still weighs the trip as before.
+
+**Tests** (`seed_and_field_tests`):
+- a harvest of berries takes the berries it walked to, with wild legumes
+  two paces off left as they were. This test fails without the change:
+  the gather chose the legumes;
+- a forager standing one pace off the field takes the better trip (the
+  legumes).
+
+**Repeatable dice**: seed 0's count is unchanged at 946,648.
+**Full suite**: 3,243 passed, 0 failed, 6 ignored.
+
+**Measured**, forty settlements, two draws, two years, against #464
+(paired, 80 runs):
+
+| | #464 | #465 | up / down | t |
+|---|---|---|---|---|
+| births | 405 | 416 | | |
+| deaths | 4 | 7 | | |
+| in childbirth | 4 | 5 | | |
+| of a blow | 0 | 2 | | |
+| alive at two years | 1,361 | 1,369 | | |
+| field crop brought in | 1,423,300 | 1,826,785 | 61 / 19 | +6.73 |
+| field crop fallen | 845,951 | 1,304,608 | 59 / 21 | +6.14 |
+| fallen within a walk | 321,484 | 290,569 | 30 / 50 | −1.50 |
+| fallen within two walks | 314,805 | 562,257 | 66 / 14 | +7.48 |
+| fallen farther | 209,662 | 451,782 | 64 / 16 | +5.90 |
+| brought in within a walk | 870,615 | 1,382,034 | 71 / 9 | +9.47 |
+| crops that paid | 10,832 | 17,242 | 80 / 0 | +16.27 |
+| staple fields sown | 380 | 1,845 | 64 / 13 | +5.18 |
+| new ground broken by others | 6,480 | 9,099 | 78 / 1 | +13.72 |
+| harvests taken sparingly | 953,016 | 211,308 | 0 / 80 | −23.82 |
+| cuts to the stool | 867,589 | 379,214 | 0 / 80 | −17.06 |
+| put by at the end | 1,626,287 | 1,552,309 | 35 / 45 | −1.87 |
+| in granaries at the end | 72,978 | 58,694 | 30 / 50 | −1.75 |
+| rotted | 94,073 | 107,610 | 54 / 26 | +3.83 |
+| days spent wasting | 155 | 319 | 18 / 21 | +1.33 |
+| children lost at birth | 27 | 15 | 10 / 21 | −1.79 |
+
+By crop (`crop_ends.py`, all 80 runs):
+
+| | #464 in: crops, units | #465 in: crops, units | #464 fell | #465 fell |
+|---|---|---|---|---|
+| berries (`Food`) | 1,143, 7,671 | 8,496, 381,382 | 2,856, 502,496 | 3,033, 292,823 |
+| grain | 369, 47,094 | 2,268, 376,870 | 367, 89,173 | 3,303, 920,958 |
+| legumes | 6,308, 941,855 | 5,861, 734,135 | 1,220, 229,279 | 1,864, 293,801 |
+| roots | 10,103, 624,015 | 14,405, 660,304 | 4,988, 343,902 | 3,881, 267,817 |
+
+Within a walk of home, berry crops that fell went from 1,674 holding
+293,250 to 1,306 holding 80,316. Of those, the ones never touched went
+from 1,282 to 783.
+
+**What it did:**
+- **Berry fields are picked.** Berries brought in went from 7,671 units to
+  381,382, and berries left to fall near home are down by nearly three
+  quarters.
+- **Farming grew.** Crops that paid rose in all 80 runs. Grain is now sown
+  in earnest: staple fields went from 380 to 1,845, and grain brought in
+  from 47,094 to 376,870. Most of the new ground is past a walk from home.
+  Out there the harvest rule (#395, within `FIELD_WALK_RADIUS`) does not
+  reach, so the total that fell rose with it: about 37% of what ripened
+  fell before, and about 42% now.
+- **Wild stands near home are tended far less.** Sparing harvests and cuts
+  to the stool happen only at wild stands, and both fell in every run.
+  Gathering near home now goes to field crop.
+- **More rots and a little less is put by.** Rotted is up 14% (t 3.83).
+  Put by and granaries are down 5% and 20%, neither significant.
+- **People are much the same.** Births, deaths and the living are within
+  noise. The two deaths of a blow are in two worlds (smooth 5 first draw,
+  smooth 4 second draw).
+
+**Open:**
+- Whether the rule should hold for a harvest only, leaving an ordinary
+  forager on a ripe field to weigh the trip. That would need a harvest's
+  request to name the field it walked to.
+- Grain sown past the harvest's reach, which now falls in quantity.
