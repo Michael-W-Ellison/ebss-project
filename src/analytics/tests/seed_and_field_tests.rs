@@ -19,6 +19,8 @@
 //! - an edge is laid round the fields and closed
 //! - a harvest of berries takes the berries it walked to, and a forager
 //!   off the field still takes the better trip (#465)
+//! - somebody on a ripe field who is not bringing a harvest in weighs the
+//!   trip as anybody would (#466)
 
 use crate::agents::{Agent, AgentConfig, InventoryItem, Population};
 use crate::analytics::Simulation;
@@ -417,7 +419,7 @@ fn a_harvest_of_berries_takes_the_berries_it_walked_to() {
 }
 
 /// A forager off the field still takes the better trip (#465): only the
-/// crop underfoot is put first.
+/// crop underfoot is put first, and only by a harvest (#466).
 #[test]
 fn a_forager_off_the_field_takes_the_better_trip() {
     let mut simulation = a_farmer_at_home();
@@ -428,4 +430,27 @@ fn a_forager_off_the_field_takes_the_better_trip() {
     simulation.population.agents[0].state.position = (field.x - 1, field.y, 0);
 
     assert_eq!(simulation.the_node_this_gather_takes(0, ResourceType::Food).map(|(i, _)| i), Some(legumes));
+}
+
+/// Somebody standing on a ripe field who is not bringing a harvest in
+/// weighs the trip as anybody would (#466). Taking the crop underfoot for
+/// every request for food left the stands near home untended: sparing
+/// harvests fell by nearly four fifths.
+#[test]
+fn a_forager_on_a_field_who_is_not_harvesting_takes_the_better_trip() {
+    let mut simulation = a_farmer_at_home();
+    let field = Position::new(HOME.0 + 3, HOME.1);
+    let berries = a_ripe_crop_of(&mut simulation, field, ResourceType::Food, 120);
+    let legumes = wild_legumes(&mut simulation, Position::new(HOME.0 + 5, HOME.1));
+    simulation.world.climate.calendar.day_of_year = days_before_the_berries_are_over(10);
+    simulation.population.agents[0].state.position = (field.x, field.y, 0);
+
+    // Not minding the season, nobody brings a harvest in
+    let agent = simulation.population.agents[0].clone();
+    assert_eq!(simulation.harvest_action(&agent, agent.state.position), None);
+    assert_eq!(simulation.the_node_this_gather_takes(0, ResourceType::Food).map(|(i, _)| i), Some(legumes));
+
+    // Minding it, the same person on the same spot brings the berries in
+    simulation.population.agents[0].found_out_how_to("know:seasons");
+    assert_eq!(simulation.the_node_this_gather_takes(0, ResourceType::Food), Some((berries, 0)));
 }

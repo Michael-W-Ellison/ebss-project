@@ -265,16 +265,25 @@ impl Simulation {
                         && !fouled(resource)
                         && !salt(resource)
                 });
-        // A ripe field crop underfoot answers a request for food before
-        // anything else in reach (#465). Bringing a harvest in (#395) walks
-        // somebody to the crop and asks for it by its gathered name, which
-        // for roots or grain takes only that crop. For berries the name is
-        // "food", the one request that takes anything edible, and the best
-        // trip in reach always beat a berry: 60,752 times somebody standing
-        // on a ripe berry field had a food patch chosen for them, and never
-        // that field. A crop that falls at the end of its season is lost
-        // whatever a trip to it is worth, and it is at their feet.
-        if gathering_food {
+        // A harvest takes the ripe crop it walked to (#465). Bringing a
+        // harvest in (#395) walks somebody to the crop and asks for it by its
+        // gathered name, which for roots or grain takes only that crop. For
+        // berries the name is "food", the one request that takes anything
+        // edible, and the best trip in reach always beat a berry: 60,752
+        // times somebody standing on a ripe berry field had a food patch
+        // chosen for them, and never that field.
+        //
+        // Only a harvest: when the harvest rule would bring in a crop right
+        // here, it is that crop. Anybody else standing on a field, hungry or
+        // not yet minding the season, weighs the trip as before. Taking the
+        // crop underfoot for every request for food put the stands near
+        // home out of mind: sparing harvests fell from 953,016 to 211,308
+        // and cuts to the stool by half, in every one of 80 runs.
+        if gathering_food
+            && self
+                .a_harvest_to_bring_in(agent, agent.state.position)
+                .is_some_and(|(at, _)| at == agent_pos)
+        {
             let underfoot = self
                 .nodes_this_one_knows_of(&self.population.agents[agent_index], agent_pos, 0)
                 .into_iter()
