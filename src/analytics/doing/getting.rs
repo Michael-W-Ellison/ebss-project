@@ -265,6 +265,33 @@ impl Simulation {
                         && !fouled(resource)
                         && !salt(resource)
                 });
+        // A ripe field crop underfoot answers a request for food before
+        // anything else in reach (#465). Bringing a harvest in (#395) walks
+        // somebody to the crop and asks for it by its gathered name, which
+        // for roots or grain takes only that crop. For berries the name is
+        // "food", the one request that takes anything edible, and the best
+        // trip in reach always beat a berry: 60,752 times somebody standing
+        // on a ripe berry field had a food patch chosen for them, and never
+        // that field. A crop that falls at the end of its season is lost
+        // whatever a trip to it is worth, and it is at their feet.
+        if gathering_food {
+            let underfoot = self
+                .nodes_this_one_knows_of(&self.population.agents[agent_index], agent_pos, 0)
+                .into_iter()
+                .filter(|&i| {
+                    let resource = &self.world.resources[i];
+                    resource.position == agent_pos
+                        && resource.on_a_field
+                        && resource.ripe_stand > 0
+                        && resource.anything_to_take()
+                        && Self::edible_item_for(resource.resource_type).is_some()
+                })
+                .max_by_key(|&i| self.world.resources[i].what_can_be_taken());
+            if let Some(i) = underfoot {
+                return Some((i, 0));
+            }
+        }
+
         let a_drink_this_one_would_take = |resource: &crate::world::ResourceNode| {
             if resource.resource_type != ResourceType::Water {
                 return true;

@@ -17,6 +17,8 @@
 //! - weeding fields inside a hedge and outside is how hedging is found out
 //! - the frugal hedge a field the lazy leave open
 //! - an edge is laid round the fields and closed
+//! - a harvest of berries takes the berries it walked to, and a forager
+//!   off the field still takes the better trip (#465)
 
 use crate::agents::{Agent, AgentConfig, InventoryItem, Population};
 use crate::analytics::Simulation;
@@ -362,4 +364,68 @@ fn somebody_who_keeps_the_seasons_brings_the_harvest_in() {
     frugal.traits = TraitSet::new();
     frugal.traits.add_trait(Trait::Frugal);
     assert!(simulation.harvest_action(&frugal, frugal.state.position).is_some(), "they are to her");
+}
+
+/// A field broken at `at` with a ripe stand of `crop` on it, `standing` high.
+fn a_ripe_crop_of(simulation: &mut Simulation, at: Position, crop: ResourceType, standing: u32) -> usize {
+    assert!(simulation.world.grid.break_ground(&at, 0));
+    let mut node = ResourceNode::new(crop, at, Simulation::FIELD_YIELD);
+    node.on_a_field = true;
+    node.amount = standing;
+    node.it_has_ripened();
+    simulation.world.put_a_node_down(node)
+}
+
+/// Wild legumes at `at`, a better trip than berries.
+fn wild_legumes(simulation: &mut Simulation, at: Position) -> usize {
+    let mut node = ResourceNode::new(ResourceType::Legumes, at, 60);
+    node.amount = 60;
+    simulation.world.put_a_node_down(node)
+}
+
+/// The day of the year a berry field's season is `left` days from its end.
+fn days_before_the_berries_are_over(left: u32) -> u32 {
+    use crate::environment::seasons::{last_day_of, PartOfSeason, Season};
+    last_day_of(Season::Fall, PartOfSeason::Late) - left
+}
+
+/// A harvest of berries takes the berries it walked to (#465). Bringing a
+/// harvest in asks for berries as "food", which takes anything edible, and
+/// a trip to wild legumes beat them every time, so the field fell.
+#[test]
+fn a_harvest_of_berries_takes_the_berries_it_walked_to() {
+    let mut simulation = a_farmer_at_home();
+    let field = Position::new(HOME.0 + 3, HOME.1);
+    let berries = a_ripe_crop_of(&mut simulation, field, ResourceType::Food, 120);
+    let legumes = wild_legumes(&mut simulation, Position::new(HOME.0 + 5, HOME.1));
+    simulation.world.climate.calendar.day_of_year = days_before_the_berries_are_over(10);
+    simulation.population.agents[0].found_out_how_to("know:seasons");
+    simulation.population.agents[0].state.position = (field.x, field.y, 0);
+
+    let agent = simulation.population.agents[0].clone();
+    assert_eq!(
+        simulation.harvest_action(&agent, agent.state.position),
+        Some(Action::Gather { resource_type: "food".to_string() })
+    );
+    assert_eq!(simulation.the_node_this_gather_takes(0, ResourceType::Food), Some((berries, 0)));
+
+    let mut rng = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(7);
+    let result = simulation.gathering(&"food".to_string(), 0, &mut rng, 0);
+    assert!(result.success, "{:?}", result.message);
+    assert!(simulation.world.resources[berries].taken_since_it_ripened > 0, "the berries came off");
+    assert_eq!(simulation.world.resources[legumes].amount, 60, "the legumes were left");
+}
+
+/// A forager off the field still takes the better trip (#465): only the
+/// crop underfoot is put first.
+#[test]
+fn a_forager_off_the_field_takes_the_better_trip() {
+    let mut simulation = a_farmer_at_home();
+    let field = Position::new(HOME.0 + 3, HOME.1);
+    a_ripe_crop_of(&mut simulation, field, ResourceType::Food, 120);
+    let legumes = wild_legumes(&mut simulation, Position::new(HOME.0 + 5, HOME.1));
+    simulation.world.climate.calendar.day_of_year = days_before_the_berries_are_over(10);
+    simulation.population.agents[0].state.position = (field.x - 1, field.y, 0);
+
+    assert_eq!(simulation.the_node_this_gather_takes(0, ResourceType::Food).map(|(i, _)| i), Some(legumes));
 }
