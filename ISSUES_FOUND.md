@@ -34020,3 +34020,66 @@ under #466. Fallen within a walk: 293,250 units, 80,316, 124,105.
   #467's trace.
 - **People are as they were.** Births and the living are a little down on
   #464 and within the noise. All six deaths were in childbirth.
+
+### 467. Why crop falls on fields past a walk from home
+
+**Why.** After #466 a third less crop falls within a walk of home than
+under #464, but more falls past a walk: 645,000 units over 80 runs. The
+harvest rule (#395) only looks within a walk (`FIELD_WALK_RADIUS`, 12).
+
+**How it was traced.** One draw of the forty farming worlds on #466, with
+#426's `trace_fallen_crop.py`. That tool records, for every fall of field
+crop, who broke and who last sowed the field, where their hearths were then
+and are now, and whether a camp moved since. The draw came out identical
+to #466's first draw in all forty worlds. `far_fallen_sources.py` reads
+it. Distances are to the nearest home of anybody alive on the day it fell.
+
+**Where it falls and where it is brought in** (one draw):
+
+| | within a walk | one to two walks | past two walks |
+|---|---|---|---|
+| fallen | 104,350 | 174,344 | 141,076 |
+| brought in | 511,070 | 227,500 | 19,340 |
+| fallen per unit brought in | 0.20 | 0.77 | 7.3 |
+
+Between one and two walks out the fields still mostly pay: people passing
+pick them. Past two walks they do not.
+
+**Where the crop past a walk came from** (315,420 units):
+
+| | one to two walks | past two walks | both |
+|---|---|---|---|
+| sown this season, sower's hearth 13–24 tiles off when they sowed | 95,694 | 72,692 | 168,386 (53%) |
+| sown this season, sower's hearth within a walk when they sowed | 41,625 | 49,834 | 91,459 (29%) |
+| grew back unsown, on a field sown 13–24 tiles out | 26,682 | 12,828 | 39,510 (13%) |
+| grew back unsown, on a field sown within a walk | 10,343 | 5,722 | 16,065 (5%) |
+
+- **Two thirds was sown past a walk to begin with** (207,896 units, 66%).
+  Ground is broken in two ways. Somebody with nothing to sow breaks it only
+  within a walk of home. Somebody carrying seed breaks it where they stand,
+  anywhere up to two walks out (`FIELDS_ARE_BROKEN_WITHIN`, 24, #414 and
+  #425). So every field sown 13–24 tiles out was broken by a seed carrier,
+  and the harvest rule never looks that far.
+- **A third was sown within a walk, and the camp drifted off it** (107,524
+  units, 34%). Only 1,138 of those units had a camp move between the sowing
+  and the fall; the rest is the nightly drift. #427 holds the drift only for
+  the *nearest* field with a crop standing, within a walk. Every other field
+  can be left, and a field 13–24 tiles out never holds the camp at all.
+- **Nearly all of it is new ground.** Fields ploughed in from a standing
+  crop gave about 940 units of it.
+
+So the crop that falls past a walk comes from two rules that disagree with
+the harvest. A seed carrier sows up to two walks out, and the camp is held
+by only one field. The harvest goes looking only within a walk.
+
+**Not changed.** This is a trace only. There are three ways to make them
+agree, each with its cost:
+
+1. A seed carrier sows only within a walk of home. The fields one to two
+   walks out give 0.77 fallen per unit brought in, so this would give up
+   crop that is now picked.
+2. The harvest goes out to two walks for a field somebody sowed or worked.
+   It costs walking, and past two walks the camp has usually drifted
+   anyway.
+3. Every field with a crop standing holds the camp's drift, not just the
+   nearest. That trades forage ground for crop, as #427 did.
