@@ -34083,3 +34083,90 @@ agree, each with its cost:
    anyway.
 3. Every field with a crop standing holds the camp's drift, not just the
    nearest. That trades forage ground for crop, as #427 did.
+
+### 468. A camp settles to farm instead of moving on
+
+**Why.** A field is seed and days of work put in for a harvest months off,
+like a store: it pays only a people who will be there to bring it in. Before
+this, anybody who knew how to break ground did so wherever they were, and a
+seed carrier sowed up to two walks from home. Two thirds of the crop lost
+past a walk had been sown out there (#467). Farming should start when a camp
+turns from foraging to farming, not before.
+
+**What changed.**
+- **Settling is chosen instead of moving on.** When a foraging camp's ground
+  is stripped and somebody would move it to better ground, they settle where
+  the camp is instead if all of these hold:
+  - they know how to break ground (`TillSoil`);
+  - the camp's crops pay;
+  - the place they would move to is not better farmland by enough.
+  "Enough" is half as good again (`FARMLAND_WORTH_MOVING_FOR`). Somebody who
+  likes new country moves for ground merely as good; somebody stubborn wants
+  it more than twice as good. The settlement is kept in
+  `World::settlements`.
+- **Only a settled camp breaks ground, and only within a walk of where it
+  settled**, seed or no seed. This holds for planned fields, for ploughing a
+  stand in, and for fields tried out of curiosity. `FIELDS_ARE_BROKEN_WITHIN`
+  is gone. A camp that has not settled still scatters seed and keeps its
+  stands: that is how it finds out that sown ground gives food.
+- **A settled camp sleeps where it settled**, under a roof by it if there is
+  one, and does not drift after its forage.
+- **A settled camp stays while its crops pay.** Once they stop paying it
+  may move on like a foraging camp, unless the one deciding is stubborn. Nor
+  does it move to farmland elsewhere while its crops pay.
+- **A camp taken to ploughland settles there**, and a settlement nobody
+  grown lives by any more is given up.
+
+**Measured.** 40 worlds × 2 draws, 720 days, farming on, against #466:
+
+| | #466 | #468 | up | down | t |
+|---|---|---|---|---|---|
+| field crop brought in | 1,642,466 | 90,817 | 0 | 80 | −23.42 |
+| field crop fallen | 857,654 | 9,534 | 0 | 80 | −19.36 |
+| fallen within a walk | 212,997 | 8,813 | 0 | 80 | −17.15 |
+| fallen one to two walks out | 359,271 | 703 | 0 | 80 | −16.81 |
+| fallen past two walks | 285,386 | 18 | 0 | 80 | −10.60 |
+| crops that paid | 13,822 | 617 | 0 | 80 | −33.97 |
+| crops that failed | 2,738 | 41 | 0 | 80 | −18.46 |
+| staple fields sown | 746 | 0 | 0 | 68 | −5.54 |
+| sparing harvests (wild stands) | 663,399 | 1,145,750 | 73 | 7 | +12.79 |
+| put by at the end | 1,786,825 | 1,430,945 | 20 | 60 | −5.71 |
+| in granaries at the end | 68,861 | 59,346 | 33 | 44 | −1.14 |
+| rotted | 93,359 | 86,870 | 27 | 53 | −1.37 |
+| wasting person-days | 243 | 474 | 34 | 19 | +1.45 |
+| camp moves | 201 | 289 | | | +2.05 |
+| births | 395 | 368 | 21 | 35 | −2.25 |
+| deaths | 6 | 1 | 1 | 6 | −1.92 |
+| alive at the end | 1,349 | 1,327 | 24 | 35 | −1.80 |
+
+- **49 of 80 world-draws settled a camp**, one each; none was given up. 31
+  never settled. 43 brought in any field crop at all, the most being 8,160
+  units in one world.
+- **Settling comes late.** On smooth world 10, first draw, a probe showed
+  the camp settling on day 657 of 720, after sixteen moves. In its last two
+  months it broke 41 fields. Each time the settled people weighed breaking
+  ground, the chance of trying something new held them back 3,144 times,
+  because farming had not yet become their way. Before this change that
+  habit formed early, because people tried fields wherever they were.
+- **The fields that are sown are near home.** 0.10 units fall for every unit
+  brought in, against 0.52 under #466. Almost nothing falls past a walk.
+- **People forage further from their settlement than a walk.** Breaking
+  ground was put off 443,907 times because the one weighing it stood more
+  than a walk from where the camp settled (55,597 under #466 by the old
+  rule).
+- **Food and people.** Camps live on wild stands instead: sparing harvests
+  rose by 73%. Stores at the end fell by a fifth. Births fell by 27 and the
+  living at the end by 22, both on the edge of significance. The one death
+  was in childbirth (six under #466).
+
+**So.** Farming is now an investment a settled camp makes, and the losses
+from far fields are gone. But in two years most camps do not get there:
+farming is rare and late, and people are slightly fewer. That fits the aim
+that technology takes many generations. Whether settling should come
+sooner is a choice to make, for instance by letting a camp settle for its
+stands or stores and not only when its ground is stripped.
+
+**Tests.** Seven new ones in `settling_tests.rs`. Five older tests, written
+for the old far-sowing rule, now give their farmer a settled camp or expect
+the new limit. The seed-0 dice count is 941,743, down 0.5%, recorded in
+`repeatable_tests.rs`. The full suite passed: 3,251 tests, none failed.
