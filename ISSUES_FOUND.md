@@ -34244,20 +34244,20 @@ should be the household, and its home should follow its fields.
 - **Farmsteads.** 548 were founded in 75 world-draws, and 455 stood at the
   end: up to 11 in one world, 6 to 8 in most. 93 were given up. Households
   went out to free land 1,771 times, some more than once. Farmsteads were
-  moved 6,606 times in all, nearly all of them following their fields
-  before a house stood by them. 296 of the 455 had a house of the
+  moved 6,606 times in all. 296 of the 455 had a house of the
   household's by them, finished or going up. The five world-draws with no
   farmstead brought in no field crop.
 - **Farmers live by their fields, and apart.** Weighted by the minutes
   spent on each field, a farmer's field lies 7.2 cells from their farmstead
-  (a walk is 12). The nearest other household's farmstead lies 13.4 cells
+  (a walk is 12). The nearest other household's farmstead lies 13.5 cells
   away on average.
 - **Some crop is still lost further out.** 0.90 units fall for every unit
   brought in (0.10 under #468, 0.52 under #466), and 80,796 fall past two
-  walks from the camp. These are counted from the camp's hearth, so a field
-  by a farmstead out on free land counts as far even when its own household
-  lives beside it. How much of the fallen crop is near its own farmstead is
-  not yet measured.
+  walks from the nearest hearth of anybody living. A household's hearth
+  moves when it goes out to free land, but not when its farmstead follows
+  its fields day by day, so a field by a farmstead can count as far from
+  home. How much of the fallen crop lay near its own farmstead was not
+  measured.
 - **Food and people.** Stores at the end rose by 15% and granaries by 50
   against #468. Wild stands were picked less. Births and the living at the
   end are unchanged. Six of the seven deaths were in childbirth (one under
