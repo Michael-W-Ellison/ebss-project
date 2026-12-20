@@ -33952,3 +33952,71 @@ from 1,282 to 783.
   forager on a ripe field to weigh the trip. That would need a harvest's
   request to name the field it walked to.
 - Grain sown past the harvest's reach, which now falls in quantity.
+
+### 466. Only a harvest takes the crop underfoot first
+
+**Why.** #465 made a ripe field crop underfoot answer every request for
+food, a forager's as much as a harvest's. Berry fields were picked, but
+the stands near home were left: sparing harvests fell from 953,016 to
+211,308 and cuts to the stool by half, in every run. More rotted and a
+little less was put by.
+
+**What changed** (c3d4a9c, `the_node_this_gather_takes`): the crop
+underfoot goes first only when the harvest rule (`a_harvest_to_bring_in`,
+#395) would bring in a crop on that very spot. That needs somebody who
+keeps the seasons, with their immediate needs met, on a crop within a walk
+of home and within the last thirty days of its season. Anybody else
+standing on a ripe field weighs the trip as before. The executor now asks
+the decision's own question rather than guessing who asked.
+
+**Tests** (`seed_and_field_tests`): somebody standing on a ripe berry field
+who does not keep the seasons takes the wild legumes two paces off; the
+same person keeping the seasons brings the berries in. The first half fails
+under #465's rule. #465's two tests still pass. The repeatable dice are
+unchanged. Full suite: 3,244 passed, 0 failed, 6 ignored.
+
+**Measured**, forty settlements, two draws, two years, paired over 80
+runs:
+
+| | #464 | #465 | #466 | #466 vs #464: up / down, t |
+|---|---|---|---|---|
+| births | 405 | 416 | 395 | 16 / 26, −1.37 |
+| alive at two years | 1,361 | 1,369 | 1,349 | 17 / 26, −1.51 |
+| deaths | 4 | 7 | 6 | |
+| in childbirth | 4 | 5 | 6 | |
+| of a blow | 0 | 2 | 0 | |
+| field crop brought in | 1,423,300 | 1,826,785 | 1,642,466 | 67 / 13, +8.06 |
+| field crop fallen | 845,951 | 1,304,608 | 857,654 | 32 / 48, +0.34 |
+| fallen within a walk | 321,484 | 290,569 | 212,997 | 8 / 72, −8.38 |
+| fallen within two walks | 314,805 | 562,257 | 359,271 | 53 / 27, +2.65 |
+| fallen farther | 209,662 | 451,782 | 285,386 | 50 / 30, +3.44 |
+| brought in within a walk | 870,615 | 1,382,034 | 1,136,306 | 71 / 9, +10.16 |
+| crops that paid | 10,832 | 17,242 | 13,822 | 79 / 1, +13.57 |
+| staple fields sown | 380 | 1,845 | 746 | 50 / 19, +2.63 |
+| harvests taken sparingly | 953,016 | 211,308 | 663,399 | 1 / 79, −14.26 |
+| cuts to the stool | 867,589 | 379,214 | 676,845 | 5 / 75, −10.20 |
+| put by at the end | 1,626,287 | 1,552,309 | 1,786,825 | 53 / 27, +4.16 |
+| in granaries at the end | 72,978 | 58,694 | 68,861 | 29 / 48, −0.62 |
+| rotted | 94,073 | 107,610 | 93,359 | 42 / 38, −0.37 |
+| days spent wasting | 155 | 319 | 243 | 17 / 13, +1.45 |
+| children lost at birth | 27 | 15 | 25 | 16 / 17, −0.33 |
+
+Berries (`Food` field crop), all 80 runs: brought in 1,143 crops and
+7,671 units under #464, 8,496 and 381,382 under #465, 3,410 and 205,664
+under #466. Fallen within a walk: 293,250 units, 80,316, 124,105.
+
+- **Against #464 the harvest is better all round.** A sixth more field
+  crop is brought in and a tenth more food is put by at the end, both
+  well outside the noise. A third less crop falls within a walk of home.
+  What rots is unchanged.
+- **Against #465 the stands near home came back most of the way.**
+  Sparing harvests are three times #465's, though still 30% under #464's,
+  and cuts to the stool are 22% under. Under #464 a harvest of berries took
+  the best wild patch in reach instead (#464), so part of #464's sparing
+  harvests were harvests sent to the wrong place. That is likely but not
+  measured.
+- **Crop falling past a walk is up on #464** (by 120,000 units), with
+  more fields sown. The harvest rule does not reach past a walk. That is
+  #467's trace.
+- **People are as they were.** Births and the living are a little down on
+  #464 and within the noise. All six deaths were in childbirth.
