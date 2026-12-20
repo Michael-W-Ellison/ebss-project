@@ -459,6 +459,7 @@ impl Simulation {
             // it was chosen it is invisible to both the tally and the errand.
             let mut ran_for_it = false;
             self.camp_move_proposed.borrow_mut().take();
+            self.camp_settle_proposed.borrow_mut().take();
             let (action, is_plan_action) =
                 self.choose_what_to_do(agent_index, agent_position, &mut ran_for_it);
 
@@ -484,6 +485,14 @@ impl Simulation {
             if let (Some(decided), crate::environment::Action::Move { target }) = (proposed, &action) {
                 if decided.who == agent_id && (target.0, target.1) == decided.to {
                     self.the_camp_moves(decided);
+                }
+            }
+            // A settling is a choice, not a walk: it holds whatever this one
+            // then does with the turn (#468).
+            let settling = self.camp_settle_proposed.borrow_mut().take();
+            if let Some((who, at)) = settling {
+                if who == agent_id {
+                    self.the_camp_settles(at);
                 }
             }
 

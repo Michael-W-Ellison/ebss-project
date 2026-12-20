@@ -12,7 +12,7 @@
 //!   it while the camp's crops are lost, unless they go their own way (#423)
 //! - while the camp's crops pay, seed is still sown where it is carried, a
 //!   day out or not (#423)
-//! - but not past two walks from home (#425)
+//! - and only within a walk of where the camp settled (#425, #468)
 //! - a crop is in its time before its season or early in it, and not late
 //!   in it (#418)
 //! - somebody who keeps a planting calendar sows only what is in its time,
@@ -60,6 +60,8 @@ fn a_farmer_at_home() -> Simulation {
         }
     }
     world.climate.calendar.day_of_year = Season::Spring.first_day() + 5;
+    // A camp that has settled to farm (#468)
+    world.settlements = vec![crate::world::Settlement { at: Position::new(HOME.0, HOME.1), since: 0 }];
     let mut population = Population::new();
     population.spawn_agent(AgentConfig::default());
     let mut simulation = Simulation::new(world, population);
@@ -216,11 +218,11 @@ fn where_the_camp_keeps_its_fields_the_rest_go_along() {
 }
 
 /// Where the camp keeps its fields and its crops pay, somebody carrying
-/// seed a day out from home still breaks ground where they stand, keeper or
-/// not (#423): a field sown out there is picked by whoever passes, and
-/// keeping a camp's fields about home cost a seventh of what came in.
+/// seed a day out from home used to break ground where they stood, keeper or
+/// not (#423). Now nobody does, keeper or not: seed goes in within a walk of
+/// where the camp settled (#468), where the harvest goes looking (#467).
 #[test]
-fn a_camp_that_keeps_its_fields_still_sows_seed_where_it_is_carried() {
+fn a_camp_that_keeps_its_fields_sows_seed_only_about_where_it_settled() {
     let mut simulation = a_farmer_at_home();
     simulation.population.agents[0].inventory.add_item(grain(3));
     let away = (HOME.0 + 15, HOME.1, 0);
@@ -231,42 +233,52 @@ fn a_camp_that_keeps_its_fields_still_sows_seed_where_it_is_carried() {
     let agent = simulation.population.agents[0].clone();
     assert_eq!(
         simulation.farming_action(&agent, away),
-        Some(Action::TillSoil),
-        "somebody who goes along with the camp sows where they stand"
+        None,
+        "somebody who goes along with the camp sows nothing a day out"
     );
 
     simulation.population.agents[0].found_out_how_to("know:keep_fields");
     simulation.population.agents[0].crops_lately = vec![true, true, true];
     let agent = simulation.population.agents[0].clone();
+    assert_eq!(simulation.farming_action(&agent, away), None, "nor does a keeper whose crops pay");
+    assert_eq!(simulation.ground_left_too_far_out.get(), 2);
+
+    simulation.population.agents[0].state.position = (HOME.0, HOME.1, 0);
+    let agent = simulation.population.agents[0].clone();
     assert_eq!(
-        simulation.farming_action(&agent, away),
+        simulation.farming_action(&agent, (HOME.0, HOME.1, 0)),
         Some(Action::TillSoil),
-        "and so does a keeper whose crops pay"
+        "at home the keeper breaks ground"
     );
 }
 
-/// Somebody carrying seed breaks ground where they stand within two walks
-/// of home, and not past it (#425), however the notion comes to them. The
-/// home is moved rather than the farmer, the plain being forty paces across.
+/// Seed is sown only within a walk of where the camp settled (#425, #468),
+/// however the notion comes. Somebody carrying seed used to break ground where
+/// they stood up to two walks from home; now the settlement is moved rather
+/// than the farmer, the plain being forty paces across.
 #[test]
-fn seed_is_not_sown_past_two_walks_from_home() {
+fn seed_is_sown_only_within_a_walk_of_where_the_camp_settled() {
     let mut simulation = a_farmer_at_home();
     simulation.population.agents[0].inventory.add_item(grain(3));
-    let two_walks = Simulation::FIELDS_ARE_BROKEN_WITHIN;
+    let walk = Simulation::FIELD_WALK_RADIUS as i32;
     let at = simulation.population.agents[0].state.position;
     let till = crate::environment::verbs::EVERY_VERB
         .iter()
         .find(|verb| verb.done_by == Some("tillsoil"))
         .expect("a verb for breaking ground");
+    let settle = |simulation: &mut Simulation, x: i32| {
+        simulation.world.settlements = vec![crate::world::Settlement { at: Position::new(x, HOME.1), since: 0 }];
+        simulation.population.agents[0].hearth = Some((x, HOME.1));
+    };
 
-    simulation.population.agents[0].hearth = Some((HOME.0 - two_walks, HOME.1));
+    settle(&mut simulation, HOME.0 - walk);
     let agent = simulation.population.agents[0].clone();
-    assert_eq!(simulation.farming_action(&agent, at), Some(Action::TillSoil), "two walks out");
+    assert_eq!(simulation.farming_action(&agent, at), Some(Action::TillSoil), "a walk out");
     assert_eq!(simulation.an_action_for(till, "tillsoil", &agent), Some(Action::TillSoil));
 
-    simulation.population.agents[0].hearth = Some((HOME.0 - two_walks - 1, HOME.1));
+    settle(&mut simulation, HOME.0 - walk - 1);
     let agent = simulation.population.agents[0].clone();
-    assert_eq!(simulation.farming_action(&agent, at), None, "a pace past two walks");
+    assert_ne!(simulation.farming_action(&agent, at), Some(Action::TillSoil), "a pace past a walk");
     assert_eq!(simulation.ground_left_too_far_out.get(), 1);
     assert_eq!(simulation.an_action_for(till, "tillsoil", &agent), None, "nor out of curiosity");
 }

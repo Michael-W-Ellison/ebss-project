@@ -735,7 +735,10 @@ fn a_fixed_world_rolls_a_recorded_number_of_times_over_a_whole_year() {
     // Down 1.0% to 946,648 for #463: a gift between two who love each other
     // is what the giver would hand them - a coat, a meal, or a surplus they
     // lack - rather than the first thing by name there were two of.
-    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 946_648;
+    // Down 0.5% to 941,743 for #468: only a camp that has settled to farm,
+    // instead of moving on, breaks ground, and only within a walk of where
+    // it settled; a settled camp sleeps there and does not drift.
+    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 941_743;
 
     let a_year = crate::environment::seasons::PLANNING_PERIODS_PER_YEAR as usize;
     let (_, rolled) = a_world_from(0, a_year);

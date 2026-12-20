@@ -481,13 +481,16 @@ impl Simulation {
     /// bothers throwing more: a handful of patches, not a field.
     pub(in crate::analytics) const STANDS_A_CAMP_SOWS: usize = 12;
 
-    /// Whether this one has something to sow besides what it has been
-    /// eating: kept seed, grain, pods or roots (#414).
-    pub(in crate::analytics) fn carrying_seed_to_sow(agent: &crate::agents::Agent) -> bool {
-        Self::what_can_be_sown()
+
+    /// Whether the crops of this one's camp, everybody's lately, have been
+    /// paying (#423).
+    pub(in crate::analytics) fn do_the_camps_crops_pay(&self, agent: &crate::agents::Agent) -> bool {
+        let the_camps_crops: Vec<bool> = self
+            .who_lives_near(Self::where_this_one_lives(agent))
             .iter()
-            .filter(|(_, crop, feeds_anybody)| *feeds_anybody && *crop != crate::world::ResourceType::Food)
-            .any(|(called, _, _)| agent.how_many_i_have(called) > 0)
+            .flat_map(|&index| self.population.agents[index].crops_lately.iter().copied())
+            .collect();
+        crate::agents::Agent::do_these_crops_pay(&the_camps_crops)
     }
 
     /// Whether this one breaks new ground, as far as keeping the fields one
@@ -517,11 +520,7 @@ impl Simulation {
             .iter()
             .filter(|&&index| self.population.agents[index].knows_the_way("keep_fields"))
             .count();
-        let the_camps_crops: Vec<bool> = camp
-            .iter()
-            .flat_map(|&index| self.population.agents[index].crops_lately.iter().copied())
-            .collect();
-        let the_camps_crops_pay = crate::agents::Agent::do_these_crops_pay(&the_camps_crops);
+        let the_camps_crops_pay = self.do_the_camps_crops_pay(agent);
 
         if agent.knows_the_way("keep_fields") {
             if !agent.are_my_crops_paying() || !the_camps_crops_pay {
@@ -567,6 +566,17 @@ impl Simulation {
         if !agent.knows_how_to_do("TillSoil") {
             return None;
         }
+
+        // **Fields are a settled camp's (#468).** A field is seed and days of
+        // work put in for a harvest months off: it pays a people who will be
+        // there to bring it in, as a store pays one that comes back to it. A
+        // foraging camp moves on when its ground is stripped, so it scatters
+        // seed and keeps its stands, and breaks no ground until it has
+        // settled instead of moving.
+        let Some(settled) = self.the_settlement_of(agent) else {
+            self.ground_left_unsettled.set(self.ground_left_unsettled.get() + 1);
+            return None;
+        };
 
         let wants_to_provide = agent
             .drives
@@ -627,7 +637,10 @@ impl Simulation {
         // would break ground at all is a man who would plough a crop in, and
         // because the ground he already has is nearer than the ground he has
         // not.
-        if let Some(under) = self.a_stand_worth_turning_under(agent, agent_position) {
+        if let Some(under) = self
+            .a_stand_worth_turning_under(agent, agent_position)
+            .filter(|under| Self::within(settled, (under.x, under.y), Self::FIELD_WALK_RADIUS as i32))
+        {
             if under.x == agent_position.0 && under.y == agent_position.1 {
                 return Some(Action::TillSoil);
             }
@@ -687,44 +700,27 @@ impl Simulation {
             });
         }
 
-        // Ground broken with seed in hand is worth breaking where one
-        // stands: grain, pods and roots sown a day's walk out are picked by
-        // whoever passes, and half of all field crop brought in came off
-        // fields more than a walk from the gatherer's hearth (#414). Ground
-        // broken with nothing to sow but what one has been eating is not. It
-        // comes up the same as the berries and greens all round it, and
-        // nobody brought in a mouthful off one more than a walk from home,
-        // where only the harvest goes looking for it - three fields in four
-        // of these were sown out there, and ripened and fell. So somebody
-        // with nothing to sow breaks ground only about home, and only within
-        // a walk of it.
-        //
-        // But not past two walks from home (#425): that ground is sown and
-        // left, and fourteen and a half units fell there for every one
-        // brought in (#424).
-        let ground = if Self::carrying_seed_to_sow(agent) {
-            let reach = Self::FIELDS_ARE_BROKEN_WITHIN + Self::FIELD_WALK_RADIUS as i32;
-            if !Self::within((agent_position.0, agent_position.1), Self::where_this_one_lives(agent), reach) {
-                self.ground_left_too_far_out.set(self.ground_left_too_far_out.get() + 1);
-                return None;
-            }
-            let ground = self.ground_to_break(agent_position)?;
-            if Self::too_far_out_to_break(agent, (ground.x, ground.y)) {
-                self.ground_left_too_far_out.set(self.ground_left_too_far_out.get() + 1);
-                return None;
-            }
-            ground
-        } else {
-            let home = Self::where_this_one_lives(agent);
-            if !Self::within((agent_position.0, agent_position.1), home, Self::FIELD_WALK_RADIUS as i32) {
-                return None;
-            }
-            let at_home = (home.0, home.1, agent_position.2);
-            if self.fields_within(at_home, Self::FIELD_WALK_RADIUS) >= Self::FIELDS_WANTED {
-                return None;
-            }
-            self.ground_to_break(at_home)?
-        };
+        // Only within a walk of where the camp settled, seed or no seed
+        // (#468). Somebody carrying seed used to break ground where they
+        // stood, up to two walks from home (#414, #425), and somebody with
+        // nothing but what they had been eating only within a walk of it.
+        // Two thirds of the crop that fell past a walk had been sown out
+        // there, where the harvest never goes (#467).
+        if !Self::within((agent_position.0, agent_position.1), settled, Self::FIELD_WALK_RADIUS as i32) {
+            self.ground_left_too_far_out.set(self.ground_left_too_far_out.get() + 1);
+            return None;
+        }
+        let at_home = (settled.0, settled.1, agent_position.2);
+        if self.fields_within(at_home, Self::FIELD_WALK_RADIUS) >= Self::FIELDS_WANTED {
+            return None;
+        }
+        // Where they stand, if that is within the walk, or else about where
+        // the camp settled
+        let within_the_walk = |ground: &crate::world::Position| !self.too_far_out_to_break(agent, (ground.x, ground.y));
+        let ground = self
+            .ground_to_break(agent_position)
+            .filter(within_the_walk)
+            .or_else(|| self.ground_to_break(at_home).filter(within_the_walk))?;
 
         if ground.x == agent_position.0 && ground.y == agent_position.1 {
             return Some(Action::TillSoil);
@@ -1094,7 +1090,8 @@ impl Simulation {
         if !agent.knows_the_way("seasons") || !agent.immediate_needs_met() {
             return None;
         }
-        let home = Self::where_this_one_lives(agent);
+        // A settled camp's fields are about where it settled (#468)
+        let home = self.the_settlement_of(agent).unwrap_or_else(|| Self::where_this_one_lives(agent));
         let today = self.world.climate.calendar.day_of_year;
         let here = Position::new(agent_position.0, agent_position.1);
         let bother = agent.how_much_waste_bothers_me();

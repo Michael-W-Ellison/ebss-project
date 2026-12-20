@@ -198,6 +198,17 @@ pub struct World {
     #[serde(default)]
     pub thorn_hedges: Vec<ThornHedge>,
 
+    /// Camps that have settled to farm (#468): where each one's people live
+    /// for good, and since when.
+    #[serde(default)]
+    pub settlements: Vec<Settlement>,
+    /// Camps that settled instead of moving on, and settlements given up
+    /// when their crops stopped paying (#468).
+    #[serde(default)]
+    pub camps_settled: u64,
+    #[serde(default)]
+    pub settlements_given_up: u64,
+
     /// A camp's middens: one place set aside for its refuse, away from where
     /// it sleeps and draws water (#357).
     #[serde(default)]
@@ -601,6 +612,19 @@ impl Bedding {
         let boughs = crate::agents::Agent::WHAT_BEDDING_IS_WORTH;
         if self.of_hide { 2.0 * boughs } else { boughs }
     }
+}
+
+/// A camp that has settled to farm (#468). A foraging camp moves on when
+/// its ground is stripped. A camp that knows how to break ground, and whose
+/// crops have paid, may settle where it is instead: its people sleep there
+/// every night rather than drifting after their forage, and only a settled
+/// camp breaks fields, within a walk of where it settled.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Settlement {
+    /// Where the camp settled.
+    pub at: Position,
+    /// The turn it settled.
+    pub since: u32,
 }
 
 /// A ring of cut thorn brush laid round a camp, which no beast a fox's size
@@ -2138,6 +2162,9 @@ impl World {
             bedding: Vec::new(),
             folds: Vec::new(),
             thorn_hedges: Vec::new(),
+            settlements: Vec::new(),
+            camps_settled: 0,
+            settlements_given_up: 0,
             middens: Vec::new(),
             latrines: Vec::new(),
             fish_traps: Vec::new(),

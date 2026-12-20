@@ -184,6 +184,8 @@ fn nobody_farms_on_an_empty_stomach() {
 
     let mut simulation = Simulation::new(world, population);
     simulation.population.agents[0].state.position = (25, 25, 0);
+    // A camp that has settled to farm (#468)
+    simulation.world.settlements = vec![crate::world::Settlement { at: crate::world::Position::new(25, 25), since: 0 }];
 
     {
         let agent = &mut simulation.population.agents[0];
@@ -231,19 +233,20 @@ fn nobody_farms_on_an_empty_stomach() {
     );
 }
 
-/// Ground broken with nothing to sow is broken about home, not wherever one
-/// happens to be standing (#414). A farmer a day's walk out with empty hands
-/// breaks no ground there: three in four such fields went in out of reach of
-/// any hearth and ripened with nobody to bring them in. With grain in hand he
-/// still sows where he stands, because whoever passes picks a grain field.
+/// Ground is broken about where the camp settled, not wherever one happens
+/// to be standing (#414, #468). A farmer a day's walk out breaks no ground
+/// there, with empty hands or with grain: three in four fields broken with
+/// nothing to sow went in out of reach of any hearth, and two thirds of the
+/// crop that fell past a walk had been sown out there with seed (#467).
 #[test]
-fn fields_without_seed_are_broken_about_home() {
+fn fields_are_broken_about_where_the_camp_settled() {
     let world = World::new(WorldConfig::default());
     let mut population = Population::new();
     population.spawn_agent(AgentConfig::default());
     let mut simulation = Simulation::new(world, population);
 
     let home = (25, 25);
+    simulation.world.settlements = vec![crate::world::Settlement { at: crate::world::Position::new(home.0, home.1), since: 0 }];
     {
         let agent = &mut simulation.population.agents[0];
         agent.hearth = Some(home);
@@ -270,15 +273,10 @@ fn fields_without_seed_are_broken_about_home() {
     simulation.population.agents[0]
         .inventory
         .add_item(crate::agents::InventoryItem::new_with_weight("grain".to_string(), 3, 0.2));
-    let with_grain = simulation.farming_action(&simulation.population.agents[0], away);
-    let at = match with_grain {
-        Some(Action::Move { target }) => (target.0, target.1),
-        Some(_) => (away.0, away.1),
-        None => panic!("with grain in hand he goes to break ground"),
-    };
-    assert!(
-        (at.0 - away.0).abs().max((at.1 - away.1).abs()) <= Simulation::FIELD_WALK_RADIUS as i32,
-        "with grain in hand he sows about where he stands, not at {at:?}"
+    assert_eq!(
+        simulation.farming_action(&simulation.population.agents[0], away),
+        None,
+        "nor with grain in hand"
     );
     simulation.population.agents[0].inventory.remove_item("grain", 3);
 
