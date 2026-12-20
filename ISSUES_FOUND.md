@@ -34170,3 +34170,118 @@ stands or stores and not only when its ground is stripped.
 for the old far-sowing rule, now give their farmer a settled camp or expect
 the new limit. The seed-0 dice count is 941,743, down 0.5%, recorded in
 `repeatable_tests.rs`. The full suite passed: 3,251 tests, none failed.
+
+### 469. A household settles to farm, and its home goes where it works
+
+**Why.** Under #468 only the camp as a whole could settle, and only when
+the one deciding would otherwise move it. Most camps never got there, and
+farming was rare and late. Farmers historically spread out to have the land
+their crops need, and built where they worked. So the unit that settles
+should be the household, and its home should follow its fields.
+
+**What changed.**
+- **A household settles, not a camp.** `World::settlements` is replaced by
+  `World::farmsteads`, one per household (`Farmstead { at, since, whose }`).
+  When a camp would move on, the one deciding may settle their own household
+  instead, as before. And any household that would have gone with the camp
+  and would settle where it is stays behind with a farmstead of its own; the
+  rest of the camp moves. A household on a farmstead is not taken along on
+  later moves.
+- **Time on each field is counted.** Every minute somebody spends tilling,
+  tending, mucking, hedging, ditching, sowing, planting or gathering on a
+  field is credited to that field (`Agent::time_on_fields`). Old time fades
+  by 2% a day, and twelve fields are remembered.
+- **The home goes where the work is.** Once a day each farmstead is moved to
+  the time-weighted middle of the fields its household works, on dry ground
+  that is not a field, if that is more than three cells off. Once a house of
+  the household's stands (or is going up) within a walk of the farmstead, it
+  stays put while the fields are still within a walk of that house. A
+  settled household wants a small house by its farmstead, and builds it
+  there.
+- **Farmers spread out to free land.** A grown couple who can farm, from a
+  family that holds a farmstead, goes out to free land. So does a household
+  whose walk is mostly other people's fields. Free land is ground worth
+  farming within a camp's reach (40 cells), with no farmstead within a walk
+  and few fields. A grown child without a partner works the family's fields.
+- **A farmstead passes on or is given up.** When its holder dies it passes
+  to their partner, then to their eldest grown child. It is given up if
+  nobody is left to hold it, if the holder goes to live out of reach, or if
+  the household moves the camp on; in that case its partner goes too.
+- Breaking ground, the far-field limit, the roof one sleeps under and the
+  harvest one brings in now all go by the household's farmstead instead of
+  the camp's settlement.
+
+**Measured.** 40 worlds × 2 draws, 720 days, farming on, against #468:
+
+| | #468 | #469 | up | down | t |
+|---|---|---|---|---|---|
+| field crop brought in | 90,817 | 870,212 | 70 | 3 | +12.91 |
+| field crop fallen | 9,534 | 783,886 | 73 | 1 | +13.77 |
+| fallen within a walk | 8,813 | 409,366 | 73 | 1 | +14.96 |
+| fallen one to two walks out | 703 | 293,724 | 72 | 1 | +11.88 |
+| fallen past two walks | 18 | 80,796 | 55 | 1 | +6.91 |
+| crops that paid | 617 | 6,597 | 72 | 1 | +14.08 |
+| crops that failed | 41 | 3,206 | 74 | 0 | +13.90 |
+| staple fields sown | 0 | 186 | 24 | 0 | +2.07 |
+| sparing harvests (wild stands) | 1,145,750 | 924,400 | 20 | 54 | −6.07 |
+| put by at the end | 1,430,945 | 1,638,421 | 51 | 24 | +4.13 |
+| in granaries at the end | 59,346 | 68,941 | 43 | 32 | +1.43 |
+| granaries built | 122 | 172 | 38 | 16 | +3.80 |
+| rotted | 86,870 | 86,383 | 33 | 41 | −0.16 |
+| wasting person-days | 474 | 354 | 26 | 26 | −0.86 |
+| breaking ground put off, not settled | 3,366,679 | 1,530,008 | 14 | 61 | −8.60 |
+| breaking ground put off, too far out | 443,907 | 641,815 | 46 | 29 | +3.61 |
+| camp moves | 289 | 238 | | | −1.29 |
+| births | 368 | 369 | | | +0.09 |
+| deaths | 1 | 7 | | | +2.53 |
+| alive at the end | 1,327 | 1,322 | | | −0.43 |
+
+- **Farming comes sooner and in most worlds.** 73 of 80 world-draws brought
+  in field crop (43 under #468). The first field crop came in on day 112 in
+  the median run (quartiles 101 and 245), against day 604 under #468 and day
+  19 under #466, when anybody could break ground anywhere. The median run
+  brought in 10,409 units, the most 27,386.
+- **Farmsteads.** 548 were founded in 75 world-draws, and 455 stood at the
+  end: up to 11 in one world, 6 to 8 in most. 93 were given up. Households
+  went out to free land 1,771 times, some more than once. Farmsteads were
+  moved 6,606 times in all, nearly all of them following their fields
+  before a house stood by them. 296 of the 455 had a house of the
+  household's by them, finished or going up. The five world-draws with no
+  farmstead brought in no field crop.
+- **Farmers live by their fields, and apart.** Weighted by the minutes
+  spent on each field, a farmer's field lies 7.2 cells from their farmstead
+  (a walk is 12). The nearest other household's farmstead lies 13.4 cells
+  away on average.
+- **Some crop is still lost further out.** 0.90 units fall for every unit
+  brought in (0.10 under #468, 0.52 under #466), and 80,796 fall past two
+  walks from the camp. These are counted from the camp's hearth, so a field
+  by a farmstead out on free land counts as far even when its own household
+  lives beside it. How much of the fallen crop is near its own farmstead is
+  not yet measured.
+- **Food and people.** Stores at the end rose by 15% and granaries by 50
+  against #468. Wild stands were picked less. Births and the living at the
+  end are unchanged. Six of the seven deaths were in childbirth (one under
+  #468, six under #466), with births the same; the seventh was a person
+  already weak with illness, killed by a lion 22 cells from home on day 469
+  of smooth world 10, first draw. That death has not been traced.
+
+**So.** Letting households settle on their own brings farming in at about
+day 100 instead of day 600, in nearly every world, and farmsteads spread
+out at about a walk apart with their fields beside them. Field crop brought
+in is still about half what it was under #466, when anybody farmed
+anywhere. The open question is the crop that falls: whether it falls by the
+farmsteads, which would mean more is sown than a household can bring in, or
+on fields left behind when a farmstead moved.
+
+**Tests.** `settling_tests.rs` was rewritten: fifteen tests cover settling
+instead of moving, staying behind when the camp moves, breaking ground only
+from a farmstead, sleeping there, staying while crops pay, giving it up,
+counting and fading field time, moving the home to the work and holding it
+by a house, wanting a house there, going out to free land when from a
+farming family or hemmed in, passing a farmstead on, and settling on
+ploughland. The fixtures of `settled_fields_tests`, `husbandry_tests` and
+`afforded_tests` now give their farmer a farmstead. The seed-0 dice count
+is unchanged at 941,743. The full suite passed with 3,258 tests and none
+failed; after a last fix (a household moving the camp on gives its
+farmstead up and takes its partner), the 75 settling, camp, nomad,
+repeatable, settled-field and husbandry tests passed again.
