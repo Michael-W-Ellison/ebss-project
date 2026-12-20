@@ -567,14 +567,18 @@ impl Simulation {
             return None;
         }
 
-        // **Fields are a settled camp's (#468).** A field is seed and days of
-        // work put in for a harvest months off: it pays a people who will be
-        // there to bring it in, as a store pays one that comes back to it. A
-        // foraging camp moves on when its ground is stripped, so it scatters
-        // seed and keeps its stands, and breaks no ground until it has
-        // settled instead of moving.
-        let Some(settled) = self.the_settlement_of(agent) else {
+        // **Fields are a settled household's (#468, #469).** A field is seed
+        // and days of work put in for a harvest months off: it pays a
+        // household that will be there to bring it in, as a store pays one
+        // that comes back to it. A foraging camp moves on when its ground is
+        // stripped, so it scatters seed and keeps its stands, and breaks no
+        // ground until a household of it has settled instead of moving. A
+        // couple from a farming family goes out to free land of its own.
+        let Some(settled) = self.the_farmstead_of(agent) else {
             self.ground_left_unsettled.set(self.ground_left_unsettled.get() + 1);
+            if let Some(there) = self.free_land_this_household_would_go_to(agent) {
+                self.propose_a_farmstead(agent, there, true);
+            }
             return None;
         };
 
@@ -712,6 +716,11 @@ impl Simulation {
         }
         let at_home = (settled.0, settled.1, agent_position.2);
         if self.fields_within(at_home, Self::FIELD_WALK_RADIUS) >= Self::FIELDS_WANTED {
+            // A household hemmed in by other people's fields goes out to
+            // free land (#469)
+            if let Some(there) = self.free_land_this_household_would_go_to(agent) {
+                self.propose_a_farmstead(agent, there, true);
+            }
             return None;
         }
         // Where they stand, if that is within the walk, or else about where
@@ -1090,8 +1099,8 @@ impl Simulation {
         if !agent.knows_the_way("seasons") || !agent.immediate_needs_met() {
             return None;
         }
-        // A settled camp's fields are about where it settled (#468)
-        let home = self.the_settlement_of(agent).unwrap_or_else(|| Self::where_this_one_lives(agent));
+        // A settled household's fields are about its farmstead (#468, #469)
+        let home = self.the_farmstead_of(agent).unwrap_or_else(|| Self::where_this_one_lives(agent));
         let today = self.world.climate.calendar.day_of_year;
         let here = Position::new(agent_position.0, agent_position.1);
         let bother = agent.how_much_waste_bothers_me();

@@ -492,8 +492,8 @@ impl Simulation {
             "fish" => Action::Fish,
             "boil" => Action::Boil,
             "lightfire" => Action::LightFire,
-            // Only by a settled camp, within a walk of where it settled,
-            // however the notion came (#425, #468)
+            // Only by a settled household, within a walk of its farmstead,
+            // however the notion came (#425, #468, #469)
             "tillsoil" if self.too_far_out_to_break(agent, (at.0, at.1)) => return None,
             "tillsoil" => Action::TillSoil,
             "tendfield" => Action::TendField,

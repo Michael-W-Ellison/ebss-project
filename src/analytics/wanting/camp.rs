@@ -104,12 +104,12 @@ impl Simulation {
             }
         }
 
-        // **A settled camp sleeps where it settled (#468).** It does not
-        // drift after its forage: its fields are within a walk of that place
-        // and it means to be there when they ripen. A roof by it is still
-        // slept under.
-        if let Some(settled) = self.the_settlement_of(agent) {
-            return Some((self.a_roof_by(settled, Self::FORAGE_RADIUS as i32).unwrap_or(settled), false));
+        // **A settled household sleeps at its farmstead (#468, #469).** It
+        // does not drift after its forage: its fields are within a walk of
+        // the place and it means to be there when they ripen. Under its own
+        // roof there if it has one.
+        if let Some(home) = self.the_farmstead_of(agent) {
+            return Some((self.where_a_farmstead_sleeps(agent, home), false));
         }
 
         let mut at = self.the_middle_of_the_camp_at(Self::where_this_one_lives(agent));
@@ -195,88 +195,6 @@ impl Simulation {
             .map(|roof| (roof.position.x, roof.position.y))
             .filter(|roof| (roof.0 - at.0).abs().max((roof.1 - at.1).abs()) <= reach)
             .min_by_key(|roof| (roof.0 - at.0).abs() + (roof.1 - at.1).abs())
-    }
-
-    /// Where this one's camp settled, if it has (#468): the nearest
-    /// settlement within a camp's reach of where they live.
-    pub(in crate::analytics) fn the_settlement_of(&self, agent: &crate::agents::Agent) -> Option<(i32, i32)> {
-        let lives = Self::where_this_one_lives(agent);
-        self.world
-            .settlements
-            .iter()
-            .map(|settled| (settled.at.x, settled.at.y))
-            .filter(|at| Self::within(*at, lives, Self::THE_REACH_OF_A_CAMP))
-            .min_by_key(|at| ((at.0 - lives.0).abs().max((at.1 - lives.1).abs()), *at))
-    }
-
-    /// How much better ploughland the ground a camp would move to has to be
-    /// before this one would rather move there than settle here (#468). Half
-    /// as good again, as a farmer moving to farmland wants
-    /// (`FARMLAND_WORTH_MOVING_FOR`). Somebody who likes new country moves for
-    /// any ground as good; somebody stubborn wants it more than twice as good.
-    pub(in crate::analytics) fn better_farmland_it_takes_to_move_on(agent: &crate::agents::Agent) -> f32 {
-        use crate::core::traits::Trait;
-        if agent.traits.has(Trait::Explorer) {
-            1.0
-        } else if agent.traits.has(Trait::Stubborn) {
-            Self::FARMLAND_WORTH_MOVING_FOR * Self::FARMLAND_WORTH_MOVING_FOR
-        } else {
-            Self::FARMLAND_WORTH_MOVING_FOR
-        }
-    }
-
-    /// Whether this one would have the camp settle where it lives rather than
-    /// move on to `there` (#468). A field is an investment: seed and days of
-    /// work put in for a harvest months off, and it only pays a people who
-    /// will be there to bring it in. So the choice is made when the camp's
-    /// ground is stripped and it would otherwise move, by somebody who knows
-    /// how to break ground, whose camp's crops have paid, with ground here a
-    /// plough will take, and none clearly better where the move would go.
-    pub(in crate::analytics) fn would_this_camp_settle_here(
-        &self,
-        agent: &crate::agents::Agent,
-        lives: (i32, i32),
-        there: (i32, i32),
-    ) -> bool {
-        if !agent.knows_how_to_do("TillSoil") || !self.do_the_camps_crops_pay(agent) {
-            return false;
-        }
-        let here = self.what_this_ground_is_worth_to_a_farmer(lives);
-        if here <= 0.0 {
-            return false;
-        }
-        self.what_this_ground_is_worth_to_a_farmer(there) < here * Self::better_farmland_it_takes_to_move_on(agent)
-    }
-
-    /// Note a settling for the turn to carry out (#468).
-    pub(in crate::analytics) fn propose_settling(&self, agent: &crate::agents::Agent, at: (i32, i32)) {
-        *self.camp_settle_proposed.borrow_mut() = Some((agent.id, at));
-    }
-
-    /// The camp settles where it is (#468).
-    pub(in crate::analytics) fn the_camp_settles(&mut self, at: (i32, i32)) {
-        if self.world.settlements.iter().any(|settled| Self::within((settled.at.x, settled.at.y), at, Self::THE_REACH_OF_A_CAMP)) {
-            return;
-        }
-        self.world.settlements.push(crate::world::Settlement {
-            at: crate::world::Position::new(at.0, at.1),
-            since: self.current_turn,
-        });
-        self.world.camps_settled += 1;
-    }
-
-    /// Settlements nobody grown lives by any more are given up (#468).
-    pub(in crate::analytics) fn give_up_empty_settlements(&mut self) {
-        let before = self.world.settlements.len();
-        let kept: Vec<crate::world::Settlement> = self
-            .world
-            .settlements
-            .iter()
-            .copied()
-            .filter(|settled| !self.who_lives_near((settled.at.x, settled.at.y)).is_empty())
-            .collect();
-        self.world.settlements_given_up += (before - kept.len()) as u64;
-        self.world.settlements = kept;
     }
 
     /// Whether a camp at `at` would drift off its fields by sleeping at
@@ -425,12 +343,41 @@ impl Simulation {
         let from = Self::where_this_one_lives(&self.population.agents[decider]);
         let now = self.current_turn.max(1);
 
+        // A settled household that moves the camp on gives its farmstead up
+        // (#469): its partner goes with it, and it does not sleep there.
+        if let Some(farmstead) = self.our_own_farmstead(&self.population.agents[decider]) {
+            self.world.farmsteads.remove(farmstead);
+            self.world.farmsteads_given_up += 1;
+        }
+
         let mut mates: Vec<usize> = self
             .who_lives_near(from)
             .into_iter()
             .filter(|&index| index != decider)
             .filter(|&index| !self.tied_to_this_ground(&self.population.agents[index]))
+            // Nor a household that has settled to farm (#469)
+            .filter(|&index| self.the_farmstead_of(&self.population.agents[index]).is_none())
             .collect();
+
+        // **A household may stay and farm while the camp moves on (#469).**
+        // Whoever among those going would rather settle here than go stays,
+        // and their partner with them.
+        let settlers: Vec<usize> = mates
+            .iter()
+            .copied()
+            .filter(|&index| {
+                let agent = &self.population.agents[index];
+                self.would_this_household_settle_here(agent, Self::where_this_one_lives(agent), decided.to)
+            })
+            .collect();
+        let staying: Vec<uuid::Uuid> = settlers
+            .iter()
+            .flat_map(|&index| {
+                let agent = &self.population.agents[index];
+                std::iter::once(agent.id).chain(agent.my_partner())
+            })
+            .collect();
+        mates.retain(|&index| !staying.contains(&self.population.agents[index].id));
         {
             let them = &self.population.agents;
             let trust = |index: usize| them[decider].how_far_i_trust(them[index].id, &them[index].traits);
@@ -466,11 +413,17 @@ impl Simulation {
             }
         }
 
+        // Those who stayed to farm settle where they are (#469)
+        for index in settlers {
+            let agent = &self.population.agents[index];
+            let (who, at) = (agent.id, self.where_this_household_would_settle(agent));
+            self.a_farmstead_is_founded(who, at, false);
+        }
+
         // A farmer taking the camp to better ploughland means to farm it:
-        // the camp settles there (#468)
-        self.give_up_empty_settlements();
+        // their household settles there (#468)
         if decided.why == "ploughland" {
-            self.the_camp_settles(decided.to);
+            self.a_farmstead_is_founded(decided.who, decided.to, false);
         }
 
         let stats = &mut self.population.stats.how_it_went;
@@ -663,10 +616,10 @@ impl Simulation {
             return None;
         }
 
-        // **A settled camp stays while its crops pay (#468).** When they have
-        // stopped paying it may give the place up and move on like any
-        // foraging camp, unless this one is the stubborn kind.
-        if self.the_settlement_of(agent).is_some()
+        // **A settled household stays while its camp's crops pay (#468).**
+        // When they have stopped paying it may give the place up and move on
+        // like any foraging camp, unless this one is the stubborn kind.
+        if self.the_farmstead_of(agent).is_some()
             && (self.do_the_camps_crops_pay(agent) || agent.traits.has(crate::core::traits::Trait::Stubborn))
         {
             return None;
@@ -715,11 +668,12 @@ impl Simulation {
         let lives = Self::where_this_one_lives(agent);
         if !self.moved_lately(agent) {
             if let Some((there, carrying)) = self.better_ground_from((lives.0, lives.1, agent_position.2), agent) {
-                // **Or the camp settles here and farms (#468)**, instead of
-                // moving on: the choice between foraging elsewhere and
-                // making this ground carry more.
-                if self.the_settlement_of(agent).is_none() && self.would_this_camp_settle_here(agent, lives, (there.x, there.y)) {
-                    self.propose_settling(agent, self.the_middle_of_the_camp_at(lives));
+                // **Or this one's household stays and farms (#468, #469)**,
+                // instead of moving on: the choice between foraging
+                // elsewhere and making this ground carry more. The rest of
+                // the camp may still go.
+                if self.the_farmstead_of(agent).is_none() && self.would_this_household_settle_here(agent, lives, (there.x, there.y)) {
+                    self.propose_a_farmstead(agent, self.where_this_household_would_settle(agent), false);
                     return None;
                 }
 
@@ -919,8 +873,8 @@ impl Simulation {
             return None;
         }
 
-        // Nor from a settlement whose crops pay (#468)
-        if self.the_settlement_of(agent).is_some() && self.do_the_camps_crops_pay(agent) {
+        // Nor from a farmstead while its camp's crops pay (#468)
+        if self.the_farmstead_of(agent).is_some() && self.do_the_camps_crops_pay(agent) {
             return None;
         }
 

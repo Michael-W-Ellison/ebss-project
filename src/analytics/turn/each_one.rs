@@ -459,7 +459,7 @@ impl Simulation {
             // it was chosen it is invisible to both the tally and the errand.
             let mut ran_for_it = false;
             self.camp_move_proposed.borrow_mut().take();
-            self.camp_settle_proposed.borrow_mut().take();
+            self.farmstead_proposed.borrow_mut().take();
             let (action, is_plan_action) =
                 self.choose_what_to_do(agent_index, agent_position, &mut ran_for_it);
 
@@ -487,12 +487,12 @@ impl Simulation {
                     self.the_camp_moves(decided);
                 }
             }
-            // A settling is a choice, not a walk: it holds whatever this one
-            // then does with the turn (#468).
-            let settling = self.camp_settle_proposed.borrow_mut().take();
-            if let Some((who, at)) = settling {
+            // A farmstead is a choice, not a walk: it holds whatever this one
+            // then does with the turn (#468, #469).
+            let settling = self.farmstead_proposed.borrow_mut().take();
+            if let Some((who, at, on_free_land)) = settling {
                 if who == agent_id {
-                    self.the_camp_settles(at);
+                    self.a_farmstead_is_founded(who, at, on_free_land);
                 }
             }
 
@@ -515,6 +515,20 @@ impl Simulation {
                 );
                 let now = self.current_turn;
                 self.population.agents[agent_index].busy_until = now + takes;
+
+                // Time put into a field is counted to it (#469): it is where
+                // the farmer spends their days, and where their home goes.
+                if Self::is_this_field_work(&action) {
+                    let at = self.population.agents[agent_index].state.position;
+                    let on_a_field = self
+                        .world
+                        .grid
+                        .get_tile(&crate::world::Position::new(at.0, at.1))
+                        .is_some_and(|tile| tile.terrain.is_cultivated());
+                    if on_a_field {
+                        self.population.agents[agent_index].worked_a_field((at.0, at.1), takes as f32, now);
+                    }
+                }
             }
 
             self.what_came_of_it(

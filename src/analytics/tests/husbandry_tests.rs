@@ -184,8 +184,9 @@ fn nobody_farms_on_an_empty_stomach() {
 
     let mut simulation = Simulation::new(world, population);
     simulation.population.agents[0].state.position = (25, 25, 0);
-    // A camp that has settled to farm (#468)
-    simulation.world.settlements = vec![crate::world::Settlement { at: crate::world::Position::new(25, 25), since: 0 }];
+    // A household that has settled to farm (#468, #469)
+    let whose = simulation.population.agents[0].id;
+    simulation.world.farmsteads = vec![crate::world::Farmstead { at: crate::world::Position::new(25, 25), since: 0, whose }];
 
     {
         let agent = &mut simulation.population.agents[0];
@@ -246,7 +247,8 @@ fn fields_are_broken_about_where_the_camp_settled() {
     let mut simulation = Simulation::new(world, population);
 
     let home = (25, 25);
-    simulation.world.settlements = vec![crate::world::Settlement { at: crate::world::Position::new(home.0, home.1), since: 0 }];
+    let whose = simulation.population.agents[0].id;
+    simulation.world.farmsteads = vec![crate::world::Farmstead { at: crate::world::Position::new(home.0, home.1), since: 0, whose }];
     {
         let agent = &mut simulation.population.agents[0];
         agent.hearth = Some(home);

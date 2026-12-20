@@ -308,6 +308,11 @@ impl Simulation {
         // And the hunters note where the game is (#358)
         self.the_hunters_note_the_game();
 
+        // The farmsteads are kept, and homes go where the farming is (#469)
+        if self.time_to_keep_the_farmsteads() {
+            self.the_farmsteads_are_kept();
+        }
+
         // Apply religious building effects to agent happiness
         self.apply_religious_effects();
 

@@ -2360,6 +2360,16 @@ pub struct Agent {
     /// it moves (`hire::Hire`, #374).
     #[serde(default)]
     pub working_for: Option<super::hire::Hire>,
+
+    /// The minutes this one has worked each field lately, fading as the
+    /// days go by (#469): where a farmer spends their time, which is where
+    /// their household's home goes (`Simulation::where_this_household_works`).
+    #[serde(default)]
+    pub time_on_fields: Vec<((i32, i32), f32)>,
+
+    /// The tick `time_on_fields` was last faded to.
+    #[serde(default)]
+    pub time_on_fields_faded_at: u32,
 }
 
 impl Agent {
@@ -2450,6 +2460,8 @@ impl Agent {
             hearth: None,
             hearth_moved_at: 0,
             working_for: None,
+            time_on_fields: Vec::new(),
+            time_on_fields_faded_at: 0,
         };
 
         // Initialize default behavior trees for each drive type
@@ -4330,6 +4342,43 @@ impl Agent {
     const DAYS_OF_FOOD_THEY_WALK_IN_WITH: f32 = 2.0;
 
     /// Whoever this one is paired with, if anybody.
+    /// How much of a field's worth of time is kept from one day to the
+    /// next (#469): about a month to fade by half, so the record follows
+    /// the fields a farmer works now.
+    pub const FIELD_TIME_KEPT_A_DAY: f32 = 0.98;
+
+    /// How many fields' time is remembered (#469).
+    pub const FIELDS_WHOSE_TIME_IS_KEPT: usize = 12;
+
+    /// Minutes of work done on the field at `at` (#469).
+    pub fn worked_a_field(&mut self, at: (i32, i32), minutes: f32, now: u32) {
+        let day = crate::environment::seasons::TICKS_PER_DAY;
+        let days = now.saturating_sub(self.time_on_fields_faded_at) / day;
+        if days > 0 {
+            let kept = Self::FIELD_TIME_KEPT_A_DAY.powi(days.min(10_000) as i32);
+            for (_, minutes) in self.time_on_fields.iter_mut() {
+                *minutes *= kept;
+            }
+            self.time_on_fields.retain(|(_, minutes)| *minutes >= 1.0);
+            self.time_on_fields_faded_at += days * day;
+        }
+        match self.time_on_fields.iter_mut().find(|(field, _)| *field == at) {
+            Some((_, spent)) => *spent += minutes,
+            None => self.time_on_fields.push((at, minutes)),
+        }
+        if self.time_on_fields.len() > Self::FIELDS_WHOSE_TIME_IS_KEPT {
+            let least = self
+                .time_on_fields
+                .iter()
+                .enumerate()
+                .min_by(|a, b| a.1 .1.partial_cmp(&b.1 .1).unwrap_or(std::cmp::Ordering::Equal))
+                .map(|(index, _)| index);
+            if let Some(least) = least {
+                self.time_on_fields.remove(least);
+            }
+        }
+    }
+
     pub fn my_partner(&self) -> Option<Uuid> {
         self.relationships
             .get_all()

@@ -60,11 +60,12 @@ fn a_farmer_at_home() -> Simulation {
         }
     }
     world.climate.calendar.day_of_year = Season::Spring.first_day() + 5;
-    // A camp that has settled to farm (#468)
-    world.settlements = vec![crate::world::Settlement { at: Position::new(HOME.0, HOME.1), since: 0 }];
     let mut population = Population::new();
     population.spawn_agent(AgentConfig::default());
     let mut simulation = Simulation::new(world, population);
+    // A household that has settled to farm (#468, #469)
+    let whose = simulation.population.agents[0].id;
+    simulation.world.farmsteads = vec![crate::world::Farmstead { at: Position::new(HOME.0, HOME.1), since: 0, whose }];
     let agent = &mut simulation.population.agents[0];
     agent.state.now_this_many_years_old(30);
     agent.state.position = (HOME.0, HOME.1, 0);
@@ -267,7 +268,8 @@ fn seed_is_sown_only_within_a_walk_of_where_the_camp_settled() {
         .find(|verb| verb.done_by == Some("tillsoil"))
         .expect("a verb for breaking ground");
     let settle = |simulation: &mut Simulation, x: i32| {
-        simulation.world.settlements = vec![crate::world::Settlement { at: Position::new(x, HOME.1), since: 0 }];
+        let whose = simulation.population.agents[0].id;
+        simulation.world.farmsteads = vec![crate::world::Farmstead { at: Position::new(x, HOME.1), since: 0, whose }];
         simulation.population.agents[0].hearth = Some((x, HOME.1));
     };
 

@@ -198,16 +198,20 @@ pub struct World {
     #[serde(default)]
     pub thorn_hedges: Vec<ThornHedge>,
 
-    /// Camps that have settled to farm (#468): where each one's people live
-    /// for good, and since when.
+    /// Households that have settled to farm (#468, #469): where each one
+    /// lives and farms from, and since when.
     #[serde(default)]
-    pub settlements: Vec<Settlement>,
-    /// Camps that settled instead of moving on, and settlements given up
-    /// when their crops stopped paying (#468).
+    pub farmsteads: Vec<Farmstead>,
+    /// Farmsteads founded, given up, moved to be nearer the fields they
+    /// work, and founded or moved out on free land (#469).
     #[serde(default)]
-    pub camps_settled: u64,
+    pub farmsteads_founded: u64,
     #[serde(default)]
-    pub settlements_given_up: u64,
+    pub farmsteads_given_up: u64,
+    #[serde(default)]
+    pub farmsteads_moved: u64,
+    #[serde(default)]
+    pub farmsteads_on_free_land: u64,
 
     /// A camp's middens: one place set aside for its refuse, away from where
     /// it sleeps and draws water (#357).
@@ -614,17 +618,20 @@ impl Bedding {
     }
 }
 
-/// A camp that has settled to farm (#468). A foraging camp moves on when
-/// its ground is stripped. A camp that knows how to break ground, and whose
-/// crops have paid, may settle where it is instead: its people sleep there
-/// every night rather than drifting after their forage, and only a settled
-/// camp breaks fields, within a walk of where it settled.
+/// A household that has settled to farm (#468, #469). A foraging camp moves
+/// on when its ground is stripped. A household that knows how to break
+/// ground, and whose camp's crops have paid, may stay and farm instead: it
+/// sleeps at its farmstead every night, breaks fields only within a walk of
+/// it, and moves its home to be nearest the fields it works most.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Settlement {
-    /// Where the camp settled.
+pub struct Farmstead {
+    /// Where the household lives, and builds its house.
     pub at: Position,
-    /// The turn it settled.
+    /// The turn it was founded.
     pub since: u32,
+    /// Whose it is: the one who founded it, or who it passed to. It is
+    /// their partner's too, and their children's until they pair.
+    pub whose: uuid::Uuid,
 }
 
 /// A ring of cut thorn brush laid round a camp, which no beast a fox's size
@@ -2162,9 +2169,11 @@ impl World {
             bedding: Vec::new(),
             folds: Vec::new(),
             thorn_hedges: Vec::new(),
-            settlements: Vec::new(),
-            camps_settled: 0,
-            settlements_given_up: 0,
+            farmsteads: Vec::new(),
+            farmsteads_founded: 0,
+            farmsteads_given_up: 0,
+            farmsteads_moved: 0,
+            farmsteads_on_free_land: 0,
             middens: Vec::new(),
             latrines: Vec::new(),
             fish_traps: Vec::new(),

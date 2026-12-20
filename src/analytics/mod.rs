@@ -234,9 +234,13 @@ pub struct Simulation {
     /// Times somebody who knows how to break ground did not, because their
     /// camp has not settled (#468).
     pub(crate) ground_left_unsettled: std::cell::Cell<u64>,
-    /// A settling decided on, waiting on the turn to carry it out: who
-    /// decided it and where (#468).
-    pub(crate) camp_settle_proposed: std::cell::RefCell<Option<(uuid::Uuid, (i32, i32))>>,
+    /// A farmstead decided on, waiting on the turn to carry it out: whose
+    /// household, where, and whether it is out on free land, which the
+    /// household moves to (#468, #469).
+    pub(crate) farmstead_proposed: std::cell::RefCell<Option<(uuid::Uuid, (i32, i32), bool)>>,
+    /// When each person last looked for free land to farm (#469): once a
+    /// day is enough.
+    pub(crate) looked_for_land: std::cell::RefCell<std::collections::BTreeMap<uuid::Uuid, u32>>,
     /// Person-nights a crop standing by the camp kept it from drifting
     /// off its fields (#427).
     pub(crate) nights_a_crop_held_the_camp: std::cell::Cell<u64>,
@@ -471,7 +475,8 @@ impl Simulation {
             ground_left_by_the_camps_way: Default::default(),
             ground_left_too_far_out: Default::default(),
             ground_left_unsettled: Default::default(),
-            camp_settle_proposed: Default::default(),
+            farmstead_proposed: Default::default(),
+            looked_for_land: Default::default(),
             nights_a_crop_held_the_camp: Default::default(),
             sowings_put_off: Default::default(),
             route_scratch: Default::default(),
@@ -2250,7 +2255,8 @@ impl Simulation {
             ground_left_by_the_camps_way: Default::default(),
             ground_left_too_far_out: Default::default(),
             ground_left_unsettled: Default::default(),
-            camp_settle_proposed: Default::default(),
+            farmstead_proposed: Default::default(),
+            looked_for_land: Default::default(),
             nights_a_crop_held_the_camp: Default::default(),
             sowings_put_off: Default::default(),
             route_scratch: Default::default(),

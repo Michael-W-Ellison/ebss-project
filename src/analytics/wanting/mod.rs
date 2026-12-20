@@ -33,6 +33,7 @@ pub mod goal;
 pub mod strategy;
 pub mod camp;
 pub mod errands;
+pub mod farmstead;
 pub mod food;
 pub mod ground;
 pub mod herd;

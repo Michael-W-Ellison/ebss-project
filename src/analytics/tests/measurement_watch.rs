@@ -143,6 +143,36 @@ fn zz_discovery_watch() {
         let holders = alive.iter().filter(|a| a.what_i_found_out().contains(what)).count();
         println!("DISC {} day={} holders={} of {}", what, day, holders, alive.len());
     }
+    // How far apart the farmsteads are, how far their households walk to
+    // the fields they work, by the minute, and how many have a house by
+    // them (#469)
+    let mut farmstead_neighbour_cells = 0u64;
+    let mut farmstead_field_minute_cells = 0u64;
+    let mut farmstead_field_minutes = 0u64;
+    let mut houses_by_a_farmstead = 0u64;
+    for farmstead in sim.world.farmsteads.iter() {
+        let at = (farmstead.at.x, farmstead.at.y);
+        let apart = |other: (i32, i32)| (other.0 - at.0).abs().max((other.1 - at.1).abs()) as u64;
+        if let Some(nearest) = sim
+            .world
+            .farmsteads
+            .iter()
+            .filter(|other| other.whose != farmstead.whose)
+            .map(|other| apart((other.at.x, other.at.y)))
+            .min()
+        {
+            farmstead_neighbour_cells += nearest;
+        }
+        if let Some(holder) = sim.population.agents.iter().find(|agent| agent.id == farmstead.whose) {
+            for (field, minutes) in sim.the_fields_this_household_works(holder) {
+                farmstead_field_minute_cells += (apart(field) as f32 * minutes) as u64;
+                farmstead_field_minutes += minutes as u64;
+            }
+            if sim.a_house_of_ours_by(holder, at).is_some() {
+                houses_by_a_farmstead += 1;
+            }
+        }
+    }
     // What became of what was put by, in units, as lines the compare script
     // counts one per unit (#357)
     for (what, how_many) in [
@@ -190,9 +220,15 @@ fn zz_discovery_watch() {
         ("ground_left_by_the_camps_way", sim.ground_left_by_the_camps_way.get()),
         ("ground_left_too_far_out", sim.ground_left_too_far_out.get()),
         ("ground_left_unsettled", sim.ground_left_unsettled.get()),
-        ("camps_settled", sim.world.camps_settled),
-        ("settlements_given_up", sim.world.settlements_given_up),
-        ("settlements_at_the_end", sim.world.settlements.len() as u64),
+        ("farmsteads_founded", sim.world.farmsteads_founded),
+        ("farmsteads_given_up", sim.world.farmsteads_given_up),
+        ("farmsteads_moved", sim.world.farmsteads_moved),
+        ("farmsteads_on_free_land", sim.world.farmsteads_on_free_land),
+        ("farmsteads_at_the_end", sim.world.farmsteads.len() as u64),
+        ("farmstead_neighbour_cells", farmstead_neighbour_cells),
+        ("farmstead_field_minute_cells", farmstead_field_minute_cells),
+        ("farmstead_field_minutes", farmstead_field_minutes),
+        ("houses_by_a_farmstead", houses_by_a_farmstead),
         ("nights_a_crop_held_the_camp", sim.nights_a_crop_held_the_camp.get()),
         ("sowings_put_off", sim.sowings_put_off.get()),
         ("worn_fields_mucked", sim.world.worn_fields_mucked),

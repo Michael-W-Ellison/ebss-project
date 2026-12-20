@@ -359,8 +359,16 @@ impl Simulation {
         };
 
         // A site of ours for it, going up and owed something these hands do
-        // not hold: go and get it.
-        if let Some(site) = self.a_roof_of_our_own(agent, Some(wanted), false) {
+        // not hold: go and get it. A house's, by the farmstead (#469).
+        let farmstead = self.our_own_farmstead(agent).map(|index| {
+            let at = self.world.farmsteads[index].at;
+            (at.x, at.y)
+        });
+        let site = match wanted {
+            BuildingType::SmallHouse => self.a_house_of_ours(agent, false, farmstead),
+            _ => self.a_roof_of_our_own(agent, Some(wanted), false),
+        };
+        if let Some(site) = site {
             if let Some((tag, _)) = site.still_wants().first().copied() {
                 return match tag {
                     Tag::FlexibleCovering => self.skins_for_a_roof(agent, agent_position),
@@ -393,12 +401,13 @@ impl Simulation {
             .and_then(|wants| what_would_be_used(wants, &holding).err());
 
         match short_of {
-            // A house goes up by the household's hearth, whoever is standing
-            // where; a tent where its builder is
+            // A house goes up at the household's farmstead, or by its hearth
+            // without one, whoever is standing where (#469); a tent where its
+            // builder is
             None => Some(Action::Build {
                 structure_type: Self::what_they_call_this_roof(wanted).to_string(),
                 position: if wanted == BuildingType::SmallHouse {
-                    let home = Self::where_this_one_lives(agent);
+                    let home = farmstead.unwrap_or_else(|| Self::where_this_one_lives(agent));
                     (home.0, home.1, agent_position.2)
                 } else {
                     agent_position
@@ -528,11 +537,18 @@ impl Simulation {
         if agent.state.years_old() < Self::OLD_ENOUGH_TO_RAISE_A_ROOF {
             return None;
         }
-        let a_house = |finished| self.a_roof_of_our_own(agent, Some(BuildingType::SmallHouse), finished);
-        if a_house(true).is_some() {
+        // A house counts only by the household's farmstead, when it has
+        // one (#469): a household whose home has gone after its fields
+        // builds again there.
+        let farmstead = self.our_own_farmstead(agent).map(|index| {
+            let at = self.world.farmsteads[index].at;
+            (at.x, at.y)
+        });
+        let a_house = |finished| self.a_house_of_ours(agent, finished, farmstead).is_some();
+        if a_house(true) {
             return None;
         }
-        if self.tied_to_this_ground(agent) || a_house(false).is_some() {
+        if self.tied_to_this_ground(agent) || farmstead.is_some() || a_house(false) {
             return Some(BuildingType::SmallHouse);
         }
         let a_tent = |finished| self.a_roof_of_our_own(agent, Some(BuildingType::SkinTent), finished);
@@ -540,6 +556,23 @@ impl Simulation {
             return None;
         }
         Some(BuildingType::SkinTent)
+    }
+
+    /// A house of this household's, finished or going up, within a walk of
+    /// its farmstead if it has one (#469).
+    pub(in crate::analytics) fn a_house_of_ours(
+        &self,
+        agent: &crate::agents::Agent,
+        finished: bool,
+        farmstead: Option<(i32, i32)>,
+    ) -> Option<&crate::world::Building> {
+        let walk = Self::FIELD_WALK_RADIUS as i32;
+        self.world.buildings.iter().find(|roof| {
+            roof.building_type == crate::world::BuildingType::SmallHouse
+                && roof.is_completed() == finished
+                && Self::is_this_roof_ours(agent, roof.belongs())
+                && farmstead.is_none_or(|at| Self::within(at, (roof.position.x, roof.position.y), walk))
+        })
     }
 
     /// How far somebody walks to take a site what it is owed: a camp's
@@ -1021,16 +1054,16 @@ impl Simulation {
     pub(in crate::analytics) const FIELD_WALK_RADIUS: u32 = 12;
 
 
-    /// Whether ground at a place is no ground for this one to break: they
-    /// live in no settled camp, or it is more than a walk to a field from
-    /// where the camp settled (#425, #468). A field is sown for its harvest,
-    /// and the harvest goes looking within a walk of home.
+    /// Whether ground at a place is no ground for this one to break: their
+    /// household has not settled to farm, or it is more than a walk to a
+    /// field from its farmstead (#425, #468, #469). A field is sown for its
+    /// harvest, and the harvest goes looking within a walk of home.
     pub(in crate::analytics) fn too_far_out_to_break(&self, agent: &crate::agents::Agent, at: (i32, i32)) -> bool {
-        self.the_settlement_of(agent)
+        self.the_farmstead_of(agent)
             .is_none_or(|settled| !Self::within(settled, at, Self::FIELD_WALK_RADIUS as i32))
     }
 
-    /// How many fields a settlement wants within reach of where it is standing
+    /// How many fields a farmstead wants within a walk of it
     pub(in crate::analytics) const FIELDS_WANTED: usize = 6;
 
     /// Getting dressed, in whatever order the situation needs: put on what is

@@ -323,8 +323,9 @@ fn what_is_built_performs_the_verb_it_was_built_from() {
     hearth.add_fuel("wood".to_string(), 1.0, 100);
     assert!(hearth.light(), "a fire with fuel in it would not light");
     simulation.world.heat_sources.add(hearth);
-    // And a camp settled here, which is where ground is broken (#468)
-    simulation.world.settlements = vec![crate::world::Settlement { at: Position::new(at.0, at.1), since: 0 }];
+    // And a household settled here, which is where ground is broken (#468, #469)
+    let whose = simulation.population.agents[0].id;
+    simulation.world.farmsteads = vec![crate::world::Farmstead { at: Position::new(at.0, at.1), since: 0, whose }];
 
     let agent = simulation.population.agents[0].clone();
 
