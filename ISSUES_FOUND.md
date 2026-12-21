@@ -34368,7 +34368,7 @@ should weigh the crop it would leave standing before it moves its home.
   holder leave the crops only if the count, times how much waste bothers
   them, is under one (`CROPS_LEFT_THAT_HOLD_A_HOME`). The frugal mind waste
   twice as much, and survivalists, the diligent, pragmatists and the greedy
-  half as much again. The lazy mind it a third as much (×0.3).
+  half as much again. The lazy mind it 0.3 times as much.
 - **The daily move to the fields and going out to free land both weigh
   it.** A farmstead that would follow its fields stays where it is if the
   move would leave crop that its holder minds. A household that would go
