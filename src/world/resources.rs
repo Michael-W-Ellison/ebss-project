@@ -384,6 +384,18 @@ impl ResourceType {
         }
     }
 
+    /// Whether a ripe field crop of this is picked as it comes, over the
+    /// whole of its season, rather than brought in when the season is nearly
+    /// out (#472). Soft fruit is: a bush is picked over and over from
+    /// midsummer on. Grain, pulse and roots stand in the field until they
+    /// are brought in. Berries by a farmstead used to stand ripe for about
+    /// 140 days and wait for the last month, so a household with more
+    /// bushes than a month's picking could clear lost the rest when the
+    /// season closed.
+    pub fn picked_all_season(&self) -> bool {
+        matches!(self, ResourceType::Food)
+    }
+
     /// How heavy the mast is this year, nought to rather more than one.
     ///
     /// **A mast year is a real and famous thing.** An oak wood does not drop

@@ -418,6 +418,34 @@ fn a_harvest_of_berries_takes_the_berries_it_walked_to() {
     assert_eq!(simulation.world.resources[legumes].amount, 60, "the legumes were left");
 }
 
+/// Berries are picked all season (#472): a ripe berry field is brought in
+/// with months of its season still to run. Grain waits for the last month.
+#[test]
+fn berries_are_picked_all_season_and_grain_waits_for_the_last_month() {
+    let mut simulation = a_farmer_at_home();
+    let field = Position::new(HOME.0 + 3, HOME.1);
+    a_ripe_crop_of(&mut simulation, field, ResourceType::Food, 120);
+    simulation.population.agents[0].found_out_how_to("know:seasons");
+    simulation.world.climate.calendar.day_of_year = days_before_the_berries_are_over(120);
+    assert!(ResourceType::Food.bearing_window().days_left(days_before_the_berries_are_over(120)).is_some());
+
+    let agent = simulation.population.agents[0].clone();
+    assert_eq!(
+        simulation.harvest_action(&agent, agent.state.position),
+        Some(Action::Move { target: (field.x, field.y, 0) }),
+        "the berries are ripe, and picked now"
+    );
+
+    let mut simulation = a_farmer_at_home();
+    a_ripe_crop_of(&mut simulation, field, ResourceType::Grain, 120);
+    simulation.population.agents[0].found_out_how_to("know:seasons");
+    simulation.world.climate.calendar.day_of_year = days_before_the_grain_is_over(60);
+    let agent = simulation.population.agents[0].clone();
+    assert_eq!(simulation.harvest_action(&agent, agent.state.position), None, "the grain stands till its last month");
+    simulation.world.climate.calendar.day_of_year = days_before_the_grain_is_over(10);
+    assert!(simulation.harvest_action(&agent, agent.state.position).is_some());
+}
+
 /// A forager off the field still takes the better trip (#465): only the
 /// crop underfoot is put first, and only by a harvest (#466).
 #[test]

@@ -1088,7 +1088,8 @@ impl Simulation {
     /// The ripe crop of the camp's this one would bring in now, for somebody
     /// who keeps the seasons in mind (#395): ripe, within a walk of home,
     /// its season out within a month, and enough of it to be worth the walk
-    /// to them. The nearest.
+    /// to them. The nearest. Berries are picked whenever they are ripe, not
+    /// only in the last month (#472): see `ResourceType::picked_all_season`.
     pub(in crate::analytics) fn a_harvest_to_bring_in(
         &self,
         agent: &crate::agents::Agent,
@@ -1111,7 +1112,9 @@ impl Simulation {
                 crop.resource_type
                     .bearing_window()
                     .days_left(today)
-                    .is_some_and(|left| left <= Self::HARVEST_BEFORE_THE_SEASON_IS_OUT)
+                    .is_some_and(|left| {
+                        crop.resource_type.picked_all_season() || left <= Self::HARVEST_BEFORE_THE_SEASON_IS_OUT
+                    })
             })
             .filter(|crop| crop.what_can_be_taken() as f64 * bother >= Self::A_HARVEST_WORTH_THE_WALK)
             .filter_map(|crop| {
