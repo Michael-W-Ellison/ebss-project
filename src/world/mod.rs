@@ -212,6 +212,15 @@ pub struct World {
     pub farmsteads_moved: u64,
     #[serde(default)]
     pub farmsteads_on_free_land: u64,
+    /// How many days a household's home stayed where it was rather than
+    /// follow newer fields and leave field crops with nobody to bring them
+    /// in (#471).
+    #[serde(default)]
+    pub farmstead_moves_held_for_crops: u64,
+    /// And the field crops households left with nobody to bring them in
+    /// when they did move (#471).
+    #[serde(default)]
+    pub crops_left_by_moves: u64,
 
     /// A camp's middens: one place set aside for its refuse, away from where
     /// it sleeps and draws water (#357).
@@ -2174,6 +2183,8 @@ impl World {
             farmsteads_given_up: 0,
             farmsteads_moved: 0,
             farmsteads_on_free_land: 0,
+            farmstead_moves_held_for_crops: 0,
+            crops_left_by_moves: 0,
             middens: Vec::new(),
             latrines: Vec::new(),
             fish_traps: Vec::new(),

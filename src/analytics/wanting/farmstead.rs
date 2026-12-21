@@ -15,6 +15,12 @@
 //! its fields have gone more than a walk from the house, and builds again.
 //! Farmers spread out as land runs short: a couple whose parents farm, and a
 //! household whose walk is mostly other people's fields, go out to free land.
+//!
+//! **A field is not left for nobody (#471).** A berry bush bears every
+//! summer whoever planted it, and a field sown once stands again where it
+//! was. A household weighing a move counts the field crops about its home
+//! that the move would leave with nobody in reach to bring them in, and
+//! stays if that is waste to it.
 
 use crate::analytics::Simulation;
 use crate::environment::Action;
@@ -38,6 +44,51 @@ impl Simulation {
 
     /// The spacing of the places looked at for free land, in cells (#469).
     const FREE_LAND_LOOKED_AT_EVERY: usize = 6;
+
+    /// How many field crops left with nobody to bring them in, times how
+    /// much waste bothers somebody, hold their household where it is
+    /// (#471): one. Most will not walk away from a single bearing field;
+    /// the frugal not even that, the lazy from three.
+    pub(in crate::analytics) const CROPS_LEFT_THAT_HOLD_A_HOME: f64 = 1.0;
+
+    /// The field crops within a walk of `from` that a household moving its
+    /// home to `to` would leave with nobody to bring them in (#471): not
+    /// within a walk of the new home, nor of any of the `others` farmsteads.
+    pub(in crate::analytics) fn crops_a_move_would_leave(&self, from: (i32, i32), to: (i32, i32), others: &[(i32, i32)]) -> u64 {
+        let walk = Self::FIELD_WALK_RADIUS as i32;
+        self.world
+            .nodes_near(crate::world::Position::new(from.0, from.1), Self::FIELD_WALK_RADIUS)
+            .filter(|crop| crop.on_a_field && Self::edible_item_for(crop.resource_type).is_some())
+            .map(|crop| (crop.position.x, crop.position.y))
+            .filter(|at| !Self::within(*at, to, walk) && !others.iter().any(|other| Self::within(*at, *other, walk)))
+            .count() as u64
+    }
+
+    /// Whether this one would move their household's home and leave this
+    /// many field crops with nobody to bring them in (#471).
+    pub(in crate::analytics) fn would_this_one_leave_these_crops(agent: &crate::agents::Agent, left: u64) -> bool {
+        left as f64 * agent.how_much_waste_bothers_me() < Self::CROPS_LEFT_THAT_HOLD_A_HOME
+    }
+
+    /// Where a household moving its home leaves from, and the farmsteads
+    /// that would still be about when it has gone (#471): its own
+    /// farmstead and every other one, or, with none of its own, where it
+    /// lives and every farmstead.
+    fn where_a_household_leaves_from(&self, agent: &crate::agents::Agent) -> ((i32, i32), Vec<(i32, i32)>) {
+        let own = self.our_own_farmstead(agent);
+        let from = own
+            .map(|index| (self.world.farmsteads[index].at.x, self.world.farmsteads[index].at.y))
+            .unwrap_or_else(|| Self::where_this_one_lives(agent));
+        let others = self
+            .world
+            .farmsteads
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| Some(*index) != own)
+            .map(|(_, farmstead)| (farmstead.at.x, farmstead.at.y))
+            .collect();
+        (from, others)
+    }
 
     /// The farmstead this one's own household holds: theirs, or their
     /// partner's (#469).
@@ -205,6 +256,10 @@ impl Simulation {
             return;
         };
         let now = self.current_turn;
+        if on_free_land {
+            let (from, others) = self.where_a_household_leaves_from(&self.population.agents[index]);
+            self.world.crops_left_by_moves += self.crops_a_move_would_leave(from, at, &others);
+        }
         match self.our_own_farmstead(&self.population.agents[index]) {
             Some(_) if !on_free_land => return,
             Some(farmstead) => {
@@ -244,12 +299,14 @@ impl Simulation {
     /// with nobody to pass to, or whose holder has gone to live out of reach
     /// of it, is given up. And a home goes where the household works: until
     /// it has a house there, to the fields it works most; with one, only
-    /// once those fields are more than a walk from it.
+    /// once those fields are more than a walk from it. Either way not if it
+    /// would leave field crops with nobody to bring them in (#471).
     pub(in crate::analytics) fn the_farmsteads_are_kept(&mut self) {
         let walk = Self::FIELD_WALK_RADIUS as i32;
         let farmsteads = std::mem::take(&mut self.world.farmsteads);
-        let mut kept = Vec::with_capacity(farmsteads.len());
-        for mut farmstead in farmsteads {
+        let where_they_were: Vec<(i32, i32)> = farmsteads.iter().map(|farmstead| (farmstead.at.x, farmstead.at.y)).collect();
+        let mut kept: Vec<crate::world::Farmstead> = Vec::with_capacity(farmsteads.len());
+        for (number, mut farmstead) in farmsteads.into_iter().enumerate() {
             let alive = |id: uuid::Uuid| self.population.agents.iter().position(|agent| agent.id == id && agent.state.is_alive);
             let holder = alive(farmstead.whose).or_else(|| {
                 let partner = self
@@ -291,8 +348,21 @@ impl Simulation {
                         None => true,
                     };
                     if moves {
-                        farmstead.at = crate::world::Position::new(works.0, works.1);
-                        self.world.farmsteads_moved += 1;
+                        // The farmsteads still about: those kept today, and
+                        // those not yet come to
+                        let others: Vec<(i32, i32)> = kept
+                            .iter()
+                            .map(|other| (other.at.x, other.at.y))
+                            .chain(where_they_were[number + 1..].iter().copied())
+                            .collect();
+                        let left = self.crops_a_move_would_leave(at, works, &others);
+                        if Self::would_this_one_leave_these_crops(agent, left) {
+                            farmstead.at = crate::world::Position::new(works.0, works.1);
+                            self.world.farmsteads_moved += 1;
+                            self.world.crops_left_by_moves += left;
+                        } else {
+                            self.world.farmstead_moves_held_for_crops += 1;
+                        }
                     }
                 }
             }
@@ -354,7 +424,8 @@ impl Simulation {
     /// parent of either farms, wants land of its own; so does a household
     /// whose farmstead is hemmed in by other people's fields. Only somebody
     /// grown, who knows how to break ground, whose camp's crops pay, and
-    /// once a day at most: it is a search of the country about.
+    /// once a day at most: it is a search of the country about. And not if
+    /// going would leave field crops with nobody to bring them in (#471).
     pub(in crate::analytics) fn free_land_this_household_would_go_to(&self, agent: &crate::agents::Agent) -> Option<(i32, i32)> {
         if !agent.state.life_stage.can_reproduce() || !agent.knows_how_to_do("TillSoil") {
             return None;
@@ -392,7 +463,13 @@ impl Simulation {
         if !self.do_the_camps_crops_pay(agent) {
             return None;
         }
-        self.free_land_from(Self::where_this_one_lives(agent))
+        let place = self.free_land_from(Self::where_this_one_lives(agent))?;
+        let (from, others) = self.where_a_household_leaves_from(agent);
+        if !Self::would_this_one_leave_these_crops(agent, self.crops_a_move_would_leave(from, place, &others)) {
+            self.free_land_held_for_crops.set(self.free_land_held_for_crops.get() + 1);
+            return None;
+        }
+        Some(place)
     }
 
     /// The best free land within reach of a place (#469): ground a plough

@@ -241,6 +241,9 @@ pub struct Simulation {
     /// When each person last looked for free land to farm (#469): once a
     /// day is enough.
     pub(crate) looked_for_land: std::cell::RefCell<std::collections::BTreeMap<uuid::Uuid, u32>>,
+    /// How many times somebody would have gone out to free land and stayed
+    /// rather than leave field crops with nobody to bring them in (#471).
+    pub(crate) free_land_held_for_crops: std::cell::Cell<u64>,
     /// Person-nights a crop standing by the camp kept it from drifting
     /// off its fields (#427).
     pub(crate) nights_a_crop_held_the_camp: std::cell::Cell<u64>,
@@ -477,6 +480,7 @@ impl Simulation {
             ground_left_unsettled: Default::default(),
             farmstead_proposed: Default::default(),
             looked_for_land: Default::default(),
+            free_land_held_for_crops: Default::default(),
             nights_a_crop_held_the_camp: Default::default(),
             sowings_put_off: Default::default(),
             route_scratch: Default::default(),
@@ -2257,6 +2261,7 @@ impl Simulation {
             ground_left_unsettled: Default::default(),
             farmstead_proposed: Default::default(),
             looked_for_land: Default::default(),
+            free_land_held_for_crops: Default::default(),
             nights_a_crop_held_the_camp: Default::default(),
             sowings_put_off: Default::default(),
             route_scratch: Default::default(),

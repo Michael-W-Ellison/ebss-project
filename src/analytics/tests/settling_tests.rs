@@ -1,6 +1,6 @@
 // src/analytics/tests/settling_tests.rs
-//! A household settles to farm instead of moving on (#468), and its home goes
-//! where it works (#469).
+//! A household settles to farm instead of moving on (#468), its home goes
+//! where it works (#469), and it does not leave field crops for nobody (#471).
 //!
 //! A field is an investment, like a store: seed and days of work put in for
 //! a harvest months off, which pays only a household that will be there to
@@ -32,6 +32,9 @@
 //! - a farmstead passes to the holder's partner or grown child, and is given
 //!   up with nobody to hold it or when its holder has gone
 //! - a farmer who takes the camp to better ploughland settles there
+//! - a home does not follow newer fields, nor go out to free land, if that
+//!   would leave a field crop with nobody in reach to bring it in; a crop a
+//!   neighbour's farmstead reaches does not hold it, and the lazy leave one
 
 use crate::agents::{AgentConfig, Population};
 use crate::analytics::Simulation;
@@ -97,6 +100,14 @@ fn a_field_at(simulation: &mut Simulation, at: (i32, i32)) {
     if let Some(tile) = simulation.world.grid.get_tile_mut(&Position::new(at.0, at.1)) {
         tile.terrain = Terrain::new(TerrainType::Farmland);
     }
+}
+
+/// A field at a place with berry bushes on it, bearing.
+fn a_crop_at(simulation: &mut Simulation, at: (i32, i32)) {
+    a_field_at(simulation, at);
+    let mut bushes = ResourceNode::new(ResourceType::Food, Position::new(at.0, at.1), 80);
+    bushes.on_a_field = true;
+    simulation.world.resources.push(bushes);
 }
 
 fn a_couple(simulation: &mut Simulation, one: usize, other: usize) {
@@ -488,4 +499,85 @@ fn a_farmer_who_takes_the_camp_to_ploughland_settles_there() {
     });
     assert_eq!(the_farmsteads(&simulation), vec![(HOME.0 + 50, HOME.1)]);
     assert_eq!(simulation.world.farmsteads[0].whose, decider);
+}
+
+/// A home that would follow its newer fields stays while that would leave
+/// a crop with nobody in reach to bring it in, and goes once a neighbour's
+/// farmstead reaches the crop.
+#[test]
+fn a_home_does_not_follow_new_fields_and_leave_a_crop_for_nobody() {
+    let mut simulation = a_camp_at_home();
+    a_farmstead(&mut simulation, 0, HOME);
+    let bushes = (HOME.0 - 6, HOME.1);
+    a_crop_at(&mut simulation, bushes);
+    let far = (HOME.0 + 20, HOME.1);
+    a_field_at(&mut simulation, far);
+    simulation.population.agents[0].worked_a_field(far, 4000.0, 0);
+
+    simulation.the_farmsteads_are_kept();
+    assert_eq!(the_farmsteads(&simulation), vec![HOME], "the bushes hold the home");
+    assert_eq!(simulation.world.farmstead_moves_held_for_crops, 1);
+    assert_eq!(simulation.world.farmsteads_moved, 0);
+
+    // A neighbour settles within a walk of the bushes: somebody is there to
+    // pick them, and the home goes to the fields
+    let neighbours = (HOME.0 - 14, HOME.1);
+    a_farmstead(&mut simulation, 5, neighbours);
+    simulation.the_farmsteads_are_kept();
+    let mine = the_farmsteads(&simulation)[0];
+    assert!(Simulation::within(mine, far, 2), "{mine:?}");
+    assert_eq!(simulation.world.farmsteads_moved, 1);
+    assert_eq!(simulation.world.crops_left_by_moves, 0);
+}
+
+/// How much waste bothers whoever decides: the lazy walk away from a field
+/// of bushes, the frugal do not.
+#[test]
+fn the_lazy_leave_a_crop_behind_and_the_frugal_do_not() {
+    use crate::core::traits::Trait;
+    for (way, moves) in [(Trait::Lazy, true), (Trait::Frugal, false)] {
+        let mut simulation = a_camp_at_home();
+        simulation.population.agents[0].traits.add_trait(way);
+        a_farmstead(&mut simulation, 0, HOME);
+        a_crop_at(&mut simulation, (HOME.0 - 6, HOME.1));
+        let far = (HOME.0 + 20, HOME.1);
+        a_field_at(&mut simulation, far);
+        simulation.population.agents[0].worked_a_field(far, 4000.0, 0);
+
+        simulation.the_farmsteads_are_kept();
+        assert_eq!(the_farmsteads(&simulation) != vec![HOME], moves, "{way:?}");
+        assert_eq!(simulation.world.crops_left_by_moves, u64::from(moves), "{way:?}");
+    }
+}
+
+/// A household hemmed in by other people's fields stays rather than go out
+/// to free land and leave its own bushes with nobody; a couple leaving the
+/// family farmstead leaves its bushes to the family.
+#[test]
+fn a_household_does_not_go_out_to_free_land_and_leave_its_crops() {
+    let mut simulation = a_camp_at_home();
+    a_farmstead(&mut simulation, 0, HOME);
+    simulation.population.agents[0].found_out_how_to("do:TillSoil");
+    let fields: Vec<(i32, i32)> = (0..Simulation::FIELDS_WANTED as i32).map(|n| (HOME.0 - 6 + 2 * n, HOME.1 + 4)).collect();
+    for field in &fields {
+        a_field_at(&mut simulation, *field);
+    }
+    a_crop_at(&mut simulation, fields[0]);
+    simulation.population.agents[0].worked_a_field(fields[0], 300.0, 0);
+    let farmer = simulation.population.agents[0].clone();
+    assert!(simulation.is_this_farmstead_hemmed_in(&farmer, HOME));
+    assert_eq!(simulation.free_land_this_household_would_go_to(&farmer), None, "the bushes hold it");
+    assert_eq!(simulation.free_land_held_for_crops.get(), 1);
+
+    let mut simulation = a_camp_at_home();
+    a_farmstead(&mut simulation, 0, HOME);
+    a_crop_at(&mut simulation, (HOME.0 + 3, HOME.1));
+    let parent = simulation.population.agents[0].id;
+    simulation.population.agents[1].parent_ids = vec![parent];
+    simulation.population.agents[1].found_out_how_to("do:TillSoil");
+    a_couple(&mut simulation, 1, 2);
+    let paired = simulation.population.agents[1].clone();
+    let there = simulation.free_land_this_household_would_go_to(&paired).expect("the family keeps the bushes");
+    simulation.a_farmstead_is_founded(paired.id, there, true);
+    assert_eq!(simulation.world.crops_left_by_moves, 0);
 }
