@@ -34349,3 +34349,108 @@ household weighs the land it would go to, but not the bushes it is leaving.
 Those bushes then bear every year for nobody. The rest is smaller: berries
 by their own farmstead (45,983), grain on both near and far fields, and
 regrowth nobody worked.
+
+### 471. A household does not leave field crops for nobody
+
+**Why.** The #470 trace found that most field crop lost under #469 was
+berries on old bushes. Their household had left them, either by going out
+to free land or because its farmstead followed newer fields away. A field
+is an investment that should return what was put into it. A household
+should weigh the crop it would leave standing before it moves its home.
+
+**What changed.** (`src/analytics/wanting/farmstead.rs`)
+- **Counting what a move would leave.** `crops_a_move_would_leave` counts
+  the field nodes within a walk of where the household lives now that bear
+  something edible but would not be within a walk of the new place. It does
+  not count crops within a walk of any other household's farmstead, since
+  somebody there can still bring them in.
+- **Weighing it by personality.** `would_this_one_leave_these_crops` lets a
+  holder leave the crops only if the count, times how much waste bothers
+  them, is under one (`CROPS_LEFT_THAT_HOLD_A_HOME`). The frugal mind waste
+  twice as much, and survivalists, the diligent, pragmatists and the greedy
+  half as much again. The lazy mind it a third as much (×0.3).
+- **The daily move to the fields and going out to free land both weigh
+  it.** A farmstead that would follow its fields stays where it is if the
+  move would leave crop that its holder minds. A household that would go
+  out to free land stays instead. Founding a farmstead on free land and a
+  move that goes ahead both count the crop they leave.
+- New counters: days a farmstead move was held for crops, times going out
+  to free land was held, and crop nodes left by moves that went ahead.
+
+**Measured.** 40 worlds × 2 draws, 720 days, farming on, against #469:
+
+| | #469 | #471 | up | down | t |
+|---|---|---|---|---|---|
+| field crop brought in | 870,212 | 847,701 | 30 | 43 | −0.61 |
+| field crop fallen | 783,886 | 377,674 | 10 | 63 | −8.93 |
+| fallen within a walk | 409,366 | 325,710 | 23 | 50 | −4.23 |
+| fallen one to two walks out | 293,724 | 47,374 | 1 | 72 | −10.52 |
+| fallen past two walks | 80,796 | 4,590 | 2 | 53 | −6.47 |
+| crops that paid | 6,597 | 5,708 | 14 | 57 | −4.54 |
+| crops that failed | 3,206 | 1,323 | 6 | 65 | −9.13 |
+| staple fields sown | 186 | 322 | 21 | 16 | +0.94 |
+| sparing harvests (wild stands) | 924,400 | 899,054 | 29 | 44 | −1.61 |
+| put by at the end | 1,638,421 | 1,575,216 | 31 | 42 | −1.94 |
+| in granaries at the end | 68,941 | 66,459 | 34 | 36 | −0.47 |
+| granaries built | 172 | 175 | 24 | 23 | +0.25 |
+| rotted | 86,383 | 87,053 | 32 | 41 | +0.35 |
+| wasting person-days | 354 | 341 | 18 | 25 | −0.18 |
+| breaking ground put off, not settled | 1,530,008 | 1,431,065 | 17 | 44 | −2.65 |
+| breaking ground put off, too far out | 641,815 | 856,757 | 58 | 15 | +6.29 |
+| farmsteads founded | 548 | 549 | 3 | 5 | +0.12 |
+| farmsteads given up | 93 | 42 | 11 | 30 | −2.65 |
+| farmstead moves | 6,606 | 2,856 | 2 | 71 | −11.88 |
+| going out to free land | 1,771 | 661 | 5 | 68 | −11.03 |
+| farmsteads at the end | 455 | 507 | 28 | 11 | +3.36 |
+| days a move was held for crops | 0 | 47,831 | 71 | 0 | +11.80 |
+| free land held for crops | 0 | 5,517 | 73 | 0 | +9.30 |
+| crop nodes left by moves | 0 | 191 | 33 | 0 | +4.84 |
+| camp moves | 238 | 128 | | | −3.21 |
+| births | 369 | 387 | 25 | 15 | +1.87 |
+| deaths | 7 | 2 | 2 | 7 | −1.69 |
+| alive at the end | 1,322 | 1,345 | 28 | 15 | +2.18 |
+
+- **Half as much crop falls, and almost none of it far out.** Crop lost
+  fell from 0.90 units per unit brought in to 0.45. Losses one to two walks
+  from home fell by 84% and past two walks by 94%. 86% of what still falls
+  lies within a walk of the nearest living person's hearth. The probe
+  counts the same shift for berries: on fields, 399,406 berries fell
+  against 814,853 under #469, while 309,659 were brought in against
+  326,239. 343,175 of the berries that fell lay within a walk, and for
+  1,711 of the 3,681 crops that fell, nothing had been taken.
+- **Homes stay put.** Farmsteads were moved 57% less often, and households
+  went out to free land 63% less. In 47,831 farmstead-days a move was held
+  for the crop it would leave, and going out to free land was held 5,517
+  times. Moves that did go ahead left 191 crop nodes, in 33 world-draws.
+  Fewer farmsteads were given up, and 507 stood at the end against 455.
+  347 of them had a house by them, against 296. Camps moved 46% less often.
+- **The same crop comes in, a little further from home.** Field crop
+  brought in did not change measurably. Weighted by minutes worked, a
+  farmer's field lies 7.9 cells from their farmstead (7.2 under #469). The
+  nearest other farmstead lies 12.8 cells away on average over the
+  farmsteads standing at the end (13.4 under #469, counted the same way).
+  Breaking ground was put off 33% more often for being too far out. The
+  first field crop came in for 73 of 80 world-draws, as under #469, on day
+  113 in the median run (quartiles 88 and 245).
+- **Fewer crops paid.** 5,708 crops paid against 6,597, and 1,323 failed
+  against 3,206. The fall in crops that failed is larger.
+- **Food and people.** Stores at the end and wild picking were slightly
+  lower, within noise (t −1.94 and −1.61). Births, deaths and the living
+  at the end moved slightly for the better: 18 more births, 23 more alive
+  (t +2.18) and five fewer deaths. Both deaths were in childbirth.
+
+**So.** Most of the crop that fell under #469 was left behind by homes
+moving away. Now that a household weighs what it would leave, that loss
+has gone, and the loss is about halved. What is left falls mainly near
+home: mostly berries, often on crops nobody took anything from. Whether
+those are bushes a household has more of than it can pick in the season
+was not traced. Field crop brought in did not rise, so the crop that no
+longer falls far out was not brought in either. Sowing less, or fewer far
+bushes, may account for it, but that was not measured.
+
+**Tests.** Three new tests in `settling_tests.rs`: a home does not follow
+new fields and leave a crop for nobody, the lazy leave a crop behind but
+the frugal do not, and a household does not go out to free land and leave
+its crops. All 18 settling tests passed. The full suite passed with 3,262
+tests, none failed and 6 ignored. The seed-0 dice count is unchanged at
+941,743.
