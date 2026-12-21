@@ -34285,3 +34285,67 @@ is unchanged at 941,743. The full suite passed with 3,258 tests and none
 failed; after a last fix (a household moving the camp on gives its
 farmstead up and takes its partner), the 75 settling, camp, nomad,
 repeatable, settled-field and husbandry tests passed again.
+
+### 470. Trace: the crop that falls is mostly berry bushes a household left behind
+
+**Question.** Under #469, 0.9 units of field crop fall for every unit
+brought in. Does it fall by the farmsteads, because households sow more than
+they can bring in, or on fields left behind?
+
+**How.** Two print-only probes on the #469 build (15916e5), run on the 16
+world-draws of the 80 that lost the most crop (14 scattered, 2 smooth). Both
+gave the same births, deaths and living as the #469 runs. For every field
+crop whose season ended with crop standing, and every one brought in, they
+printed the kind, the day it was sown, and the person who had put the most
+work into it (`put_into_this_crop`). For that person they printed whether
+they were alive and grown, how far the field lay from their household's
+farmstead and from their hearth, and how many minutes their household had on
+the field. They also printed the distance to the nearest farmstead of
+anybody's. (`sown_by` is set only for seed scattered on a wild stand, so it
+is empty on every field.)
+
+**Measured.** In the 16 world-draws, 415,903 units of field crop stood ripe
+when their seasons ended:
+
+| kind | standing at season's end | brought in |
+|---|---|---|
+| berries (`Food`) | 330,070 | 57,413 |
+| legumes | 34,443 | 110,903 |
+| grain | 28,356 | 3,137 |
+| roots | 23,034 | 13,380 |
+
+Berries were 79% of the loss. Of the 330,070 berries:
+
+| main worker of the field | crops | units |
+|---|---|---|
+| alive and grown, their farmstead more than a walk away | 1,296 | 266,893 |
+| alive and grown, their farmstead within a walk | 288 | 45,983 |
+| nobody: regrowth with no work put in | 247 | 17,194 |
+
+Of the 266,893 berries left more than a walk from their worker's farmstead:
+- **They are old bushes.** 229,901 (86%) were on bushes planted a year or
+  more before. Berry bushes are perennial: once in, they bear every summer.
+- **Their household had left them.** For 230,434 (86%), the worker's
+  household had no time recorded on the field at all.
+- **The household had started again elsewhere.** The worker's farmstead
+  stood 13–24 cells off for 106,369 units, 25–40 for 97,961, and 41 or more
+  for 62,563. At the new farmstead the household had five to nine fields
+  within a walk for 80% of the units, worked by two grown hands for 84%.
+- **How they came to leave.** For 164,705 units (62%), the worker's hearth
+  was at their farmstead, which is where going out to free land puts it.
+  Going out to free land also wipes the household's time on its old fields.
+  For the other 102,188, the hearth lay elsewhere, so the farmstead itself
+  had followed newer fields away.
+- **Nobody else was near enough.** Only 64,696 of these units lay within a
+  walk of any farmstead. 144,321 lay one to two walks from the nearest, and
+  57,876 further than that. Anybody may harvest a ripe field within a walk
+  of their home, but only in its last 30 days.
+
+**So.** The loss is mostly not households sowing more than they can bring
+in. About two thirds of the crop that falls in these worlds is berries on
+bushes planted in the first year, which households then left when they went
+out to free land or their farmstead followed newer fields. Under #469 a
+household weighs the land it would go to, but not the bushes it is leaving.
+Those bushes then bear every year for nobody. The rest is smaller: berries
+by their own farmstead (45,983), grain on both near and far fields, and
+regrowth nobody worked.
