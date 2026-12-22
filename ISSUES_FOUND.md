@@ -34454,3 +34454,122 @@ the frugal do not, and a household does not go out to free land and leave
 its crops. All 18 settling tests passed. The full suite passed with 3,262
 tests, none failed and 6 ignored. The seed-0 dice count is unchanged at
 941,743.
+
+### 472. Berries are picked all season
+
+**Why.** After #471, most field crop that still fell lay within a walk of
+home. A probe on #471's code followed the 16 runs with the most of it
+(114,784 of the 325,710 units that fell near home). It looked at the 478
+berry crops whose worker's farmstead was within a walk: 72,852 units were
+standing on them when their season closed.
+- 58% of those units were on crops nobody had taken anything from.
+- The berries ripened around day 110–119 of the year and fell on day 269,
+  so a crop stood ripe for 140.6 days on average.
+- A harvest was only looked for in the last 30 days of the season
+  (`HARVEST_BEFORE_THE_SEASON_IS_OUT`). Over those days, the people of
+  these households turned to their Sustenance drive on 0.33 of their days
+  and found a harvest on 0.28. None lacked the knowledge of the seasons,
+  and needs left them no time on 0.01 of days.
+- There were two kinds of household. Those that rarely harvested (181
+  crops, 35,449 units, 117 crops untouched) turned to Sustenance on 2.9 of
+  the 30 days, found a harvest on 1.6, and had 6.2 fields within a walk.
+  Those that harvested often (139 crops, 17,493 units) found a harvest on
+  21.2 of the 30 days but had 13.3 fields: more than a month's picking
+  could clear.
+
+Soft fruit is not brought in like grain. A bush is picked over and over
+from midsummer on, so waiting for the last month left most of it to fall.
+
+**What changed.**
+- `ResourceType::picked_all_season` (`src/world/resources.rs`) is true for
+  berries (`ResourceType::Food`) only.
+- `a_harvest_to_bring_in` (`src/analytics/wanting/ground.rs`) takes a ripe
+  crop of a kind picked all season whenever it is ripe. Grain, pulse and
+  roots still wait for the last 30 days of their season.
+- A berry crop that has been three-quarters picked grows again as before
+  (`the_harvest_is_in`), so it can ripen and be picked again within the
+  same season.
+
+**Measured.** 40 worlds × 2 draws, 720 days, farming on, against #471.
+#471 was rerun for pairing and gave exactly the figures published under
+#471.
+
+| | #471 | #472 | up | down | t |
+|---|---|---|---|---|---|
+| field crop brought in | 847,701 | 1,905,081 | 72 | 2 | +14.90 |
+| brought in within a walk | 812,788 | 1,814,643 | 72 | 2 | +14.99 |
+| brought in one to two walks out | 34,913 | 90,438 | 52 | 18 | +5.56 |
+| field crop fallen | 377,674 | 307,786 | 24 | 50 | −3.21 |
+| fallen within a walk | 325,710 | 263,588 | 27 | 47 | −3.15 |
+| fallen one to two walks out | 47,374 | 42,250 | 31 | 39 | −0.81 |
+| fallen past two walks | 4,590 | 1,948 | 3 | 7 | −1.76 |
+| crops ripened full | 10,198 | 33,923 | 74 | 0 | +14.40 |
+| crops ripened short | 2,597 | 3,736 | 63 | 9 | +7.60 |
+| crops that paid | 5,708 | 11,059 | 74 | 0 | +16.03 |
+| crops that failed | 1,323 | 754 | 11 | 58 | −7.27 |
+| fields sown thick | 399 | 2,163 | 71 | 1 | +13.43 |
+| fields sown thin | 483 | 2,407 | 71 | 1 | +13.19 |
+| fields sown measured | 201 | 886 | 50 | 10 | +2.69 |
+| staple fields sown | 322 | 1,855 | 46 | 8 | +2.24 |
+| fields at the end | 4,838 | 6,223 | 66 | 8 | +10.61 |
+| fields worn at the end | 1,972 | 3,058 | 57 | 15 | +7.06 |
+| worn fields mucked | 808 | 7,642 | 73 | 1 | +14.29 |
+| breaking ground put off, too far out | 856,757 | 1,067,837 | 55 | 19 | +5.41 |
+| sparing harvests (wild stands) | 899,054 | 454,947 | 1 | 73 | −14.54 |
+| put by at the end | 1,575,216 | 1,521,467 | 28 | 46 | −1.62 |
+| in granaries at the end | 66,459 | 79,493 | 44 | 30 | +2.48 |
+| granaries built | 175 | 198 | 28 | 15 | +2.28 |
+| rotted | 87,053 | 107,816 | 56 | 18 | +7.20 |
+| eaten by vermin | 543,042 | 528,256 | 32 | 42 | −1.41 |
+| wasting person-days | 341 | 469 | 28 | 13 | +1.86 |
+| farmstead moves | 2,856 | 2,842 | 39 | 33 | −0.13 |
+| days a move was held for crops | 47,831 | 38,495 | 22 | 51 | −2.86 |
+| free land held for crops | 5,517 | 3,530 | 22 | 50 | −3.36 |
+| crop nodes left by moves | 191 | 146 | 10 | 19 | −1.80 |
+| farmsteads at the end | 507 | 522 | 14 | 8 | +2.02 |
+| camp moves | 128 | 89 | 0 | 9 | −2.41 |
+| births | 387 | 398 | 21 | 13 | +1.16 |
+| deaths | 2 | 6 | 4 | 1 | +1.42 |
+| alive at the end | 1,345 | 1,352 | 22 | 16 | +0.69 |
+
+- **More than twice the field crop comes in.** Field crop brought in rose
+  by 125%, up in 72 of 80 world-draws. Crop lost fell from 0.45 units per
+  unit brought in to 0.16. In absolute terms the fall is smaller: 19% less
+  fell within a walk of home. The counters do not split field crop by
+  kind, so how much of the rise is berries was not measured.
+- **Crops ripen more often.** Crops ripening at full stand rose from
+  10,198 to 33,923. Once three quarters of a ripe crop is picked it grows
+  on and can ripen again within its season, so a bush picked early can
+  ripen twice. How many of the ripenings were second ones was not
+  counted.
+- **Fields pay, and people sow more.** Crops that paid nearly doubled and
+  crops that failed fell by 43%. Fields sown rose about fivefold, and 29%
+  more fields stood at the end. More of them were worn, and far more worn
+  fields were mucked. Breaking ground was put off for being too far out
+  25% more often.
+- **Wild picking halves.** Sparing harvests from wild stands fell by 49%:
+  field picking took their place. Stores at the end were 3% lower (t
+  −1.62), while 20% more lay in granaries.
+- **Some of the early berries rot.** Food rotted in store rose by 20,763
+  units (24%, t +7.20). That is about 2% of the extra 1,057,380 units
+  brought in. Wasting person-days rose from 341 to 469, though that is
+  within noise (t +1.86).
+- **Homes.** Farmsteads moved as often as before. Days a move was held
+  for crops fell by 20%, and free land held for crops by 36%. Camps moved
+  30% less often (t −2.41).
+- **People.** Births, deaths and the living at the end did not change
+  measurably. Five of the six deaths were in childbirth and one was from a
+  blow, against two in childbirth under #471.
+
+**So.** Waiting for the last month left berries standing ripe for months,
+and much of them fell. Picking them as they ripen more than doubles what
+comes off the fields. Crops pay more often, and households sow far more. The cost is
+some rot in store and less picking of wild stands. 263,588 units still
+fell within a walk of home. Why was not traced.
+
+**Tests.** New test in `seed_and_field_tests.rs`:
+`berries_are_picked_all_season_and_grain_waits_for_the_last_month`. A
+ripe berry field 120 days before its season closes is gone to, while grain
+60 days out is not, and grain 10 days out is. All 18 seed-and-field tests
+passed. The full suite passed with 3,263 tests, none failed and 6
+ignored. The seed-0 dice count is unchanged at 941,743.
