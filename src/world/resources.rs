@@ -1269,14 +1269,6 @@ impl ResourceNode {
     /// Three quarters of a ripe crop is a harvest.
     pub const THE_HARVEST_IS_IN_AT: (u32, u32) = (3, 4);
 
-    /// The last month of a crop's season, in days, when it is reaped (#395)
-    /// whatever it has come to (#473). A crop that has not come to its full
-    /// stand by the time this month opens ripens with what it has, so it
-    /// stands ripe for the month like a full one. It used to ripen short only
-    /// on the very last day, and fell the next, so a short crop was never
-    /// brought in.
-    pub const THE_HARVEST_MONTH: u32 = 30;
-
     /// Whether three quarters of the ripe crop has come off by hand.
     pub fn the_harvest_is_in(&self) -> bool {
         self.ripe_stand > 0 && self.taken_since_it_ripened >= self.the_harvest()

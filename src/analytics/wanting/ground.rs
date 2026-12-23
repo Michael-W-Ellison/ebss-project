@@ -1078,7 +1078,7 @@ impl Simulation {
     /// How near the end of its season a ripe crop is before somebody who
     /// keeps the seasons in mind goes out to bring it in, hungry or not
     /// (#395): a month.
-    pub(in crate::analytics) const HARVEST_BEFORE_THE_SEASON_IS_OUT: u32 = crate::world::ResourceNode::THE_HARVEST_MONTH;
+    pub(in crate::analytics) const HARVEST_BEFORE_THE_SEASON_IS_OUT: u32 = 30;
 
     /// How much has to be standing to be taken before a harvest is worth
     /// the walk, at an ordinary bother about waste (#395): an armful or two.

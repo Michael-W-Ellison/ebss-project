@@ -4731,20 +4731,16 @@ impl World {
             }
 
             // And a field crop ripens when it comes to its full stand, or when
-            // the last month of its season opens and it has to be whatever it
-            // has come to, so that a short crop has its month to be brought in
-            // like a full one (#473). One that comes up after that ripens on
-            // the last day, as before. A bean crop that ripens has matured,
-            // and raises the ground a rung.
+            // its season is on its last day and it has to be whatever it has
+            // come to. A bean crop that ripens has matured, and raises the
+            // ground a rung.
             if a_growing_day && resource.on_a_field && !ripe_before {
                 let a_full_stand = resource.how_heavy_a_crop_it_carries(what_the_ground_yields);
                 let the_last_day = !resource
                     .resource_type
                     .is_it_bearing((day.today + 1) % crate::environment::seasons::DAYS_PER_YEAR);
-                let the_harvest_month_opens = resource.resource_type.bearing_window().days_left(day.today)
-                    == Some(ResourceNode::THE_HARVEST_MONTH);
                 let come_to_it = (a_full_stand > 0 && resource.amount >= a_full_stand)
-                    || ((the_last_day || the_harvest_month_opens) && resource.amount > 0);
+                    || (the_last_day && resource.amount > 0);
                 if come_to_it {
                     if a_full_stand > 0 && resource.amount >= a_full_stand {
                         self.crops_ripened_full += 1;

@@ -34669,6 +34669,9 @@ stops their growth a month early. The fields carry 3.4% less crop in all,
 and no more of it is brought in. What keeps people from bringing in a
 short crop that stands ripe for a month was not traced.
 
+**Reverted.** The change was reverted, so the code is as it was at #472.
+The test went with it.
+
 **Tests.** New test in `seed_and_field_tests.rs`:
 `a_short_crop_ripens_when_the_harvest_month_opens`. A grain field with
 two units on it, three days before its harvest month, ripens with 29–30
