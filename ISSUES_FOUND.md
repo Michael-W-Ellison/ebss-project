@@ -34573,3 +34573,106 @@ ripe berry field 120 days before its season closes is gone to, while grain
 60 days out is not, and grain 10 days out is. All 18 seed-and-field tests
 passed. The full suite passed with 3,263 tests, none failed and 6
 ignored. The seed-0 dice count is unchanged at 941,743.
+
+### 473. A short crop ripens when the harvest month opens
+
+**Why.** After #472, 263,588 units of field crop still fell within a walk
+of home. A probe on #472's code followed the 16 world-draws with the most
+of it (96,111 of those units). On 1,201 crops within a walk of home,
+143,008 units were standing when their season closed.
+- By kind: grain 92,517 units (469 crops), berries 23,478 (414), pulse
+  22,120 (164), roots 4,713 (148).
+- 92,465 of the 143,008 units (65%) were on crops that had never come to
+  their full stand. Such a crop ripened only on the last day of its
+  season, with whatever it had, and fell the next day. That was grain
+  70,751 units on 367 crops (248 of them with nothing taken, 49,100
+  units), pulse 13,136 on 89, berries 5,517 on 139, roots 3,061 on 96.
+- Across all distances, grain that ripened on days 250–259 fell on 401
+  crops and was brought in on 62. Pulse that ripened then fell on 120 and
+  was brought in on 10.
+- Why these crops came up short (late sowing, weeds, the ground) was not
+  traced.
+
+**What changed.**
+- `ResourceNode::THE_HARVEST_MONTH` (`src/world/resources.rs`) is 30 days.
+  `HARVEST_BEFORE_THE_SEASON_IS_OUT` (`src/analytics/wanting/ground.rs`)
+  is now that constant, so the two stay in step.
+- In the daily growth pass (`src/world/mod.rs`), a field crop that has not
+  come to its full stand ripens with what it has on the day its harvest
+  month opens (30 days left in its season). A crop that comes up after
+  that day still ripens on its last day, as before. The check is for that
+  one day only, so a crop harvested and growing again does not ripen anew
+  every day.
+
+**Measured.** 40 worlds × 2 draws, 720 days, farming on, against #472.
+
+| | #472 | #473 | up | down | t |
+|---|---|---|---|---|---|
+| field crop brought in | 1,905,081 | 1,899,734 | 37 | 37 | −0.18 |
+| brought in within a walk | 1,814,643 | 1,809,075 | 36 | 38 | −0.20 |
+| brought in one to two walks out | 90,438 | 90,652 | 36 | 32 | +0.03 |
+| field crop fallen | 307,786 | 237,945 | 16 | 58 | −6.32 |
+| fallen within a walk | 263,588 | 196,430 | 14 | 60 | −6.62 |
+| fallen one to two walks out | 42,250 | 38,677 | 35 | 34 | −0.79 |
+| fallen past two walks | 1,948 | 2,838 | 7 | 2 | +1.45 |
+| brought in and fallen together | 2,212,867 | 2,137,679 | 23 | 51 | −2.26 |
+| crops ripened full | 33,923 | 31,903 | 26 | 48 | −2.79 |
+| crops ripened short | 3,736 | 5,696 | 72 | 2 | +12.47 |
+| crops that paid | 11,059 | 11,155 | 40 | 28 | +0.65 |
+| crops that failed | 754 | 619 | 21 | 45 | −2.82 |
+| fields sown thick | 2,163 | 2,015 | 21 | 48 | −1.62 |
+| fields sown thin | 2,407 | 2,209 | 26 | 40 | −1.89 |
+| fields sown measured | 886 | 823 | 25 | 32 | −0.26 |
+| staple fields sown | 1,855 | 1,042 | 24 | 34 | −1.09 |
+| fields at the end | 6,223 | 6,176 | 36 | 36 | −0.43 |
+| fields worn at the end | 3,058 | 3,216 | 39 | 27 | +1.60 |
+| worn fields mucked | 7,642 | 7,875 | 42 | 32 | +1.07 |
+| breaking ground put off, too far out | 1,067,837 | 1,066,128 | 42 | 32 | −0.07 |
+| sparing harvests (wild stands) | 454,947 | 451,542 | 35 | 39 | −0.38 |
+| put by at the end | 1,521,467 | 1,507,560 | 34 | 40 | −0.56 |
+| in granaries at the end | 79,493 | 90,943 | 43 | 30 | +2.02 |
+| granaries built | 198 | 206 | 26 | 25 | +0.68 |
+| rotted | 107,816 | 106,307 | 27 | 47 | −1.04 |
+| eaten by vermin | 528,256 | 528,109 | 34 | 39 | −0.02 |
+| wasting person-days | 469 | 485 | 19 | 24 | +0.14 |
+| farmstead moves | 2,842 | 2,925 | 34 | 32 | +0.98 |
+| days a move was held for crops | 38,495 | 38,002 | 37 | 35 | −0.22 |
+| free land held for crops | 3,530 | 3,796 | 37 | 35 | +0.80 |
+| farmsteads at the end | 522 | 523 | 6 | 5 | +0.30 |
+| camp moves | 89 | 89 | 0 | 0 | 0.00 |
+| births | 398 | 393 | 9 | 15 | −0.70 |
+| deaths | 6 | 4 | 3 | 4 | −0.63 |
+| alive at the end | 1,352 | 1,349 | 11 | 14 | −0.39 |
+
+- **No more crop comes in.** Field crop brought in did not change (t
+  −0.18), within a walk of home or farther out. Short ripenings rose by
+  1,960 (52%), as intended, but a month to bring them in did not get
+  them brought in.
+- **Less crop falls because less grows.** Fallen crop dropped by 69,841
+  units (23%, t −6.32), nearly all within a walk of home. But brought in
+  and fallen together dropped by 75,188 units (3.4%, t −2.26). A ripe
+  field crop stops growing (`a_day_for_a_node`: "A ripe crop has finished
+  growing"). A short crop that ripens with 30 days left no longer grows
+  through its last month, so it stands smaller when it falls. Crops that
+  ripened at full stand fell by 2,020 (t −2.79): some crops that would
+  have come to full stand in the last month now ripen short at its start.
+- **Fields.** Crops that failed fell by 18% (t −2.82). Crops that paid,
+  fields sown and fields at the end did not change measurably. 14% more
+  lay in granaries at the end (t +2.02); stores as a whole did not change.
+- **People and homes.** Births, deaths, the living at the end, farmstead
+  moves and camp moves did not change measurably. All four deaths were in
+  childbirth, against five in childbirth and one from a blow under #472.
+
+**So.** The change did not do what it was for. The short crops near home
+still fall unharvested; they are smaller when they fall, because ripening
+stops their growth a month early. The fields carry 3.4% less crop in all,
+and no more of it is brought in. What keeps people from bringing in a
+short crop that stands ripe for a month was not traced.
+
+**Tests.** New test in `seed_and_field_tests.rs`:
+`a_short_crop_ripens_when_the_harvest_month_opens`. A grain field with
+two units on it, three days before its harvest month, ripens with 29–30
+days left, below its full stand, counts as a short ripening, and has a
+harvest to bring in. All 19 seed-and-field tests passed. The full suite
+passed with 3,264 tests, none failed and 6 ignored. The seed-0 dice count
+is unchanged at 941,743.
