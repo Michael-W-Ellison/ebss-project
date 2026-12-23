@@ -446,6 +446,44 @@ fn berries_are_picked_all_season_and_grain_waits_for_the_last_month() {
     assert!(simulation.harvest_action(&agent, agent.state.position).is_some());
 }
 
+/// A short crop ripens when the harvest month opens (#473), with what it has
+/// come to, and stands ripe for that month like a full one. It used to ripen
+/// only on its last day and fall the next.
+#[test]
+fn a_short_crop_ripens_when_the_harvest_month_opens() {
+    let mut simulation = a_farmer_at_home();
+    let field = Position::new(HOME.0 + 3, HOME.1);
+    assert!(simulation.world.grid.break_ground(&field, 0));
+    let mut node = ResourceNode::new(ResourceType::Grain, field, Simulation::FIELD_YIELD);
+    node.on_a_field = true;
+    node.amount = 2;
+    let crop = simulation.world.put_a_node_down(node);
+    let start = days_before_the_grain_is_over(ResourceNode::THE_HARVEST_MONTH + 3);
+    simulation.world.climate.calendar.day_of_year = start;
+    let grain = ResourceType::Grain.bearing_window();
+
+    let mut ripe_with_days_left = None;
+    for _ in 0..crate::environment::seasons::PLANNING_PERIODS_PER_DAY * 10 {
+        simulation.world.take_a_turn();
+        if simulation.world.resources[crop].ripe_stand > 0 {
+            ripe_with_days_left = grain.days_left(simulation.world.climate.calendar.day_of_year);
+            break;
+        }
+    }
+    let left = ripe_with_days_left.expect("the crop ripened inside its season");
+    assert!(
+        (ResourceNode::THE_HARVEST_MONTH - 1..=ResourceNode::THE_HARVEST_MONTH).contains(&left),
+        "it ripened as the harvest month opened, with {left} days left"
+    );
+    let node = &simulation.world.resources[crop];
+    let full = node.how_heavy_a_crop_it_carries(
+        simulation.world.grid.what_it_yields_here_for(&node.position, node.resource_type),
+    );
+    assert!(node.ripe_stand < full, "short of its full stand: {} of {}", node.ripe_stand, full);
+    assert_eq!(simulation.world.crops_ripened_short, 1);
+    assert!(node.anything_to_take(), "and there is a harvest to bring in");
+}
+
 /// A forager off the field still takes the better trip (#465): only the
 /// crop underfoot is put first, and only by a harvest (#466).
 #[test]
