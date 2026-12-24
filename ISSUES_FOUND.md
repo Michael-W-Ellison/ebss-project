@@ -34907,3 +34907,6 @@ Dry pulses (lentil, pea, vetch) were harvested once, pulled whole when
 ripe. Green peas and beans are picked again and again through a season.
 Which of these the model's pulse is, is a design choice. If pulse should
 be picked all season, it can be marked so as berries are (#472).
+
+**Decided.** Pulse stays one harvest a season: the model's pulse is a dry
+pulse, pulled whole when ripe.
