@@ -21,6 +21,8 @@
 //!   off the field still takes the better trip (#465)
 //! - somebody on a ripe field who is not bringing a harvest in weighs the
 //!   trip as anybody would (#466)
+//! - a reaped field is stubble till its season is out; a berry bush picked
+//!   over grows on (#475)
 
 use crate::agents::{Agent, AgentConfig, InventoryItem, Population};
 use crate::analytics::Simulation;
@@ -444,6 +446,47 @@ fn berries_are_picked_all_season_and_grain_waits_for_the_last_month() {
     assert_eq!(simulation.harvest_action(&agent, agent.state.position), None, "the grain stands till its last month");
     simulation.world.climate.calendar.day_of_year = days_before_the_grain_is_over(10);
     assert!(simulation.harvest_action(&agent, agent.state.position).is_some());
+}
+
+/// A reaped field is stubble till its season is out (#475). The quarter
+/// left on a grain field used to grow back, ripen short on the last day and
+/// fall. A berry bush picked over still grows on.
+#[test]
+fn a_reaped_field_does_not_grow_again_till_next_season() {
+    let mut simulation = a_farmer_at_home();
+    let grain = a_ripe_crop_of(&mut simulation, Position::new(HOME.0 + 3, HOME.1), ResourceType::Grain, 120);
+    let berries = a_ripe_crop_of(&mut simulation, Position::new(HOME.0 + 5, HOME.1), ResourceType::Food, 120);
+    simulation.world.climate.calendar.day_of_year = days_before_the_grain_is_over(20);
+    for crop in [grain, berries] {
+        let node = &mut simulation.world.resources[crop];
+        let harvest = node.the_harvest();
+        node.amount -= harvest;
+        node.taken_since_it_ripened = harvest;
+    }
+    let stubble = simulation.world.resources[grain].amount;
+    let picked_over = simulation.world.resources[berries].amount;
+    let a_day = crate::environment::seasons::PLANNING_PERIODS_PER_DAY;
+
+    for _ in 0..a_day * 15 {
+        simulation.world.take_a_turn();
+    }
+    let today = simulation.world.climate.calendar.day_of_year;
+    assert!(ResourceType::Grain.bearing_window().days_left(today).is_some(), "still the grain's season");
+    let field = &simulation.world.resources[grain];
+    assert!(field.reaped, "the grain was reaped");
+    assert_eq!(field.ripe_stand, 0);
+    assert!(field.amount <= stubble, "and has not grown back: {} from {}", field.amount, stubble);
+    let bush = &simulation.world.resources[berries];
+    assert!(!bush.reaped, "berries are never reaped");
+    assert!(bush.amount > picked_over || bush.ripe_stand > 0, "the bush grew on: {} from {}", bush.amount, picked_over);
+
+    for _ in 0..a_day * 10 {
+        simulation.world.take_a_turn();
+    }
+    let today = simulation.world.climate.calendar.day_of_year;
+    assert_eq!(ResourceType::Grain.bearing_window().days_left(today), None, "the grain's season is out");
+    assert!(!simulation.world.resources[grain].reaped, "and next year it grows");
+    assert_eq!(simulation.world.crops_ripened_short, 0, "no short crop off the stubble");
 }
 
 /// A forager off the field still takes the better trip (#465): only the

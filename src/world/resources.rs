@@ -986,10 +986,22 @@ pub struct ResourceNode {
     ///
     /// When it comes to three quarters of the ripe stand the harvest is in:
     /// nothing more comes off, the field goes down a rung, and what is left
-    /// grows on until it is ripe again. Counted apart from `taken_by_hand`,
-    /// which is cleared every day.
+    /// is the plant. Counted apart from `taken_by_hand`, which is cleared
+    /// every day.
     #[serde(default)]
     pub taken_since_it_ripened: u32,
+
+    /// The harvest of this crop is in for the season (#475). Grain, pulse and
+    /// roots are reaped once a year: what is left on a reaped field is
+    /// stubble, and it neither grows nor ripens again until the season is out.
+    /// A berry bush picked over grows on and ripens again
+    /// (`ResourceType::picked_all_season`), so it is never reaped. It used to
+    /// be the same for all of them, and the quarter left on a reaped field
+    /// grew back, ripened short on the last day of the season and fell the
+    /// next: 45% of what could have been picked of the field crop that fell
+    /// near home (#474).
+    #[serde(default)]
+    pub reaped: bool,
 
     /// The first day this has not been brought up to date, if nobody is near
     /// enough to need it - counted in the world's growing days. See
@@ -1152,6 +1164,7 @@ impl ResourceNode {
             on_a_field: false,
             ripe_stand: 0,
             taken_since_it_ripened: 0,
+            reaped: false,
             asleep_since: None,
             killed_on: None,
             sown_by: None,
@@ -1280,11 +1293,19 @@ impl ResourceNode {
         self.taken_since_it_ripened = 0;
     }
 
-    /// The crop is not ripe any more: harvested, or fallen, or no longer a
-    /// crop in a field at all. What stands grows on.
+    /// The crop is not ripe any more: fallen, or no longer a crop in a field
+    /// at all, or a berry bush picked over. What stands grows on.
     pub fn it_is_growing_again(&mut self) {
         self.ripe_stand = 0;
         self.taken_since_it_ripened = 0;
+        self.reaped = false;
+    }
+
+    /// The harvest is in (#475). A crop picked all season grows on; any other
+    /// is reaped, and stands as stubble until its season is out.
+    pub fn the_harvest_came_in(&mut self) {
+        self.it_is_growing_again();
+        self.reaped = !self.resource_type.picked_all_season();
     }
 
     /// A drink taken from the flow itself, at a spring that is down to its

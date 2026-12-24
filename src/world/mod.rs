@@ -4220,7 +4220,7 @@ impl World {
                 // Three quarters of the ripe crop has come off by hand
                 self.grid
                     .the_harvest_is_in(&at, resource.resource_type.feeds_the_ground(), now);
-                resource.it_is_growing_again();
+                resource.the_harvest_came_in();
                 true
             } else if resource.ripe_stand > 0 && resource.what_can_be_taken() == 0 {
                 // Or it fell, or was eaten off, before anybody brought it in.
@@ -4340,6 +4340,8 @@ impl World {
         // outside the weeks it bears, which is what fruit does.
         if !resource.resource_type.is_it_bearing(day.today) {
             resource.what_it_carries_falls_off(Self::WHAT_FALLS_OFF_A_TURN);
+            // And a reaped field's season is out: next year it grows (#475)
+            resource.reaped = false;
             return false;
         }
 
@@ -4352,9 +4354,10 @@ impl World {
         // has been since the last one. The rates inside are per-pass
         // numbers fitted when a pass was ten turns, and they are read
         // against that - see `ResourceNode::WHAT_THESE_RATES_WERE_FITTED_TO`.
-        // A ripe crop has finished growing, and waits to be brought in.
+        // A ripe crop has finished growing, and waits to be brought in; a
+        // reaped one is stubble till its season is out (#475).
         let ripe = resource.on_a_field && resource.ripe_stand > 0;
-        if !ripe {
+        if !ripe && !resource.reaped {
             resource.regenerate_in_ground(
                 temperature,
                 ground_water,
@@ -4733,8 +4736,8 @@ impl World {
             // And a field crop ripens when it comes to its full stand, or when
             // its season is on its last day and it has to be whatever it has
             // come to. A bean crop that ripens has matured, and raises the
-            // ground a rung.
-            if a_growing_day && resource.on_a_field && !ripe_before {
+            // ground a rung. A reaped one does not ripen again (#475).
+            if a_growing_day && resource.on_a_field && !ripe_before && !resource.reaped {
                 let a_full_stand = resource.how_heavy_a_crop_it_carries(what_the_ground_yields);
                 let the_last_day = !resource
                     .resource_type
