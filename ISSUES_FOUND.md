@@ -34721,7 +34721,8 @@ Where those 60,582 units were:
 
 **Most short crops are a second growth after a harvest.**
 - Even with #473, 406 of the 431 short crops that fell near home ripened
-  only on their last day. They had come up after the harvest month opened.
+  only on their last day. They were not standing unripe when the month
+  opened: they began growing after that day.
 - The largest group has no worker on record. That record is cleared
   when a harvest is in (`crops_settled`). By kind: grain 239 crops and
   20,017 units, pulse 54 and 6,387, roots 66 and 691.
