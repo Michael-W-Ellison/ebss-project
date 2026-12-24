@@ -35037,7 +35037,7 @@ The growth model (`regenerate_in_ground`, `src/world/resources.rs`;
   or near its edge. Who sowed which was not traced.
 - **The full crops were mostly sown before the window.** 198 were in the
   ground before day 165 and began growing on its first day. They took a
-  median of 27 growing days to come to full stand.
+  median of 25 growing days to come to full stand.
 
 **So.** Grain comes up short because it is sown inside its own window.
 From day 180 it grows at about 40% of its summer pace, so anything that
