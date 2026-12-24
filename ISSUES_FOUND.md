@@ -34679,3 +34679,110 @@ days left, below its full stand, counts as a short ripening, and has a
 harvest to bring in. All 19 seed-and-field tests passed. The full suite
 passed with 3,264 tests, none failed and 6 ignored. The seed-0 dice count
 is unchanged at 941,743.
+
+### 474. Trace: what a short crop that falls near home is
+
+**Why.** #473 gave a short crop its harvest month, and no more crop came
+in. This probe asks what keeps a ripe crop near home from being brought in.
+
+**Probe.** Run on #473's code (90f6e7f), where a short crop ripens when its
+harvest month opens. It covers the 16 world-draws with the most near-home
+fallen crop under #472. All 16 ended with the same births, deaths and
+living as in the #473 measurement, so the probe changed nothing.
+- It uses `trace_crop_ends.py`, plus a daily census of every ripe grain,
+  pulse and root crop in its harvest month.
+- **Keepers.** The census counts the people whose home is within a walk
+  of the crop. It counts how many of them know the seasons, have their
+  immediate needs met, and find the crop worth the walk.
+- **Search.** It records whether their harvest search, which goes to the
+  nearest ripe crop, points at this crop or another.
+- **Sustenance.** It notes which choice each keeper's Sustenance drive
+  made that day.
+- **Positions.** A second build added each crop's position. It was run
+  on four of the world-draws (again matching exactly), to match a fallen
+  crop to earlier harvests of the same field.
+
+**What the fallen counter counts.** Over the 16 runs, 60,582 units could
+still have been picked off near-home crops on the day they began to fall.
+The counter gives 63,186 fallen within a walk. A ripe crop stops counting
+as ripe once it is down to its last quarter, which can never be picked
+(`what_can_be_taken`). So what falls after that is not counted. Fallen
+field crop is crop that could have been picked.
+
+Where those 60,582 units were:
+
+| | crops | could be picked |
+|---|---|---|
+| short, ripened on its last day, no worker on record | 359 | 27,095 |
+| full crops that stood ripe | 218 | 19,240 |
+| berries | 423 | 8,954 |
+| short, ripened on its last day, with a worker on record | 47 | 4,156 |
+| short, ripened earlier | 25 | 1,137 |
+
+**Most short crops are a second growth after a harvest.**
+- Even with #473, 406 of the 431 short crops that fell near home ripened
+  only on their last day. They had come up after the harvest month opened.
+- The largest group has no worker on record. That record is cleared
+  when a harvest is in (`crops_settled`). By kind: grain 239 crops and
+  20,017 units, pulse 54 and 6,387, roots 66 and 691.
+- In the four runs with positions, 71 of 75 such near-home crops stood on
+  a field whose crop had been brought in earlier that season. They held
+  6,048 of those crops' 6,108 pickable units.
+- Of the 108 fallen crops of any kind on a field brought in earlier that
+  season, 96 fell within 30 days of the last bringing-in.
+
+The harvest is in once three quarters of the ripe stand is taken. The
+crop then grows again from the quarter left (`it_is_growing_again`). By
+the end of the season that regrowth stands short, ripens on the last day,
+and falls the next. So a grain, pulse or root field carries a second crop
+in the same season, and it falls.
+
+**Full crops that fell stood ripe for weeks with people nearby.** The
+census compares near-home crops that fell with those brought in. Figures
+are per crop per day of its harvest month that it stood ripe. The shares
+are of the keepers' Sustenance choices.
+
+| | full, fell | full, brought in | short, fell | short, brought in |
+|---|---|---|---|---|
+| crops | 218 | 621 | 431 | 313 |
+| days ripe in the month, per crop | 24.2 | 5.3 | 2.7 | 4.7 |
+| keepers | 3.76 | 4.03 | 3.76 | 4.61 |
+| who know the seasons | 2.92 | 3.22 | 3.20 | 4.29 |
+| and have their needs met | 2.74 | 3.06 | 3.03 | 4.11 |
+| and find it worth the walk | 1.61 | 2.61 | 2.03 | 3.65 |
+| whose search points here | 0.25 | 0.87 | 0.25 | 0.91 |
+| whose search points at another crop | 1.34 | 1.74 | 1.78 | 2.74 |
+| choices: harvest | 33% | 50% | 40% | 58% |
+| choices: cooking | 17% | 20% | 16% | 18% |
+| choices: other field work | 8% | 5% | 6% | 2% |
+| choices: something further down the list | 30% | 17% | 25% | 14% |
+| choices: nothing | 10% | 6% | 10% | 6% |
+
+- A full crop that fell stood ripe 24.2 days of its month, with about
+  four keepers each day. Their search pointed at it on a quarter of
+  those days, and at another crop more than five times as often.
+- **Fewer keepers found it worth the walk:** 1.61 against 2.61. That
+  happens when what can be taken, times how much waste bothers them, is
+  under six units (`A_HARVEST_WORTH_THE_WALK`). Why this crop failed the
+  test more often (what was left on it, or lazy keepers) was not
+  separated.
+- **The keepers' harvesting was a smaller share of their Sustenance
+  choices** (33% against 50%). More went to choices further down the list,
+  which come after the harvest. That means their harvest search found
+  nothing at the moment of choosing.
+- **Crops brought in that the census never saw:** 678 more were brought
+  in without standing ripe on any census day in their harvest month.
+  Which path took them was not traced.
+
+**So.** Two things lose the near-home crop.
+1. A grain, pulse or root field grows a second crop after its harvest is
+   in. That crop ripens only on the last day of the season and falls the
+   next. This is 45% of what could be picked near home. A reaped grain
+   field does not grow a second crop in the same season, so this is a
+   fault in the model rather than crop people neglected.
+2. Full crops stand ripe through their month while the keepers' harvest
+   search, which goes to the nearest ripe crop, sends them elsewhere or
+   finds nothing. This is 32%.
+
+Berries make up 15%. What the keepers do with the choices that fall
+further down the list was not traced.
