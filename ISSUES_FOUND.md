@@ -34910,3 +34910,70 @@ be picked all season, it can be marked so as berries are (#472).
 
 **Decided.** Pulse stays one harvest a season: the model's pulse is a dry
 pulse, pulled whole when ripe.
+
+### 476. Trace: what keeps full crops near home from being brought in
+
+**Why.** #474 found that 32% of what could be picked near home was on
+full crops that stood ripe through their harvest month while the keepers'
+harvest search (`a_harvest_to_bring_in`, `src/analytics/wanting/ground.rs`)
+went elsewhere or found nothing. The search takes the ripe crop nearest the
+person, and a berry bush is in its window all season (#472), where grain,
+pulse and roots are in it only for their last 30 days. The question was
+whether nearby berries, or crops that could have waited, were drawing the
+keepers off.
+
+**How.** On #475's code, the #474 census (every ripe non-berry field crop
+in its harvest month, every day: who lives within a walk, what stops them,
+what their Sustenance drive chose) was widened. When a keeper's search
+points at another crop, it now records whether that crop is a berry bush, a
+field crop with more days left than this one, or one with no more. It also
+adds up what can be taken off the crop each day. The 16 world-draws with
+the most crop fallen within a walk under #475 were run (63,573 of the
+157,789 units). All 16 match the measurement: BD lines and fallen within a
+walk alike.
+
+**Found.**
+- **What falls near home now.** What could still be picked off crops that
+  fell within a walk came to 60,060 units (the counter says 63,573).
+
+  | | crops | units |
+  |---|---|---|
+  | grain, ripened short on its last day | 183 | 34,145 (57%) |
+  | grain, full | 93 | 14,693 (24%) |
+  | berries | 378 | 10,548 (18%) |
+  | roots, pulse, flax, herbs | 51 | 674 |
+
+- **Berries do not draw the keepers off.** On days a keeper of a full crop
+  that fell near home was worth the walk and the search pointed elsewhere,
+  it pointed at a berry bush 8% of the time. It never pointed at a crop
+  with more days left. The other 92% were field crops with no more days
+  left than this one. All grain falls on the same day (day 254), so every
+  grain field near home is in its harvest month at once.
+- **Full grain is being harvested, but not finished.** 87 of the 93 full
+  grain crops that fell near home had some of it taken. The median stood
+  at 480, so 360 could be taken: about thirty trips of 8 to 14 units each
+  (`what_a_trip_brings_back`, before skill, tools and age). Their keepers
+  made 11.1 Sustenance decisions a keeper-day, 50% of them harvesting
+  (5.6 a day) and 34% cooking. They were bringing in other grain fields
+  that ended the same day. Grain brought in near home was taken between
+  days 167 and 254 (median 232).
+- **Small root and pulse crops fail "worth the walk".** Full roots that
+  fell near home had 26 units each to take. Keepers who found them worth
+  the walk: 0.21 a day against 1.86 with their needs met. Pulse: 0.67
+  against 2.27. Together these are 674 units.
+- **Short grain is now the larger loss.** With regrowth gone (#475), the
+  183 short grain crops are first crops that never came to their full
+  stand (median 247 against 480 for full ones). They ripened on day 254,
+  the last day of grain's season, and fell the next. 154 of them had
+  somebody's work in them. Why they came up short (late sowing, weeds, the
+  ground) was not traced. #473 ripened such crops when the harvest month
+  opened; that stopped them growing for their last month, and no more
+  crop came in.
+
+**So.** The nearest-first search is not what loses full crops near home:
+it does not send keepers to berries or to crops that could wait. Full
+grain falls because every grain field ends on the same day, and the
+keepers near it, harvesting half the time, do not get through all of it
+in the month. That is labour against acreage in one month. The larger
+loss in these worlds is short grain that ripens on its last day and
+falls the next, which was not traced.
