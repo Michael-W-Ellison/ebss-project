@@ -34787,3 +34787,123 @@ are of the keepers' Sustenance choices.
 
 Berries make up 15%. What the keepers do with the choices that fall
 further down the list was not traced.
+
+### 475. A reaped field carries nothing more until next season
+
+**Why.** #474 found that a grain, pulse or root field grew a second crop
+after its harvest was in. Three quarters of a ripe crop can be taken; the
+last quarter is the plant. Once the harvest was in, that quarter grew
+again, and could ripen again within the same season. #474 followed the
+short second crops that ripened on their last day and fell: 45% of what
+could be picked near home in its trace runs. A reaped grain field does
+not grow a second crop in the same season.
+
+**What changed.**
+- `ResourceNode` (`src/world/resources.rs`) has a new `reaped` flag.
+  When the harvest is in, `the_harvest_came_in` sets it, except on a crop
+  picked all season (berries, #472), which grows on as before.
+- In the daily growth pass (`src/world/mod.rs`), a reaped crop neither
+  grows nor ripens. When its season is out the flag clears, and next year
+  it grows as before.
+- New test `a_reaped_field_does_not_grow_again_till_next_season`
+  (`src/analytics/tests/seed_and_field_tests.rs`). It takes a harvested
+  grain field and a picked-over berry field to the end of the grain's
+  season. The grain stays stubble with nothing ripe while the berries
+  grow; once the season is out the grain is no longer reaped and has not
+  ripened short. With `reaped` forced false the test fails.
+- Full suite: 3,264 passed, 0 failed, 6 ignored. The fixed world's dice
+  count did not change.
+
+**Measured.** 40 worlds × 2 draws, 720 days, farming on, against #472
+(the code between them differs only by this change; #473 was reverted).
+
+| | #472 | #475 | up | down | t |
+|---|---|---|---|---|---|
+| field crop brought in | 1,905,081 | 1,556,737 | 16 | 57 | −6.93 |
+| brought in within a walk | 1,814,643 | 1,480,266 | 16 | 57 | −6.88 |
+| brought in one to two walks out | 90,438 | 76,471 | 26 | 44 | −1.54 |
+| field crop fallen | 307,786 | 198,243 | 14 | 59 | −6.70 |
+| fallen within a walk | 263,588 | 157,789 | 13 | 60 | −6.91 |
+| fallen one to two walks out | 42,250 | 37,035 | 29 | 41 | −0.97 |
+| fallen past two walks | 1,948 | 3,419 | 7 | 4 | +1.81 |
+| brought in and fallen together | 2,212,867 | 1,754,980 | 12 | 61 | −8.32 |
+| crops ripened full | 33,923 | 28,886 | 23 | 50 | −4.16 |
+| crops ripened short | 3,736 | 2,152 | 3 | 67 | −11.65 |
+| crops that paid | 11,059 | 9,735 | 19 | 54 | −5.52 |
+| crops that failed | 754 | 534 | 21 | 48 | −4.59 |
+| fields sown thick | 2,163 | 2,183 | 36 | 37 | +0.15 |
+| fields sown thin | 2,407 | 2,332 | 31 | 39 | −0.51 |
+| fields sown measured | 886 | 608 | 27 | 36 | −1.01 |
+| staple fields sown | 1,855 | 1,084 | 18 | 40 | −2.38 |
+| fields at the end | 6,223 | 5,887 | 26 | 46 | −2.48 |
+| fields worn at the end | 3,058 | 2,762 | 27 | 45 | −2.71 |
+| worn fields mucked | 7,642 | 7,109 | 31 | 41 | −1.81 |
+| breaking ground put off, too far out | 1,067,837 | 1,112,309 | 43 | 30 | +1.36 |
+| sparing harvests (wild stands) | 454,947 | 460,415 | 36 | 37 | +0.33 |
+| put by at the end | 1,521,467 | 1,518,771 | 36 | 37 | −0.10 |
+| in granaries at the end | 79,493 | 76,417 | 34 | 39 | −0.60 |
+| granaries built | 198 | 196 | 25 | 28 | −0.20 |
+| rotted | 107,816 | 111,005 | 42 | 31 | +1.01 |
+| eaten by vermin | 528,256 | 538,219 | 36 | 37 | +0.97 |
+| wasting person-days | 469 | 503 | 22 | 23 | +0.31 |
+| farmstead moves | 2,842 | 2,893 | 40 | 29 | +0.50 |
+| days a move was held for crops | 38,495 | 34,391 | 32 | 39 | −1.41 |
+| free land held for crops | 3,530 | 3,824 | 40 | 32 | +0.61 |
+| farmsteads at the end | 522 | 522 | 5 | 5 | 0.00 |
+| camp moves | 89 | 90 | 1 | 0 | +1.00 |
+| births | 398 | 398 | 20 | 20 | 0.00 |
+| deaths | 6 | 8 | 6 | 3 | +0.57 |
+| alive at the end | 1,352 | 1,350 | 20 | 21 | −0.20 |
+
+Deaths: #472 five in childbirth and one from a blow; #475 seven in
+childbirth and one from a blow.
+
+- **Much less crop falls.** Fallen within a walk of home dropped by
+  105,799 units (40%, t −6.91). Short ripenings dropped by 1,584 (42%).
+- **Much less crop comes in, too.** Field crop brought in dropped by
+  348,344 units (18%, t −6.93), nearly all within a walk of home. Full
+  ripenings dropped by 5,037. I expected brought-in to barely move,
+  because #474 followed only the second crops that fell. Most second
+  crops were not short ones that fell: they came to their full stand and
+  were brought in.
+- **Which crop it was.** The measured runs do not split brought-in by
+  kind. Trace builds of #472 and #475 ran the four world-draws of #474's
+  position runs (their BD lines and brought-in totals match the
+  measurement exactly). Units taken by the day each harvest was in, as
+  the CROP IN lines record it, with a "second" harvest being one on a
+  field brought in within the 120 days before:
+
+  | | #472 first | #472 second | #475 first | #475 second |
+  |---|---|---|---|---|
+  | berries | 31,719 | 32,552 | 35,924 | 35,049 |
+  | grain | 13,836 | 1,714 | 15,489 | 0 |
+  | pulse | 5,539 | 10,368 | 4,463 | 0 |
+  | roots | 3,061 | 545 | 4,606 | 54 |
+
+  - In these four, pulse lost the most. Under #472, 10,368 of its 15,907
+    units (65%) came from second harvests, against 1,714 of 15,550 for
+    grain. Pulse bears from early summer to late fall, the longest season
+    of the three, so its plant quarter had time to grow back to full
+    stand and be brought in again. Pulse crops brought in fell from 119
+    to 35.
+  - Grain and roots lost their second harvests but brought in a little
+    more on first ones. Berries brought in 6,702 more.
+  - These four were picked for their near-home fallen crop, not at
+    random. Their brought-in fell 5% (109,938 to 104,534), against 18%
+    across all 80, so they do not show how the 18% divides across kinds.
+  - The one root crop counted second under #475 (54 units) was not
+    traced.
+- **The people are no worse off.** Put by at the end (t −0.10), births
+  (398 both) and alive at the end (t −0.20) did not change. Wild
+  harvests, rot and vermin moved within noise. Where the food the second
+  harvests brought in went under #472 was not traced.
+- **Fewer fields.** Fields at the end fell by 336 (t −2.48) and staple
+  fields sown by 771 (t −2.38).
+
+**So.** A grain or root field now gives one harvest a season. Pulse also
+gives one, where under #472 it gave 119 harvests for 44 first ones in
+these four worlds.
+Dry pulses (lentil, pea, vetch) were harvested once, pulled whole when
+ripe. Green peas and beans are picked again and again through a season.
+Which of these the model's pulse is, is a design choice. If pulse should
+be picked all season, it can be marked so as berries are (#472).
