@@ -34977,3 +34977,72 @@ keepers near it, harvesting half the time, do not get through all of it
 in the month. That is labour against acreage in one month. The larger
 loss in these worlds is short grain that ripens on its last day and
 falls the next, which was not traced.
+
+### 477. Trace: why grain comes up short
+
+**Why.** #476 found that the largest crop loss near home was short grain:
+183 crops, 34,145 units that could have been picked. A field crop ripens
+when it comes to its full stand, or on the last day of its season with
+whatever it has. A short one ripens on day 254, grain's last day, and falls
+the next.
+
+**How.** A probe on #475's code wrote one line for every field crop as it
+ripened: the day it was first seen, the first day it grew, how many days it
+grew, and the mean of each multiplier on its growth (temperature, rain,
+season, what the weeds and vermin leave it, what is done for it). It reads
+state only. The same 16 world-draws as #476 were run; all 16 BD lines match
+the measurement.
+
+The growth model (`regenerate_in_ground`, `src/world/resources.rs`;
+`a_day_for_a_node`, `src/world/mod.rs`):
+- A sown field starts at nothing and grows only on days its crop is in its
+  bearing window. For grain that is days 165–254: the last 15 days of
+  summer and the first 75 of fall.
+- A day's growth is a base rate times temperature, rain, season, weeds and
+  vermin, and what is done for the crop. The full stand scales with the
+  ground and with what is done for the crop. How fast a crop gets there in
+  days does not depend on the ground.
+- Temperature depends only on the season and the hour
+  (`BiomeType::temperature_at`). It changes in one step when the season
+  does, on day 180.
+
+**Found.** 572 grain crops ripened: 359 full, 213 short.
+
+| began growing | crops | short | sown before the window |
+|---|---|---|---|
+| day 165, the window's first day | 198 | 0 | 198 |
+| days 166–179 | 107 | 1 | 0 |
+| days 180–209 | 134 | 95 | 0 |
+| days 210–254 | 133 | 117 | 0 |
+
+- **When a crop began growing decides it.** Every crop that began before
+  day 180 came to its full stand but one. Of those that began on day 180
+  or later, 212 of 267 came up short.
+- **Fall grows grain at under half pace.** Every crop that began on day
+  180 or later had a temperature multiplier of 0.5 and a season multiplier
+  of 0.8 on every growing day (fall's `plant_growth_modifier`). 0.5 is the
+  band for temperatures outside 5–35 °C. Crops that began on day 165 had
+  1.18 and 1.07 on average. Per growing day, full crops grew 6.6% of
+  their full stand and short crops 1.9%. Rain (1.5) and the weeds and
+  vermin (0.95–0.98 kept) were alike for both.
+- **Most short crops nearly made it.** Short crops that began on days
+  180–209 stood at a median 87% of their full stand on the last day
+  (40,358 units standing). Those that began on day 210 or later stood at
+  38% (12,661 units). But a crop that is short at all ripens on its last
+  day, so it has one day to be picked. It falls whatever it holds.
+- **Who sowed late.** A planting calendar (#418, `is_it_the_time_to_sow`)
+  allows sowing while half of a crop's window is left: grain until about
+  day 209. The 95 short crops that began on days 180–209 were within that.
+  The 117 that began after it were sown by somebody without the calendar,
+  or near its edge. Who sowed which was not traced.
+- **The full crops were mostly sown before the window.** 198 were in the
+  ground before day 165 and began growing on its first day. They took a
+  median of 27 growing days to come to full stand.
+
+**So.** Grain comes up short because it is sown inside its own window.
+From day 180 it grows at about 40% of its summer pace, so anything that
+begins then has too little time. The calendar's half-window rule does not
+allow for fall being slower. Most of what is lost would be a fair crop: a
+short crop at 87% of full is still a harvest, but the model ripens it on
+its last day, so nobody can bring it in. Grain sown before day 165 always
+came up full.
