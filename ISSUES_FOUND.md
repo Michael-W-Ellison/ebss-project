@@ -35134,6 +35134,11 @@ changed at all. #477's 117 short crops that began after about day 209 were
 already outside the calendar, so they were sown by agents without it or
 near its edge; this change does not touch them.
 
+**Reverted.** #479 then found that a field sown in the fall comes up full
+in its next season, as one sown after the window does. Stopping fall
+sowing only gave up a short first crop. The change was reverted, so the
+code is as it was at #475. The test went with it.
+
 ### 479. Trace: who sows the grain that comes up short
 
 **Why.** #478 stopped calendar-keepers sowing a crop into its season once

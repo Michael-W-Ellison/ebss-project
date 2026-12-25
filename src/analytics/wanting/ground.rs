@@ -152,22 +152,11 @@ impl Simulation {
     /// growing is still to come. A crop grows only in its season, so one
     /// sown with less than half of it left ripens short, and a short crop
     /// pays less than went into it.
-    ///
-    /// And not into its season once the fall has come (#478). A crop grows
-    /// in the fall at well under half its summer pace: traced, every grain
-    /// crop that began growing before the fall came to its full stand but
-    /// one, and 212 of 267 that began in it came up short (#477), though
-    /// half the half-season rule's days were still to run. What goes in
-    /// after its season waits in the ground for next year's.
     pub(in crate::analytics) fn is_it_the_time_to_sow(crop: crate::world::ResourceType, day_of_year: u32) -> bool {
-        use crate::environment::seasons::Season;
         let window = crop.bearing_window();
         match window.days_left(day_of_year) {
             None => true,
-            Some(left) => {
-                left * 2 >= window.how_many_days()
-                    && !matches!(Season::from_day_of_year(day_of_year), Season::Fall | Season::Winter)
-            }
+            Some(left) => left * 2 >= window.how_many_days(),
         }
     }
 

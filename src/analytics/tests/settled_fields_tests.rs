@@ -15,8 +15,6 @@
 //! - and only within a walk of where the camp settled (#425, #468)
 //! - a crop is in its time before its season or early in it, and not late
 //!   in it (#418)
-//! - nor sown into its season once the fall has come; after it, for next
-//!   year, it is (#478)
 //! - somebody who keeps a planting calendar sows only what is in its time,
 //!   and breaks no ground while nothing they carry is (#418)
 //! - crops of one's own ripening short, seen by somebody who keeps the
@@ -304,23 +302,6 @@ fn a_crop_is_in_its_time_before_its_season_and_early_in_it() {
     assert!(Simulation::is_it_the_time_to_sow(ResourceType::Grain, opens - 10), "before it");
     assert!(Simulation::is_it_the_time_to_sow(ResourceType::Grain, opens + 2), "early in it");
     assert!(!Simulation::is_it_the_time_to_sow(ResourceType::Grain, opens + days - 5), "late in it");
-}
-
-/// Not into its season once the fall has come, though half of it is still
-/// to run (#478); after its season, for next year, it is in its time again.
-#[test]
-fn a_crop_is_not_sown_into_its_season_in_the_fall() {
-    use crate::environment::seasons::Season;
-    let window = ResourceType::Grain.bearing_window();
-    let fall = Season::Fall.first_day();
-    let left = window.days_left(fall + 5).expect("grain bears in the fall");
-    assert!(left * 2 >= window.how_many_days(), "more than half grain's season is left");
-    assert!(!Simulation::is_it_the_time_to_sow(ResourceType::Grain, fall + 5), "but it is the fall");
-    assert!(Simulation::is_it_the_time_to_sow(ResourceType::Grain, fall - 3), "the summer days of it are");
-    let after = (fall..crate::environment::seasons::DAYS_PER_YEAR)
-        .find(|day| !window.covers(*day))
-        .expect("grain's season ends in the fall");
-    assert!(Simulation::is_it_the_time_to_sow(ResourceType::Grain, after), "after it, for next year");
 }
 
 /// Somebody who keeps a planting calendar, late in grain's season with
