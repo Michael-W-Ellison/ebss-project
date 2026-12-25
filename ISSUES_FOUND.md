@@ -35133,3 +35133,66 @@ calendar-keepers, and in 36 of the 80 world-draws no keeper's sowing
 changed at all. #477's 117 short crops that began after about day 209 were
 already outside the calendar, so they were sown by agents without it or
 near its edge; this change does not touch them.
+
+### 479. Trace: who sows the grain that comes up short
+
+**Why.** #478 stopped calendar-keepers sowing a crop into its season once
+the fall has come. It cut short crops by only 2%, and no more crop came
+in. #477 had found that the grain that began growing after about day 209
+was already outside the calendar.
+
+**How.** A probe on #478's code wrote one line at every field sowing: the
+day, the crop, whether the sower keeps the planting calendar and knows the
+seasons, how many of their own crops they had seen come up short, and
+whether the calendar would allow it. It added the sowing turn to #477's
+line for each field crop as it ripens, so the two could be joined. Once a
+month it counted who knew the seasons and the calendar. It reads state
+only. The same 16 world-draws as #476 and #477 were run; all 16 BD lines
+match the #478 measurement.
+
+A field crop is not sown again each year. After its harvest it grows back
+from what is left, and the next season it grows from the window's first
+day (#475 stops it growing again within the same season).
+
+**Found.** 1,139 grain fields were sown. 457 grain ripenings were joined
+to a sowing. Another 112 had none: 80 grew on a field from scattered seed
+(the only other place a sowing turn is set) and 32 had no sowing at all.
+
+The first season of each field, by when it was sown:
+
+| sown | crops | short | standing on short crops | their full stand |
+|---|---|---|---|---|
+| days 165–179, in the window, summer | 99 | 6 | 2,999 | 3,180 |
+| days 180–209, in the window, fall | 103 | 87 | 35,304 | 41,629 |
+| days 210–254, in the window, fall | 81 | 77 | 11,553 | 32,405 |
+| after the window, for next year | 13 | 0 | | |
+
+Later seasons of the same fields: 161 crops, none short, whenever the
+field was first sown.
+
+- **A short grain crop is a field's first season.** All 170 short grain
+  crops joined to a sowing were the first season of their field. The same
+  fields came up full in every later season, as did the 13 sown after
+  the window. Fields first sown as late as day 269 came up full the next
+  season.
+- **Nobody who sowed them kept the calendar.** All 170 sowers knew the
+  seasons. 146 had seen none of their own crops come up short when they
+  sowed, 19 had seen one and 5 had seen two. 84 sowers in all 16
+  world-draws; 95 of the crops were sown in the first year, 75 in the
+  second.
+- **Few keep the calendar.** Somebody comes to it when they know the
+  seasons and have seen three crops of their own come up short (#418).
+  At day 360, 20 of 192 people kept it; 80 had seen at least one short
+  crop. At day 630, 43 of 260. Keepers sowed 24 of the 1,139 grain fields.
+- **No grain was sown before its window.** Not one grain field went in
+  before day 165, in either year. 824 of the 1,115 sown by people without
+  the calendar went in during the fall part of the window. Why nobody sowed
+  grain in the spring (whether anybody carried grain then) was not traced.
+
+**So.** Sowing grain in the fall does not cost the field anything: its next
+season comes up full, as it would have if sown after the window. What a
+fall sowing gives is a short first crop, and that crop ripens on its last
+day and falls. Short first crops sown on days 180–209 stood at 85% of
+their full stand in all. #478 stops calendar-keepers sowing then, so for
+them it gives up that first crop and gains nothing in later seasons. It
+also reaches few people: keepers made 2% of the grain sowings.
