@@ -35046,3 +35046,90 @@ allow for fall being slower. Most of what is lost would be a fair crop: a
 short crop at 87% of full is still a harvest, but the model ripens it on
 its last day, so nobody can bring it in. Grain sown before day 165 always
 came up full.
+
+### 478. A crop is not sown into its season once the fall has come
+
+**Why.** #477 found that grain comes up short when it begins growing in the
+fall. From day 180 it grows at under half its summer pace. Every grain crop
+that began growing before day 180 came to its full stand but one; 212 of the
+267 that began on day 180 or later came up short. The planting calendar
+(#418) let a keeper sow into a crop's season while half of it was left:
+grain until about day 209. 95 of the short crops began in that stretch.
+
+**What changed.**
+- `is_it_the_time_to_sow` (`src/analytics/wanting/ground.rs`) also refuses
+  sowing into a crop's season once the fall has come (fall or winter).
+  Before its season, and after it for next year, sowing is allowed as
+  before. For grain this takes days 180–209 out of the calendar. Only
+  grain and berries had in-season days in the fall that the half-season
+  rule still allowed. Only agents who know the planting calendar use it;
+  others still sow whenever they like.
+- New test `a_crop_is_not_sown_into_its_season_in_the_fall`
+  (`src/analytics/tests/settled_fields_tests.rs`). On grain: five days into
+  the fall, with more than half its season left, it is not the time to
+  sow; three days before the fall it is; on the first day after the
+  season, for next year, it is. With the fall check taken out the test
+  fails.
+- Full suite: 3,265 passed, 0 failed, 6 ignored. The fixed world's dice
+  count did not change.
+
+**Measured.** 40 worlds × 2 draws, 720 days, farming on, against #475 (the
+code between them differs only by this change; #476 and #477 were traces).
+44 of the 80 world-draws came out different; the other 36 were the same to
+the byte.
+
+| | #475 | #478 | up | down | t |
+|---|---|---|---|---|---|
+| field crop brought in | 1,556,737 | 1,552,269 | 7 | 14 | −1.76 |
+| brought in within a walk | 1,480,266 | 1,476,114 | 8 | 13 | −1.83 |
+| brought in one to two walks out | 76,471 | 76,155 | 8 | 9 | −0.67 |
+| field crop fallen | 198,243 | 197,143 | 8 | 13 | −0.34 |
+| fallen within a walk | 157,789 | 157,491 | 9 | 12 | −0.09 |
+| fallen one to two walks out | 37,035 | 36,168 | 6 | 9 | −0.61 |
+| fallen past two walks | 3,419 | 3,484 | 2 | 1 | +0.53 |
+| brought in and fallen together | 1,754,980 | 1,749,412 | 8 | 13 | −1.69 |
+| crops ripened full | 28,886 | 28,926 | 14 | 6 | +0.91 |
+| crops ripened short | 2,152 | 2,107 | 5 | 13 | −2.49 |
+| crops that paid | 9,735 | 9,721 | 7 | 11 | −0.93 |
+| crops that failed | 534 | 535 | 6 | 8 | +0.09 |
+| fields sown thick | 2,183 | 2,172 | 11 | 8 | −0.58 |
+| fields sown thin | 2,332 | 2,289 | 6 | 14 | −1.88 |
+| fields sown measured | 608 | 591 | 5 | 9 | −1.55 |
+| staple fields sown | 1,084 | 600 | 8 | 6 | −0.96 |
+| fields at the end | 5,887 | 5,860 | 7 | 13 | −0.74 |
+| fields worn at the end | 2,762 | 2,752 | 7 | 12 | −0.67 |
+| worn fields mucked | 7,109 | 7,071 | 9 | 12 | −0.82 |
+| breaking ground put off, too far out | 1,112,309 | 1,114,596 | 11 | 32 | +0.64 |
+| sparing harvests (wild stands) | 460,415 | 459,258 | 12 | 8 | −1.59 |
+| put by at the end | 1,518,771 | 1,512,053 | 8 | 13 | −1.69 |
+| in granaries at the end | 76,417 | 75,185 | 10 | 11 | −0.87 |
+| granaries built | 196 | 192 | 4 | 8 | −0.94 |
+| rotted | 111,005 | 111,118 | 10 | 11 | +0.49 |
+| eaten by vermin | 538,219 | 537,540 | 8 | 13 | −1.30 |
+| wasting person-days | 503 | 489 | 4 | 5 | −0.90 |
+| farmstead moves | 2,893 | 2,883 | 8 | 9 | −0.51 |
+| days a move was held for crops | 34,391 | 34,495 | 9 | 10 | +0.35 |
+| free land held for crops | 3,824 | 3,842 | 8 | 13 | +0.59 |
+| farmsteads at the end | 522 | 521 | 0 | 1 | −1.00 |
+| camp moves | 90 | 90 | 0 | 0 | 0.00 |
+| births | 398 | 399 | 1 | 0 | +1.00 |
+| deaths | 8 | 8 | 0 | 0 | 0.00 |
+| alive at the end | 1,350 | 1,351 | 1 | 0 | +1.00 |
+
+Deaths: both seven in childbirth and one from a blow.
+
+- **Short crops fell a little.** 45 fewer (2%, 5 up, 13 down, t −2.49).
+  Only 18 world-draws changed in their count of short crops at all.
+- **Nothing more came in.** Field crop brought in was 4,468 units lower
+  (0.3%, t −1.76), and brought in and fallen together 5,568 lower
+  (t −1.69). Fallen within a walk of home barely moved (−298). Why the
+  harvest did not gain was not traced.
+- **Staple fields sown dropped in one world.** Of the 484 fewer, 502 were
+  in one world-draw (smooth 14, draw 0: 556 → 54). The other 13 that
+  changed went both ways.
+
+**So.** The change is in the direction meant but small: it reaches only
+calendar-keepers, and in 36 of the 80 world-draws no keeper's sowing
+changed at all. #477's 117 short crops that began after about day 209 were
+already outside the calendar, so they were sown by agents without it or
+near its edge; this change does not touch them.
