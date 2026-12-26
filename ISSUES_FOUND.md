@@ -35265,7 +35265,7 @@ What came in and what went out are both 85,216. None was held at the end.
   grain. Pits held a little grain, 35 units at day 390 and 2 by day 480,
   and never more than one seed grain.
 - **When people hold grain, they sow it.** All 1,162 grain fields went in
-  from day 165 onward. At the 1,183 sowings where the sower carried seed
+  from day 165 onward. At the 1,106 sowings where the sower carried seed
   grain or grain after sowing, they sowed grain at all but 21.
 - **The seed is set down to make room for food.** 95% of all seed grain
   was set down while gathering. A gatherer whose pack is full sets down
