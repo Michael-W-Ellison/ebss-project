@@ -35385,3 +35385,89 @@ alone. Over the limit, the seed can still go. With three more than is kept,
 those three, and only those, can go. The test fails without the change.
 Full suite: 3,265 passed, 0 failed, 6 ignored. A fixed world rolls the same
 number of times.
+
+### 482. Trace: what falls once the seed stays in the pack
+
+**Why.** Under #481, field crop fallen doubled (198,243 to 397,457) and
+brought in fell by 148,000. The question was which crop falls, where, and
+whether it had been reaped at all.
+
+**How.** A probe that reads state only, on the code as at #475 and at #481.
+- At every field crop that falls, it writes the crop, what fell, what it
+  stood at when it ripened, what had been taken off it, and how far from
+  home it was.
+- Once a day, it counts the ripe grain not yet reaped: how many crops, and
+  what could still be taken.
+
+Both ran the same 16 world-draws as #476 to #481. All 32 BD lines, and the
+field crop fallen, match the measurements. Over the 16, fallen rose from
+74,032 to 136,489.
+
+**Found.**
+
+What fell over two years:
+
+| crop | #475 | #481 |
+|---|---|---|
+| grain, ripened full | 17,195 | 79,733 |
+| grain, ripened short | 36,100 | 43,421 |
+| Food, ripened full | 12,620 | 9,596 |
+| Food, ripened short | 6,614 | 2,025 |
+| roots, pulse, flax, herbs | 1,503 | 1,714 |
+| **all** | **74,032** | **136,489** |
+| of it, within a walk of home | 63,573 | 112,889 |
+
+Full grain in the second year, crop by crop. A crop's harvest is three
+quarters of what it ripened at:
+
+| | #475 | #481 |
+|---|---|---|
+| crops that ripened | 276 | 503 |
+| their harvest | 74,603 | 152,537 |
+| crops that fell before they were reaped | 79 | 297 |
+| of them, none taken | 6 | 65 |
+| taken off those that fell | 15,837 | 35,733 |
+| left on them | 11,196 | 67,219 |
+| median share of the harvest taken, of those that fell | 74% | 23% |
+
+All grain in the second year, full and short:
+
+| | #475 | #481 |
+|---|---|---|
+| harvest | 93,512 | 166,507 |
+| reaped | 65,654 | 85,968 |
+| share reaped | 70% | 52% |
+
+Reaped is the harvest less what was left on the crops that fell. More was
+reaped under #481 in 12 of the 16 world-draws.
+
+Ripe grain not yet reaped, second year:
+
+| day | crops, #475 | could be taken | crops, #481 | could be taken |
+|---|---|---|---|---|
+| 200 | 176 | 54,919 | 419 | 130,777 |
+| 220 | 195 | 56,693 | 431 | 132,944 |
+| 240 | 112 | 24,141 | 357 | 90,416 |
+| 254 | 80 | 11,906 | 294 | 68,400 |
+
+- **What falls is full grain, near home, in the second year.** Full grain
+  fallen rose by 62,538, the whole of the rise over the 16 world-draws.
+  86% of it fell within a walk of home.
+- **It is being reaped, but not finished.** Of the 297 full crops that fell
+  in the second year, 232 had some taken. The median had 23% of its
+  harvest taken.
+- **Twice as much grain ripens, and the reapers do not keep up.** The
+  second year's grain harvest rose by 78%. What was reaped rose by 31%.
+  By day 200, 419 grain crops stood ripe at once, against 176. All of them
+  fall on day 254, the last day of grain's window.
+- **Short grain still falls in the first year.** 29,733 short grain fell in
+  the first year, against 18,785. These are first-season fields sown in
+  the fall (#479), and are almost never reaped.
+- **Food falls less.** There are fewer Food fields (#481).
+
+What limits the reaping (people, trips, what else they choose to do) was
+not traced.
+
+**So.** The crop that now falls is the extra grain #481 brought on. More
+grain is reaped than before, but the reapers cannot bring in twice the
+harvest in the fifty-odd days between its ripening and day 254.
