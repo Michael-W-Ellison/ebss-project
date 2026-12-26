@@ -778,3 +778,58 @@ fn a_gather_somebody_would_eat_comes_to_something() {
         simulation.population.agents[0].state.physiology.reserve_capacity / 2.0;
     assert!(!simulation.would_this_gather_come_to_nothing(0, "food"));
 }
+
+/// The seed somebody keeps back is not set down to make room for berries
+/// (#481), though what is over it is, and a body over its limit can still
+/// put it down.
+///
+/// Seed is not food, so it went on the grass for a handful of berries like
+/// any stone: traced over two years, 95% of all seed grain was set down to
+/// make room for food, and nobody had any in the spring to sow (#480).
+#[test]
+fn the_seed_kept_back_is_not_set_down_for_berries() {
+    use crate::agents::Agent;
+
+    let mut simulation = a_full_pack_on_a_berry_patch();
+    simulation.take_a_turn();
+
+    // A pack of nothing but the seed this one keeps back, full to the limit
+    let kept = simulation.population.agents[0].how_much_seed_i_keep();
+    assert!(kept > 0);
+    let agent = &mut simulation.population.agents[0];
+    agent.inventory.get_all_items_mut().clear();
+    let each = agent.inventory.weight_capacity_remaining() / kept as f32;
+    agent
+        .inventory
+        .get_all_items_mut()
+        .insert(Agent::SEED.to_string(), InventoryItem::new_with_weight(Agent::SEED.to_string(), kept, each));
+    assert!(agent.inventory.weight_capacity_remaining() < HALF_A_HANDFUL, "the fixture is a full pack");
+
+    let agent = &simulation.population.agents[0];
+    assert_eq!(agent.what_i_would_set_down_keeping(&[]), None, "the kept seed does not go for food");
+    assert_eq!(agent.how_much_of_this_makes_room(Agent::SEED, 1_000.0), 0);
+    assert!(!agent.could_i_take_another_handful(each), "and nothing else would make room");
+    assert_eq!(
+        agent.what_i_would_set_down().as_deref(),
+        Some(Agent::SEED),
+        "over the limit, the seed can still go (#126)"
+    );
+
+    simulation.execute_action(&Action::Gather { resource_type: "food".to_string() }, 0);
+    assert_eq!(
+        simulation.population.agents[0].how_many_i_have(Agent::SEED),
+        kept,
+        "gathering berries set the kept seed down"
+    );
+
+    // Three over what is kept: those three can go
+    let agent = &mut simulation.population.agents[0];
+    agent.inventory.get_all_items_mut().clear();
+    agent
+        .inventory
+        .get_all_items_mut()
+        .insert(Agent::SEED.to_string(), InventoryItem::new_with_weight(Agent::SEED.to_string(), kept + 3, each));
+    let agent = &simulation.population.agents[0];
+    assert_eq!(agent.what_i_would_set_down_keeping(&[]).as_deref(), Some(Agent::SEED));
+    assert_eq!(agent.how_much_of_this_makes_room(Agent::SEED, 1_000.0), 3, "what is over the kept seed");
+}

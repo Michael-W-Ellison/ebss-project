@@ -2909,7 +2909,7 @@ impl Agent {
     }
 
     pub fn what_i_would_set_down(&self) -> Option<String> {
-        self.what_i_would_set_down_keeping(&[])
+        self.what_i_would_set_down_choosing(&[], false)
     }
 
     /// Everything that goes into what this one is making - the errand's
@@ -2956,8 +2956,23 @@ impl Agent {
             .sum()
     }
 
-    /// The same, never choosing any of `keep`.
+    /// The same, never choosing any of `keep`, to make room in a pack that
+    /// is full but not over its limit: and never the seed this one keeps
+    /// back (#481).
+    ///
+    /// Seed is not food, so a gatherer with a full pack set it on the grass
+    /// to make room for berries, and the next turn turned more grain into
+    /// seed, and the next trip set that down too. Traced over two years,
+    /// 95% of all seed grain went on the grass that way and 117 units were
+    /// picked up again, so nobody had any seed in the spring and no grain
+    /// field went in before its season (#480). The kept seed is an ordering
+    /// only when a body is over its limit (`what_i_would_set_down`): there
+    /// the carrying invariant of #126 wants everything to be able to go.
     pub fn what_i_would_set_down_keeping(&self, keep: &[&str]) -> Option<String> {
+        self.what_i_would_set_down_choosing(keep, true)
+    }
+
+    fn what_i_would_set_down_choosing(&self, keep: &[&str], the_seed_stays: bool) -> Option<String> {
         // Food that has gone past eating goes before anything else.
         //
         // Food was never set down, rotten or not, so a pack that filled with
@@ -3004,6 +3019,9 @@ impl Agent {
             .filter(|(_, item)| item.food_data.is_none() && !item.is_food())
             .filter(|(name, item)| !Self::is_this_part_of_the_kit(name) || Self::is_kit_to_spare(name, item))
             .filter(|(name, _)| !keep.contains(&name.as_str()))
+            .filter(|(name, item)| {
+                !the_seed_stays || name.as_str() != Self::SEED || item.quantity > self.how_much_seed_i_keep()
+            })
             .max_by(|a, b| {
                 let load = |item: &InventoryItem| item.quantity as f32 * item.weight_per_unit;
                 // Anything with something to spare goes before anything that
@@ -3041,7 +3059,7 @@ impl Agent {
     /// later, that is #215.
     pub fn could_i_take_another_handful(&self, each: f32) -> bool {
         self.inventory.weight_capacity_remaining() >= each
-            || self.what_i_would_set_down().is_some()
+            || self.what_i_would_set_down_keeping(&[]).is_some()
     }
 
     /// How much of this one goes on the grass, once it has been decided that
@@ -3099,9 +3117,12 @@ impl Agent {
         }
 
         // And never the one tool of a kind that is the kit (#411): the
-        // spares go, the one in use stays.
+        // spares go, the one in use stays. Nor the seed this one keeps back
+        // (#481): what is over it goes.
         let most = if Self::is_a_tool(what) {
             item.quantity.saturating_sub(1)
+        } else if what == Self::SEED {
+            item.quantity.saturating_sub(self.how_much_seed_i_keep())
         } else {
             item.quantity
         };
