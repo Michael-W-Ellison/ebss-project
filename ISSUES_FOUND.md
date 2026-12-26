@@ -35201,3 +35201,90 @@ day and falls. Short first crops sown on days 180–209 stood at 85% of
 their full stand in all. #478 stops calendar-keepers sowing then, so for
 them it gives up that first crop and gains nothing in later seasons. It
 also reaches few people: keepers made 2% of the grain sowings.
+
+### 480. Trace: why no grain is sown before its window
+
+**Why.** #479 found that no grain field was sown before day 165, the first
+day of grain's window, in either year. A field sown before its window
+comes up full in its first season (#477).
+
+**How.** Two probes on the code as it stands after #478 was reverted (as at
+#475). Both read state only. Both ran the same 16 world-draws as #476 and
+#477, and all 32 BD lines match the #475 measurement.
+- The first counted, once a month, the seed grain, sprouted grain and grain
+  that the living carried and that lay in pits and granaries. At every
+  field sowing it wrote what the sower carried.
+- The second tallied every unit of seed grain and grain that went into or
+  out of a pack, under the action being carried out at the time. Turning
+  grain into seed outside an action (`keep_seed_back`) has its own label.
+
+Seed grain carries no food data, so it never spoils in a pack.
+
+**Found.**
+
+What the living held, summed over the 16 world-draws:
+
+| day | seed grain carried | people carrying it | grain carried | grain in pits | seed grain in pits |
+|---|---|---|---|---|---|
+| 150 | 0 | 0 | 0 | 0 | 0 |
+| 180 | 498 | 95 | 53 | 22 | 1 |
+| 240 | 357 | 71 | 52 | 115 | 1 |
+| 300 | 23 | 9 | 0 | 125 | 1 |
+| 330 | 0 | 0 | 0 | 110 | 1 |
+| 390 | 0 | 0 | 0 | 35 | 1 |
+| 480 | 0 | 0 | 0 | 2 | 1 |
+| 510 | 0 | 0 | 0 | 2 | 1 |
+| 540 | 969 | 172 | 198 | 7 | 1 |
+| 600 | 577 | 106 | 114 | 92 | 1 |
+| 660 | 24 | 7 | 0 | 103 | 1 |
+| 690 | 1 | 1 | 0 | 62 | 1 |
+
+Granaries held 9 grain at most, and no seed grain. All 192 founders knew to
+save seed from the start.
+
+Where the seed grain came from and went, over two years:
+
+| seed grain | units |
+|---|---|
+| made from grain carried (`keep_seed_back`) | 57,034 |
+| saved off a harvest while gathering (`save_seed_off`) | 28,065 |
+| picked up | 117 |
+| **set down to make room, while gathering** | **80,756** |
+| set down to make room, while picking up or at a snare | 506 |
+| sown in a field | 1,492 |
+| put by in a store | 1,129 |
+| scattered | 1,053 |
+| given away | 259 |
+| turned back into grain by somebody starving | 19 |
+| other | 2 |
+
+What came in and what went out are both 85,216. None was held at the end.
+
+- **Nobody holds grain in the spring.** From day 330 of the first year to
+  the grain's window in the second, nobody carried any seed grain or
+  grain. Pits held a little grain, 35 units at day 390 and 2 by day 480,
+  and never more than one seed grain.
+- **When people hold grain, they sow it.** All 1,162 grain fields went in
+  from day 165 onward. At the 1,183 sowings where the sower carried seed
+  grain or grain after sowing, they sowed grain at all but 21.
+- **The seed is set down to make room for food.** 95% of all seed grain
+  was set down while gathering. A gatherer whose pack is full sets down
+  what they rank lowest to make room for food
+  (`set_down_what_is_worth_less_than_food`, `src/analytics/doing/getting.rs`).
+  Seed is not food, so it is in the running. The seed a person keeps back
+  (`what_stays_in_the_pack`: six) only puts it behind whatever they carry
+  more of than they keep. It does not keep it in the pack
+  (`how_much_of_this_makes_room` lets all of it go).
+- **Grain goes round and round.** Each turn, `keep_seed_back` turns grain
+  in the pack back into seed, up to six. 57,046 of the 135,946 grain
+  gathered (42%) became seed that way. The next gathering trip sets it
+  down again. Once the window closes there is no grain left to turn into
+  seed, and gathering anything else sets down what seed is left. By day 330
+  it is gone.
+- **What is set down stays down.** 117 seed grain were picked up again in
+  two years. What happened to the 1,129 put by in a store was not traced.
+
+**So.** Nobody sows grain before its window because nobody has any. The seed
+everybody keeps back is set down on the ground to make room for food, and
+it is gone before the winter. A farmer who kept their season's seed would
+have it to sow in the spring, before the window, when it comes up full.
