@@ -35288,3 +35288,100 @@ What came in and what went out are both 85,216. None was held at the end.
 everybody keeps back is set down on the ground to make room for food, and
 it is gone before the winter. A farmer who kept their season's seed would
 have it to sow in the spring, before the window, when it comes up full.
+
+### 481. The seed kept back is not set down to make room for food
+
+**Why.** #480 found that 95% of seed grain was set down while gathering,
+to make room for food. Nobody had seed left by the spring, so no grain was
+sown before its window, when it would come up full.
+
+**What changed.** `src/agents/agent.rs`:
+- A gatherer whose pack is full but not over its limit no longer offers up
+  the seed they keep back (`how_much_seed_i_keep`: six for somebody who
+  saves seed, three otherwise). `what_i_would_set_down_keeping` passes
+  over seed grain unless there is more than that. `how_much_of_this_makes_room`
+  lets go only of what is over it.
+- `could_i_take_another_handful` asks the same question, so the choice and
+  the act agree.
+- A pack over its limit is unchanged. `what_i_would_set_down` can still
+  pick the seed, so a body can always get back under its limit (#126).
+
+**Measured.** 40 worlds (24 smooth, 16 scattered) × 2 draws, 720 days, with
+farming, against #475. Between the two, the source differs only by this
+change. All 80 world-draws differed. Sums over the 80, with the number of
+world-draws that went up and down, and the paired t:
+
+| | #475 | #481 | up | down | t |
+|---|---|---|---|---|---|
+| crops that ripened short | 2,152 | 1,726 | 20 | 53 | −5.22 |
+| crops that ripened full | 28,886 | 25,125 | 25 | 50 | −4.30 |
+| field crop brought in | 1,556,737 | 1,408,745 | 28 | 47 | −3.65 |
+| field crop fallen | 198,243 | 397,457 | 62 | 13 | +8.15 |
+| brought in plus fallen | 1,754,980 | 1,806,202 | 40 | 35 | +1.18 |
+| crops that failed | 534 | 717 | 43 | 27 | +3.21 |
+| sowings put off | 18,563 | 10,076 | 24 | 43 | −2.30 |
+| rotted | 111,005 | 121,322 | 53 | 27 | +4.33 |
+| put by at the end | 1,518,771 | 1,610,067 | 47 | 33 | +2.77 |
+| in granaries at the end | 76,417 | 73,942 | 39 | 40 | −0.47 |
+| births | 398 | 398 | 22 | 24 | 0.00 |
+| deaths | 8 | 0 | 0 | 8 | −2.96 |
+| alive at the end | 1,350 | 1,358 | 24 | 23 | +0.78 |
+| camp moves | 90 | 99 | 7 | 2 | +1.75 |
+
+The 8 deaths under #475 were 7 in childbirth and 1 from a blow. With so few,
+the drop to none may be chance.
+
+**Traced.** The #480 probes on this code, the same 16 world-draws. All 16
+BD lines match the measurement. Against the #480 trace:
+
+| seed grain, two years | #480 | #481 |
+|---|---|---|
+| made from grain carried (`keep_seed_back`) | 57,034 | 6,455 |
+| saved off a harvest while gathering | 28,065 | 1,342 |
+| set down to make room, while gathering | 80,756 | 0 |
+| set down while picking up or at a snare | 506 | 0 |
+| sown in a field | 1,492 | 1,855 |
+| put by in a store | 1,129 | 3,370 |
+| scattered | 1,053 | 2,358 |
+
+| seed grain carried, day | 300 | 330 | 390 | 450 | 510 | 540 | 720 |
+|---|---|---|---|---|---|---|---|
+| #480 | 23 | 0 | 0 | 0 | 0 | 969 | 0 |
+| #481 | 612 | 427 | 197 | 97 | 59 | 1,121 | 448 |
+
+| grain fields sown, by day of the year | before 165 | 165–179 | 180–209 | 210–254 | after 254 |
+|---|---|---|---|---|---|
+| #480, first year | 0 | 114 | 266 | 168 | 26 |
+| #481, first year | 0 | 128 | 329 | 229 | 198 |
+| #480, second year | 0 | 164 | 274 | 139 | 11 |
+| #481, second year | 45 | 113 | 202 | 102 | 93 |
+
+- **Seed is carried through the winter.** Some is still in packs at day 510.
+- **Grain is sown before its window.** 45 grain fields went in before day
+  165 of the second year. The 42 of them whose first ripening was matched
+  all came up full (21,408 standing). Fields sown after day 254 first
+  ripen the next year; all 137 of those matched came up full.
+- **Fields sown inside the window still come up short.** Of the 221 sown
+  from day 180 to 254, 202 came up short, much as under #480 (163 of 182).
+- **More grain, less of the other crops.** Grain that ripened in the second
+  year rose from 125,050 to 222,346. The field crop named Food fell from
+  315,959 to 181,096. Food fields sown fell from 1,491 to 839 in the first
+  year and from 1,474 to 653 in the second. Why fewer were sown was not
+  traced.
+- **More crop falls.** Over the 16 world-draws, field crop fallen rose from
+  74,032 to 136,489 and brought in fell from 407,437 to 323,829. Which crop
+  fell was not traced. In the measurement, the standing crop at day 540 was
+  710,952 against 398,727.
+
+**So.** The seed now stays in the pack, and some of it is sown in the
+spring, where it comes up full. More food is put by at the end. But fields
+have turned from Food to grain, and much more of the field crop falls
+before it is brought in.
+
+**Tests.** `the_seed_kept_back_is_not_set_down_for_berries`
+(`src/analytics/tests/full_pack_tests.rs`). A pack full of nothing but the
+kept seed offers nothing up for food, and gathering berries leaves the seed
+alone. Over the limit, the seed can still go. With three more than is kept,
+those three, and only those, can go. The test fails without the change.
+Full suite: 3,265 passed, 0 failed, 6 ignored. A fixed world rolls the same
+number of times.
