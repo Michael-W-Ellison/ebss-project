@@ -35471,3 +35471,73 @@ not traced.
 **So.** The crop that now falls is the extra grain #481 brought on. More
 grain is reaped than before, but the reapers cannot bring in twice the
 harvest in the fifty-odd days between its ripening and day 254.
+
+### 483. Trace: what limits the reaping of grain
+
+**Why.** Under #481, the second year's grain harvest rose 78% but what was
+reaped rose 31% (#482). The question was whether there were too few
+reapers, too little in each armful, or too little time spent reaping.
+
+**How.** A probe that reads state only, on the code as at #475 and at #481.
+- Each day, the keepers are the living whose home is within a walk of a
+  ripe, unreaped grain crop with something left to take. Every action they
+  carry out is tallied by kind.
+- Every take off a ripe grain field crop is tallied: by whom, under which
+  action, how much was lifted, and how much was handed back because it did
+  not fit in the pack. A take with some handed back is a take cut short by
+  a full pack.
+
+Both ran the same 16 world-draws as #476 to #482. All 32 BD lines, and the
+field crop fallen, match the measurements. What went into packs off grain
+in the second year (65,772 and 86,123) agrees with #482's reaped (65,654 and
+85,968).
+
+**Found.** Second year, summed over the 16 world-draws and the days ripe
+grain stood:
+
+| | #475 | #481 | #481 / #475 |
+|---|---|---|---|
+| ripe grain crops, crop-days | 11,430 | 27,946 | 2.44 |
+| keepers, person-days | 11,078 | 17,770 | 1.60 |
+| reapers (took any grain that day), person-days | 2,407 | 4,003 | 1.66 |
+| share of keepers reaping on a day | 18% | 21% | |
+| takes | 4,847 | 7,732 | 1.60 |
+| takes per reaper per day | 2.01 | 1.93 | |
+| takes cut short by a full pack | 3,723 (77%) | 5,897 (76%) | |
+| into packs | 65,772 | 86,123 | 1.31 |
+| into packs per take | 13.6 | 11.1 | 0.82 |
+| into packs per reaper per day | 27.3 | 21.5 | 0.79 |
+| into packs per gathering take | 15.7 | 12.0 | 0.76 |
+
+What the keepers did, second year, as a share of their actions:
+
+| action | #475 | #481 |
+|---|---|---|
+| moving | 30.5% | 30.5% |
+| gathering (anything) | 19.0% | 22.6% |
+| eating | 8.9% | 9.3% |
+| sleeping | 8.2% | 8.3% |
+| sharing news, socialising | 9.3% | 7.8% |
+| seeking shelter | 4.5% | 4.4% |
+| setting down, digging latrines | 7.3% | 5.7% |
+
+- **A reaper's day is two armfuls, and each one fills the pack.** Under both,
+  a reaper took about twice a day, and three takes in four ended with grain
+  handed back for want of room. A trip ends when the pack is full.
+- **Each armful is smaller under #481.** What went into a pack per gathering
+  take fell from 15.7 to 12.0. Seed made from grain weighs what the grain
+  did (`keep_seed_back`, `save_seed_off`), and under #481 up to six of it
+  stays in the pack. Whether that is the whole of the difference was not
+  traced.
+- **The number of reapers rose with the number of keepers, not with the
+  crop.** Keepers rose 1.6 times, reapers 1.66 times, ripe grain 2.44 times.
+  On any day about four keepers in five reaped nothing. What they chose
+  instead, and why, was not traced. Their share of actions spent gathering
+  rose a little.
+- **So what was reaped rose 31%:** 1.66 times the reapers, each bringing in
+  0.79 times as much.
+
+**So.** Reaping is limited by the pack. Each reaper brings in about two
+packfuls a day and no more, and under #481 each packful is smaller. More
+people live near more fields, and about the same share of them reap, so
+reapers did not rise to match twice the ripe grain.
