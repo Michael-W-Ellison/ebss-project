@@ -35541,3 +35541,108 @@ What the keepers did, second year, as a share of their actions:
 packfuls a day and no more, and under #481 each packful is smaller. More
 people live near more fields, and about the same share of them reap, so
 reapers did not rise to match twice the ripe grain.
+
+### 484. Trace: why most keepers of ripe grain do not reap
+
+**Why.** In #483, about four keepers in five reaped nothing on any day that
+ripe grain stood near their home. The question was what they decided
+instead, and why.
+
+**How.** A probe that reads state only, on the code as at #475 and at #481.
+Keepers are as in #483. For every decision a keeper made, it records:
+- where the decision came from: the early rules (store, eat, shelter,
+  dress), a drive and which one, fear or anger, or what comes after the
+  drives;
+- where Sustenance ranked among the drives pressing on them;
+- which of its options Sustenance chose, when Sustenance answered;
+- the action decided, and the action carried out if an errand changed it;
+- what the harvest search (`a_harvest_to_bring_in`) would have found for
+  them then, or the first reason it found nothing. The probe only calls the
+  search; it changes nothing.
+
+Both ran the same 16 world-draws as #476 to #483. All 32 BD lines, and the
+field crop fallen, match the measurements.
+
+One thing about the probe's labels. Before it says "grain ripe, not yet its
+harvest month", it checks whether any ripe field crop near home is in its
+harvest month. Crops picked all season always are. If one is, and the
+search still found nothing, the label is "nothing worth the walk". Grain is
+in its harvest month only from about day 224 (its last 30 days). So before
+then, "nothing worth the walk" also means the grain was not yet in its
+month.
+
+**Found.** No keeper was ever stopped for not knowing the seasons.
+
+When the keeper-days fell, second year:
+
+| days of the year | #475 | #481 |
+|---|---|---|
+| 165–224, grain ripe but before its harvest month | 7,425 (67%) | 10,651 (60%) |
+| 225–254, grain's harvest month | 3,083 (28%) | 6,477 (36%) |
+| after 254 | 570 (5%) | 642 (4%) |
+| all | 11,078 | 17,770 |
+
+What the harvest search would have said, second year, as a share of keeper
+decisions:
+
+| | before day 225, #475 | before, #481 | 225–254, #475 | 225–254, #481 |
+|---|---|---|---|---|
+| decisions | 278,856 | 402,664 | 117,917 | 242,847 |
+| finds grain | 1.6% | 1.6% | 54.5% | 65.6% |
+| grain ripe, not yet its month | 9.8% | 21.4% | | |
+| nothing worth the walk | 67.2% | 55.0% | 15.9% | 7.9% |
+| immediate needs not met | 12.8% | 11.9% | 11.0% | 9.4% |
+| fear or anger (search not asked) | 4.8% | 6.1% | 12.7% | 11.8% |
+
+In the harvest month, when the search found grain:
+
+| | #475 | #481 |
+|---|---|---|
+| decisions | 64,236 | 159,261 |
+| carried out: moving | 31% | 30% |
+| carried out: gathering (anything) | 19% | 26% |
+| carried out: sleeping | 10% | 10% |
+| carried out: eating | 8% | 10% |
+| Sustenance answered | 15,375 (24%) | 31,307 (20%) |
+| ...and chose the harvest | 11,778 | 24,188 |
+| ...and chose cooking | 3,195 | 6,396 |
+
+Over the whole second year, where Sustenance ranked among the drives when a
+keeper's decision reached them, as a share of all keeper decisions:
+
+| | #475 | #481 |
+|---|---|---|
+| first | 0.4% | 0.1% |
+| second | 0.7% | 0.7% |
+| third | 16.6% | 15.2% |
+| fourth or lower | 69.0% | 70.1% |
+| not pressing | 2.2% | 2.2% |
+| decision did not reach the drives | 11.3% | 11.6% |
+
+Sustenance answered 18.9% and 17.4% of all keeper decisions. The first year
+looks the same: in the harvest month the search found grain in 57.8% and
+58.0% of keeper decisions, and before it in about 3%.
+
+- **Most keeper-days come before the harvest search will look at grain.**
+  The search takes grain only in its last 30 days. Two keeper-days in three
+  under #475, and three in five under #481, fell between day 165 and day
+  224. Then the search found grain in 1.6% of decisions (at the edge of the
+  month), and in three decisions in four the grain was ripe but not yet in
+  its month.
+- **In the harvest month the search finds grain, but Sustenance seldom gets
+  to act on it.** It found grain in 55% and 66% of decisions. Sustenance
+  answered about one in five of those, and then chose the harvest three
+  times in four. Cooking comes first in its list and took most of the rest.
+  Sustenance ranked fourth or lower in 70% of keeper decisions. Thirst,
+  Hunger, Social and Curiosity answered more often.
+- **Errands change little.** About one decision in ten became Sleep or
+  digging a latrine on the way.
+- **Not traced:** how hard Sustenance pressed compared with the drives above
+  it, and why; whether the moves when grain was found were walks to the
+  grain; what keepers after day 254 stood near.
+
+**So.** Keepers are not idle for want of grain to find. For most of the
+time ripe grain stands, the harvest search will not look at it, because its
+harvest month has not begun. In that month the search finds grain, but
+Sustenance is usually fourth or lower among the drives and answers about
+one decision in five.
