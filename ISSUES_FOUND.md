@@ -35633,10 +35633,13 @@ looks the same: in the harvest month the search found grain in 57.8% and
   to act on it.** It found grain in 55% and 66% of decisions. Sustenance
   answered about one in five of those, and then chose the harvest three
   times in four. Cooking comes first in its list and took most of the rest.
-  Sustenance ranked fourth or lower in 70% of keeper decisions. Thirst,
-  Hunger, Social and Curiosity answered more often.
-- **Errands change little.** About one decision in ten became Sleep or
-  digging a latrine on the way.
+  Sustenance ranked fourth or lower in 70% of keeper decisions. Over the
+  year it still answered more keeper decisions than any other drive under
+  #475 (18.9%, then Thirst 17.7%), and second to Thirst under #481 (17.4%
+  and 18.6%).
+- **Errands changed about one decision in six** (17.5% and 16.5%): most
+  often into sleeping (7.9% and 8.1% of all decisions) or digging a latrine
+  (4.1% and 2.6%).
 - **Not traced:** how hard Sustenance pressed compared with the drives above
   it, and why; whether the moves when grain was found were walks to the
   grain; what keepers after day 254 stood near.
