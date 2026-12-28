@@ -35649,3 +35649,60 @@ time ripe grain stands, the harvest search will not look at it, because its
 harvest month has not begun. In that month the search finds grain, but
 Sustenance is usually fourth or lower among the drives and answers about
 one decision in five.
+
+### 485. Grain is reaped as soon as it is ripe
+
+**Why.** The harvest search (`a_harvest_to_bring_in`) only sent people to
+ripe grain in the last 30 days of its season, from about day 224. In #484,
+60% to 67% of the days that people lived near ripe grain fell before then.
+In those days the search found grain in 1.6% of their decisions.
+
+**Change.** `ResourceType::brought_in_as_soon_as_ripe` is true for grain.
+The harvest search takes a crop that is picked all season (berries), or is
+brought in as soon as ripe (grain), or has 30 days or less of its season
+left (pulse, roots). Two tests that pinned grain to its last month now
+expect it to be reaped when ripe, and one checks that pulse still waits.
+
+**Measured** against #481, on the same 40 worlds × 2 draws, two years,
+with farming. 73 of the 80 runs differed; the 7 that did not were all
+smooth worlds.
+
+| | #481 | #485 | up | down | t |
+|---|---|---|---|---|---|
+| field crop brought in | 1,408,745 | 1,542,371 | 61 | 12 | +6.51 |
+| ...within a walk of home | 1,334,153 | 1,471,474 | 63 | 9 | +6.65 |
+| field crop fallen | 397,457 | 271,674 | 16 | 57 | −6.62 |
+| ...within a walk of home | 322,482 | 220,934 | 20 | 53 | −6.62 |
+| brought in + fallen | 1,806,202 | 1,814,045 | 40 | 33 | +0.32 |
+| rotted | 121,322 | 126,989 | 50 | 23 | +2.50 |
+| put by at the end | 1,610,067 | 1,585,891 | 38 | 35 | −1.21 |
+| in granaries at the end | 73,942 | 77,998 | 40 | 32 | +1.09 |
+| crops ripened full | 25,125 | 25,627 | 34 | 37 | +0.74 |
+| crops ripened short | 1,726 | 1,687 | 31 | 38 | −0.73 |
+| crops that failed | 717 | 636 | 28 | 37 | −2.12 |
+| sowings put off | 10,076 | 13,611 | 35 | 28 | +1.25 |
+| births | 398 | 398 | 12 | 11 | 0.00 |
+| deaths | 0 | 2 | 2 | 0 | +1.42 |
+| alive at the end | 1,358 | 1,356 | 12 | 12 | −0.30 |
+| camp moves | 99 | 97 | 0 | 2 | −1.42 |
+
+Both deaths were in childbirth (sc 13 draw 0, sm 21 draw 0).
+
+Full suite: 3,265 passed, 0 failed, 6 ignored. The dice count
+(`WHAT_SEED_0_ROLLS_IN_A_YEAR`) is unchanged.
+
+- **A third less field crop falls, and nearly all of it is now brought
+  in.** Brought in rose 133,626 (9.5%) and fallen fell 125,783 (32%). Their
+  sum did not change (t +0.32). Almost all of the gain was within a walk of
+  home.
+- **Little of it reaches the end of the two years.** Rotted rose 5,667
+  (t +2.50), what was put by at the end did not move (t −1.21), and the
+  granaries did not move either (t +1.09). Where the rest of the extra grain
+  went (eaten, given, sown, set down) was not traced.
+- **Still more falls than under #475** (198,243). What falls now, and why,
+  was not traced.
+- Births, survivors and camp moves did not change.
+
+**So.** Reaping grain when it ripens brings in about a tenth more field
+crop and lets about a third less fall. The extra grain does not yet show in
+what is put by at the end.
