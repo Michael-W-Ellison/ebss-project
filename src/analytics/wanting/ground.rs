@@ -1090,6 +1090,8 @@ impl Simulation {
     /// its season out within a month, and enough of it to be worth the walk
     /// to them. The nearest. Berries are picked whenever they are ripe, not
     /// only in the last month (#472): see `ResourceType::picked_all_season`.
+    /// Grain is reaped as soon as it is ripe (#485): see
+    /// `ResourceType::brought_in_as_soon_as_ripe`.
     pub(in crate::analytics) fn a_harvest_to_bring_in(
         &self,
         agent: &crate::agents::Agent,
@@ -1113,7 +1115,9 @@ impl Simulation {
                     .bearing_window()
                     .days_left(today)
                     .is_some_and(|left| {
-                        crop.resource_type.picked_all_season() || left <= Self::HARVEST_BEFORE_THE_SEASON_IS_OUT
+                        crop.resource_type.picked_all_season()
+                            || crop.resource_type.brought_in_as_soon_as_ripe()
+                            || left <= Self::HARVEST_BEFORE_THE_SEASON_IS_OUT
                     })
             })
             .filter(|crop| crop.what_can_be_taken() as f64 * bother >= Self::A_HARVEST_WORTH_THE_WALK)

@@ -396,6 +396,16 @@ impl ResourceType {
         matches!(self, ResourceType::Food)
     }
 
+    /// Whether a ripe field crop of this is brought in as soon as it is
+    /// ripe, rather than left standing until its season is nearly out
+    /// (#485). Grain is. It used to wait for its last month, and most of the
+    /// days that people lived near ripe grain fell before that month began,
+    /// when the harvest search would not send anyone to it (#484). Pulse and
+    /// roots still wait for the last month.
+    pub fn brought_in_as_soon_as_ripe(&self) -> bool {
+        matches!(self, ResourceType::Grain)
+    }
+
     /// How heavy the mast is this year, nought to rather more than one.
     ///
     /// **A mast year is a real and famous thing.** An oak wood does not drop
