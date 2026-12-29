@@ -35706,3 +35706,85 @@ Full suite: 3,265 passed, 0 failed, 6 ignored. The dice count
 **So.** Reaping grain when it ripens brings in about a tenth more field
 crop and lets about a third less fall. The extra grain does not yet show in
 what is put by at the end.
+
+### 486. Trace: where the extra grain goes
+
+**Why.** Under #485 about a tenth more field crop was brought in, but
+what was put by at the end did not rise (#485). This traces where the
+grain went.
+
+**How.** A probe counted every unit of every item whose name contains
+"grain" (raw grain, dried, smoked, cooked, stewed, seed grain, cuttings,
+sprouted grain) as it went into or out of a pack, a pit or granary, or the
+ground. Each count was keyed by the function that moved it. A daily census
+counted the same items in packs, pits, granaries and on the ground. The
+probe ran on the 16 world-draws of #484 (the 16 with the most fallen crop
+under #475), under #481 and #485, with farming. All 32 runs match their
+measurement runs on the day-720 counts and on field crop fallen. Figures
+are for year 2 (day 359 to day 719), summed over the 16.
+
+The ledger closes. Packs balance exactly against the census. Pits and
+granaries balance to within 5 units. On the ground, more went down than was
+picked up or was still there at the end: 13,628 units under #481 and
+16,312 under #485. That residual is grain that was not probed directly.
+The only other code that takes things off the ground is the daily pass
+that removes food that has gone off or has lain too long
+(`world/mod.rs`, `dropped.retain`), so it is counted here as spoiled on
+the ground. What came in (what left plus the change in stock) equals the
+raw grain taken into packs, to within 0.1%.
+
+| year 2, 16 world-draws | #481 | #485 | change |
+|---|---|---|---|
+| grain coming in (left + stock change) | 125,113 | 157,236 | +32,123 |
+| eaten | 70,440 | 85,835 | +15,395 |
+| ...eaten raw | 41,703 | 50,137 | +8,434 |
+| ...eaten dried | 15,478 | 21,357 | +5,879 |
+| ...eaten cooked or stewed | 13,257 | 14,341 | +1,084 |
+| added to pits and granaries over the year | 27,289 | 37,301 | +10,012 |
+| taken by vermin in pits | 6,354 | 9,569 | +3,215 |
+| rotted in pits | 2,604 | 3,942 | +1,338 |
+| spoiled on the ground (residual) | 13,628 | 16,312 | +2,684 |
+| sown or planted, less cuttings taken | 2,180 | 1,848 | −332 |
+| other (fed to beasts, muck, spoiled in packs, cooking) | 249 | 391 | +142 |
+| added to what lies on the ground | 2,144 | 1,904 | −240 |
+| added to what is in packs | 225 | 134 | −91 |
+
+Of the extra 32,123 units, 48% was eaten, 31% stayed in pits and
+granaries at the end of the year, 14% was lost in pits (10% vermin, 4%
+rot) and 8% spoiled on the ground.
+
+How grain moved inside the family:
+
+| year 2, 16 world-draws | #481 | #485 |
+|---|---|---|
+| raw grain dried or smoked (`keeping_it`) | 48,173 | 67,972 |
+| raw grain cooked (`a_batch_put_to_the_heat`) | 22,509 | 26,677 |
+| put into pits: dried | 46,945 | 61,841 |
+| put into pits: cooked | 7,756 | 9,914 |
+| put into pits: raw | 707 | 397 |
+| taken back out of pits into packs | 19,197 | 21,420 |
+| put down on the ground: raw | 6,652 | 6,110 |
+| put down on the ground: dried | 3,483 | 5,233 |
+| put down on the ground: seed | 2,903 | 3,687 |
+| grain in pits and granaries, day 560 | 17,154 | 45,916 |
+| grain in pits and granaries, day 614 | 51,794 | 68,329 |
+| grain in pits and granaries, day 719 | 34,329 | 45,124 |
+
+- **About half of the extra grain was eaten.** Most of it was eaten raw
+  or dried.
+- **A third more grain went into pits.** In pits, vermin took mostly
+  dried grain (5,432 and 8,266 units), and the rot took mostly cooked
+  grain (2,141 and 3,553). Of all grain put into pits in the year, 16.2%
+  under #481 and 18.7% under #485 was lost there.
+- **Grain in pits and granaries at the end of the year rose 10,795
+  (31%).** But what was put by at the end, which counts all food in pits,
+  fell in these 16 runs, from 314,268 to 303,682. By subtraction, other
+  food in pits fell by about 21,000. The two counts differ in method
+  (food in pits on day 720; items named "grain" on day 719), so this figure
+  is approximate. Which foods fell, and why, was not traced.
+- Year 1 was not summarised. The other 64 world-draws were not traced.
+
+**So.** About four fifths of the extra grain is eaten or kept, and about
+a fifth is lost in pits or on the ground. It does not show in what is put
+by at the end because, by subtraction, there is less of other foods in the
+pits at the end. Why that is was not traced.
