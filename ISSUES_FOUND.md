@@ -35788,3 +35788,89 @@ How grain moved inside the family:
 a fifth is lost in pits or on the ground. It does not show in what is put
 by at the end because, by subtraction, there is less of other foods in the
 pits at the end. Why that is was not traced.
+
+### 487. Trace: why other food in the pits fell
+
+**Why.** Under #485, grain in pits and granaries at the end of the year
+rose, but all food in pits at the end fell (#486). This traces which foods
+fell and why.
+
+**How.** The #486 probe, widened to every item that counts as food (the
+same test that `put_by_at_the_end` uses). Each unit going into or out of a
+pack, a pit or granary, or the ground is counted, keyed by item and by the
+function that moved it. What `take_what_fits` puts in a pack is keyed by
+the function that called it (gathering, eating, picking up). A census every
+30 days counts food in packs, pits, granaries and on the ground. Same 16
+world-draws as #486, under #481 and #485, with farming. All 32 runs match
+their measurement runs on the day-720 counts, field crop fallen and put by
+at the end. Figures are for year 2 (day 359 to day 719), summed over the
+16. Food is counted in units, not in what it is worth to eat.
+
+The ledger closes. Packs balance to within 26 units. Pits and granaries
+balance to within 120 units (0.1%). Food in pits at the end of the year
+(314,409 and 303,806) is within 150 of `put_by_at_the_end` on day 720 in
+the same runs (314,268 and 303,682). A first run of this probe counted
+take-outs from pits for grain only. It gave the same answer, with
+take-outs inferred from the census, and was rerun with the fix.
+
+Food in pits and granaries, year 2:
+
+| | #481 | #485 | change |
+|---|---|---|---|
+| at the start of the year | 209,703 | 208,783 | −920 |
+| put in | 346,277 | 332,339 | −13,938 |
+| taken out | 146,789 | 141,118 | −5,671 |
+| rotted | 23,180 | 25,093 | +1,913 |
+| taken by vermin | 71,504 | 70,985 | −519 |
+| at the end of the year | 314,409 | 303,806 | −10,603 |
+
+Put into pits, by food:
+
+| | #481 | #485 | change |
+|---|---|---|---|
+| grain (all forms) | 55,449 | 72,285 | +16,836 |
+| legumes (all forms) | 155,391 | 137,080 | −18,311 |
+| nuts (all forms) | 41,002 | 30,707 | −10,295 |
+| berries and other "food" | 67,021 | 65,234 | −1,787 |
+| roots | 9,114 | 8,307 | −807 |
+| everything else | 18,300 | 18,726 | +426 |
+
+Taken into packs from where it grows, by food. "Gathered" is the gathering
+action. "While eating" is the rest of an armful taken home after eating at
+the spot (`eating`, #118).
+
+| | gathered #481 | gathered #485 | change | while eating #481 | while eating #485 | change |
+|---|---|---|---|---|---|---|
+| grain | 101,152 | 137,333 | +36,181 | 23,971 | 19,909 | −4,062 |
+| legumes | 181,041 | 152,193 | −28,848 | 75,113 | 79,397 | +4,284 |
+| nuts | 64,616 | 50,546 | −14,070 | 45,439 | 41,452 | −3,987 |
+| roots | 26,588 | 21,417 | −5,171 | 127,434 | 125,076 | −2,358 |
+| berries and other "food" | 126,531 | 121,877 | −4,654 | 1 | 0 | −1 |
+| all food | 503,474 | 487,916 | −15,558 | 292,330 | 288,122 | −4,208 |
+
+Eaten, all food: 634,665 under #481 and 623,790 under #485 (−10,875).
+Grain eaten rose 15,395. Nuts eaten fell 10,941, roots 5,907, berries and
+other "food" 4,841, and legumes 4,719.
+
+- **Less of other food was put in, not more taken out or lost.** Taken
+  out of pits fell 5,671. Vermin took 519 less. Rot rose 1,913. Put in
+  fell 13,938: 16,836 more grain and 30,774 less of everything else,
+  mostly legumes and nuts.
+- **Less of other food was gathered.** Gathering brought in 36,181 more
+  grain and 51,739 less of the rest: legumes 28,848, nuts 14,070, roots
+  5,171 and berries and other "food" 4,654 less, against a net 1,004 more
+  of fish, honey, greens and meat. All food gathered fell 15,558
+  (3.1%). People gathered grain in place of legumes and nuts, and gathered
+  a little less in all.
+- **Fewer units were eaten.** 15,395 more grain was eaten and 26,270 less
+  of other food. What that does to how well fed people are was not traced;
+  births, deaths and survivors did not change in #485.
+- Not traced: whether the legumes and nuts not gathered were wild or in
+  fields; when in the year the gathering was lost; how people's time was
+  spent. Year 1 was not summarised. The other 64 world-draws were not
+  traced.
+
+**So.** Reaping grain when it ripens takes gathering away from legumes and
+nuts. Grain in pits rose, other food in pits fell by more, and total food
+gathered and eaten fell slightly. The gain from #485 is a shift in what is
+stored, not more of it.
