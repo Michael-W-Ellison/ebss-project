@@ -36035,3 +36035,94 @@ they carried. In the reaping weeks Hunger was answered less often in
 every world, and food work under Sustenance moved from fish to grain.
 The nuts are lost along with fewer hunger trips, but the turns that took
 them were not identified.
+
+### 490. Trace: why hunger comes up less while grain is reaped
+
+**Why.** In days 180 to 209 under #485, Hunger decided fewer turns in all
+16 worlds (#489). This traces whether people were fuller, or whether
+something else took the turn first.
+
+**How.** A probe on each decided turn in days 180 to 209. It records the
+branch that decided it: the turn's own choosing before the drives
+(starving, carrying a load home, going without for one's own, fear or
+anger), an early rule by name (hungry with food to hand or in the store,
+freezing, dressing, other), a drive by name, or after the drives. With
+it go: how hard hunger pressed (the number drives are ranked by), whether
+the hunger drive was active, how many days into the body's reserve, where
+Hunger stood among the drives ranked, and whether Hunger was tried and
+had no answer. Same 16 world-draws as #486 to #489, under #481 and #485,
+with farming. All 32 runs match their measurement runs on the day-720
+counts, field crop fallen and put by at the end. Year 2, days 180 to 209,
+summed over the 16; "up" and "down" count worlds, and t is the paired t
+over the 16.
+
+| | #481 | #485 | change | up | down | t |
+|---|---|---|---|---|---|---|
+| turns decided | 284,367 | 275,372 | −8,995 | 6 | 10 | −1.42 |
+| carrying a load home | 15,468 | 28,015 | +12,547 | 14 | 2 | +6.13 |
+| ...with grain in the pack | 7,223 | 22,628 | +15,405 | 15 | 1 | +6.54 |
+| fear or anger | 731 | 21 | −710 | 1 | 11 | −1.88 |
+| starving | 13 | 9 | −4 | | | |
+| early: hungry, food to hand or in store | 3,187 | 3,324 | +137 | 7 | 9 | +0.32 |
+| early: freezing | 6,813 | 6,618 | −195 | 8 | 8 | −0.16 |
+| decided by Hunger | 38,875 | 31,567 | −7,308 | 0 | 16 | −5.08 |
+| decided by Construction | 16,186 | 23,747 | +7,561 | 12 | 4 | +2.55 |
+| decided by Reproduction | 22,031 | 9,396 | −12,635 | 0 | 16 | −5.98 |
+| never reached the drives | 26,908 | 38,723 | +11,815 | 14 | 2 | +5.00 |
+| Hunger tried, no answer | 10,711 | 6,597 | −4,114 | 0 | 16 | −8.55 |
+
+How hard hunger pressed, over all turns:
+
+| | #481 | #485 | change | up | down | t |
+|---|---|---|---|---|---|---|
+| under 1 | 244,896 | 245,094 | +198 | 8 | 8 | +0.04 |
+| 1 to 10 | 29,551 | 22,216 | −7,335 | 1 | 15 | −2.82 |
+| 100 to 200 (drive active) | 9,035 | 7,629 | −1,406 | 5 | 11 | −1.59 |
+| nought | 885 | 433 | −452 | 3 | 12 | −1.56 |
+
+No turn had hunger pressing between 10 and 100, or over 200. Days into
+the reserve: under one day 173,713 and 169,883; one to three 78,546 and
+89,233; three to seven 27,619 and 13,693 (5 up, 8 down, t −1.79); seven
+or more 4,489 and 2,563.
+
+Turns decided by Hunger, by how hard it pressed and where it ranked:
+pressing under 1 and ranked fifth or lower, 28,397 and 23,069; under 1
+and fourth, 3,578 and 2,863; active and first, 3,429 and 2,556; 1 to 10
+and fifth or lower, 2,554 and 2,262. Ranked fifth or lower overall,
+30,951 and 25,331 (2 up, 14 down, t −3.85).
+
+Turns with hunger pressing under 1, by what decided them: carrying a
+load home +12,547, Construction +7,697, Curiosity +3,329, Reproduction
+−9,992, Hunger −6,060, Thirst −3,070, Sustenance −2,562.
+
+- **Most of Hunger's turns are a fed body's small want.** Four in five
+  turns decided by Hunger had it pressing under 1 and ranked fifth or
+  lower. Such a turn goes to Hunger only when nothing ranked above it
+  has an answer. Hunger with the drive active decided few turns (3,455
+  and 2,583).
+- **Carrying loads home took turns before any drive was asked.** Turns
+  that never reached the drives rose in 14 of 16 worlds, and carrying a
+  load home with grain in the pack rose in 15 of 16. These were all
+  turns where hunger pressed under 1. Construction also took more turns.
+  Hunger tried and found no answer fewer times in all 16 worlds, which
+  fits fewer turns getting as far down the list as Hunger.
+- **People were a little fuller, but not consistently.** Turns with
+  hunger pressing 1 to 10 fell in 15 of 16 worlds, mostly among bodies
+  three to seven days into their reserve. Turns three to seven days into
+  the reserve fell by half overall, but in only 8 of 16 worlds. Turns
+  with the hunger drive active were not consistently fewer (t −1.59).
+- **Eating from food to hand did not change.** The early rule for a
+  hungry body with food to hand or in a store decided about the same
+  number of turns (+137).
+- Reproduction decided fewer turns in all 16 worlds, nearly all with
+  hunger pressing under 1. That was not traced. What carrying home and
+  Construction displaced, turn by turn, was not traced either: the
+  probe sees what decided a turn, not what would have decided it.
+- Not traced: year 1; the other 64 world-draws; whether the fewer hunger
+  turns cost any food that would otherwise have been eaten or gathered.
+
+**So.** Hunger did not come up less because people were starving less;
+its strong turns barely changed. It came up less because most of its
+turns are a fed body's small want, taken only when nothing ranked above
+it has an answer, and in the reaping weeks carrying grain home and
+building took those turns first.
