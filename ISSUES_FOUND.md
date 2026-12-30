@@ -35926,7 +35926,9 @@ year, 257,651 and 252,592 (t −0.70).
   not lose much: field legumes −208, field roots −1,893, field berries
   −3,620.
 - **People made more trips in the reaping month, not fewer.** So the nuts
-  were not lost to idleness: those trips went to the grain fields.
+  were not lost to idleness. Trips by kind within the month were not
+  summarised; over the year, trips to gather field grain rose 2,824 (6,477
+  to 9,301) and trips for wild nuts fell 3,907 (23,689 to 19,782).
 - Not traced: why nuts and grain compete (whether the same people, or how
   the choice between them is made); year 1; the other 64 world-draws.
 
