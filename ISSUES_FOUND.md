@@ -35874,3 +35874,63 @@ other "food" 4,841, and legumes 4,719.
 nuts. Grain in pits rose, other food in pits fell by more, and total food
 gathered and eaten fell slightly. The gain from #485 is a shift in what is
 stored, not more of it.
+
+### 488. Trace: whether the lost legumes and nuts were wild or in fields
+
+**Why.** Under #485 people gathered less legumes and nuts (#487). This
+traces where those grew and when they were lost.
+
+**How.** A probe at the two places food is taken from a plant: the
+gathering action (what went into the pack) and eating at the spot (all
+that was picked, eaten there and carried home). Each is tallied by kind,
+by whether the plant was on a field, and by 30-day block of the year
+(block 6 is days 180 to 209). Each time either was done is counted as a
+trip. Same 16 world-draws as #486 and #487, under #481 and #485, with
+farming. All 32 runs match their measurement runs on the day-720 counts,
+field crop fallen and put by at the end. Year 2, summed over the 16; "up"
+and "down" count worlds, and t is the paired t over the 16.
+
+Taken from plants (gathered plus picked while eating), year 2:
+
+| | #481 | #485 | change | up | down | t |
+|---|---|---|---|---|---|---|
+| nuts (all wild) | 148,161 | 122,794 | −25,367 | 3 | 13 | −3.51 |
+| ...days 180 to 209 | 53,507 | 29,808 | −23,699 | 0 | 16 | −7.73 |
+| legumes, wild | 308,390 | 292,656 | −15,734 | 6 | 10 | −1.26 |
+| ...days 90 to 179 | 307,467 | 291,388 | −16,079 | 6 | 9 | −1.31 |
+| legumes, in fields | 11,909 | 11,701 | −208 | | | |
+| grain, in fields | 64,950 | 85,972 | +21,022 | 13 | 3 | +2.76 |
+| ...days 180 to 209 | 7,751 | 47,396 | +39,645 | 16 | 0 | +8.61 |
+| grain, wild | 60,203 | 55,854 | −4,349 | | | |
+| roots, wild | 344,730 | 336,359 | −8,371 | | | |
+| berries and other "food", in fields | 92,340 | 88,720 | −3,620 | | | |
+
+Field grain by block: days 150 to 179 +5,590, days 180 to 209 +39,645,
+days 210 to 239 −13,280, days 240 to 269 −10,933. Nuts by block: days 180
+to 209 −23,699, days 210 to 239 −6,928, days 240 to 269 +4,964.
+
+Trips (gathering and eating at a plant, all kinds including wood and
+stone): days 180 to 209, 22,857 and 27,116 (13 up, 3 down, t +3.67). All
+year, 257,651 and 252,592 (t −0.70).
+
+- **The nuts were wild, and they were lost while grain was being
+  reaped.** In days 180 to 209 field grain taken rose in all 16 worlds
+  and nuts taken fell in all 16. Nuts partly recovered at the end of their
+  season (days 240 to 269). The nut harvest and the earlier grain harvest
+  now fall in the same 30 days.
+- **The legumes were wild too, but their loss is not tied to the grain.**
+  Nearly all of it was in days 90 to 179, before grain ripens. It was not
+  consistent across worlds (6 up, 9 down, t −1.31). It may be run-to-run
+  difference after year 1; that was not traced.
+- **Legumes in fields did not change.** Field crops other than grain did
+  not lose much: field legumes −208, field roots −1,893, field berries
+  −3,620.
+- **People made more trips in the reaping month, not fewer.** So the nuts
+  were not lost to idleness: those trips went to the grain fields.
+- Not traced: why nuts and grain compete (whether the same people, or how
+  the choice between them is made); year 1; the other 64 world-draws.
+
+**So.** The cost of reaping grain when it ripens is wild nuts, which ripen
+in the same weeks. The fall in wild legumes happens before the grain is
+ripe and is not consistent across worlds, so it was not shown to be caused
+by #485.
