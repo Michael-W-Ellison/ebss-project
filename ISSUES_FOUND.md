@@ -35936,3 +35936,95 @@ year, 257,651 and 252,592 (t −0.70).
 in the same weeks. The fall in wild legumes happens before the grain is
 ripe and is not consistent across worlds, so it was not shown to be caused
 by #485.
+
+### 489. Trace: why people stop going for nuts while grain is reaped
+
+**Why.** Under #485 wild nuts taken in days 180 to 209 fell in all 16
+worlds, the same 30 days in which field grain is now reaped (#488).
+Going for wild food is one of the ways Hunger is answered, and the first
+rule there is to eat what is already in the pack. The idea tested was
+that people back from reaping carry grain, eat it, and so stop walking
+to the nut trees.
+
+**How.** A probe on each decided turn in days 180 to 209: which part of
+the choice made it (an early rule, a drive by name, fear or anger), the
+action, the food it was for, and whether the agent carried grain. And on
+each answer the Hunger arm gave: the way taken, whether a walk to nuts
+was in the list it chose from, and whether grain was carried. The food
+of a move is named only when the spot moved to holds a plant with
+something on it; most moves name none, and eating or gathering where one
+stands names no plant. Same 16 world-draws as #486 to #488, under #481
+and #485, with farming. A first version of the probe worked out the
+Hunger list a second time to read it; that changed 5 of the 32 runs, so
+its figures were thrown away. The probe used reads the list the answer
+was chosen from. All 32 of its runs match their measurement runs on the
+day-720 counts, field crop fallen and put by at the end. Year 2, days
+180 to 209, summed over the 16; "up" and "down" count worlds, and t is
+the paired t over the 16.
+
+| | #481 | #485 | change | up | down | t |
+|---|---|---|---|---|---|---|
+| turns decided | 284,367 | 275,372 | −8,995 | 6 | 10 | −1.42 |
+| ...by someone carrying grain | 64,972 | 152,735 | +87,763 | 16 | 0 | +8.05 |
+| decided by Hunger | 38,875 | 31,567 | −7,308 | 0 | 16 | −5.08 |
+| decided by Sustenance | 51,639 | 45,079 | −6,560 | 7 | 9 | −1.32 |
+| decided by Reproduction | 22,031 | 9,396 | −12,635 | 0 | 16 | −5.98 |
+| decided by fear or anger | 16,212 | 28,045 | +11,833 | 14 | 2 | +5.78 |
+| decided by Construction | 16,186 | 23,747 | +7,561 | 12 | 4 | +2.55 |
+| decided by Thirst | 52,950 | 49,310 | −3,640 | 3 | 13 | −2.90 |
+| moves to a field of grain | 1,826 | 16,716 | +14,890 | 16 | 0 | +7.83 |
+| moves to fish | 19,580 | 5,486 | −14,094 | 1 | 15 | −6.79 |
+| moves to wild nuts (named) | 378 | 348 | −30 | 6 | 8 | −0.30 |
+
+Answers from the Hunger arm. These are more than the turns Hunger
+decided, because the arm is also asked when another drive's errand would
+take longer than hunger will wait, and that turn is counted under the
+other drive.
+
+| | #481 | #485 | change | up | down | t |
+|---|---|---|---|---|---|---|
+| all answers | 49,586 | 38,164 | −11,422 | 0 | 16 | −6.68 |
+| go for wild food | 36,710 | 28,905 | −7,805 | 1 | 15 | −5.31 |
+| ...while carrying grain | 7,319 | 13,954 | +6,635 | 15 | 1 | +4.96 |
+| eat what is carried | 3,788 | 4,095 | +307 | 11 | 5 | +0.66 |
+| ...while carrying grain | 946 | 2,544 | +1,598 | 14 | 2 | +3.94 |
+| ...not carrying grain | 2,842 | 1,551 | −1,291 | | | |
+| walk the trapline | 4,809 | 2,279 | −2,530 | 0 | 16 | −6.20 |
+| fish local waters | 1,757 | 893 | −864 | 1 | 15 | −3.61 |
+| a named walk to nuts in the list | 414 | 525 | +111 | 7 | 9 | +0.75 |
+
+Under Sustenance, by action: moves to a field of grain 1,175 to 15,525,
+gathering grain 28 to 5,300, moves to fish 18,431 to 4,753, moves to no
+named plant 15,325 to 7,300, checking fish traps 2,909 to 909, fishing
+1,846 to 410.
+
+- **Eating carried grain did not take the place of going for food.**
+  Eating from the pack rose by 307 answers, and not in a consistent way
+  (t +0.66), while going for wild food fell by 7,805. People carrying
+  grain went for wild food more often, not less (7,319 to 13,954).
+- **Hunger was answered less often.** In all 16 worlds Hunger decided
+  fewer turns and its arm gave fewer answers. Every way of answering it
+  fell except eating from the pack. Why hunger came up less (whether
+  people were fuller, or other drives ranked above it more often) was not
+  traced.
+- **Sustenance changed from fish to grain.** Under Sustenance, moves to
+  fish fell about as much as moves to grain fields rose. Moves to fish
+  overall fell in 15 of 16 worlds. What that did to fish caught was not
+  traced in this window; over the year fish, honey, greens and meat
+  together were up 1,004 (#487).
+- **Other drives changed a lot in the same weeks.** Reproduction decided
+  fewer turns in all 16 worlds, and fear or anger and Construction more.
+  Whether these bear on food was not traced.
+- **The probe could not tie the lost nuts to a choice.** Named moves to
+  wild nuts were a few hundred in both and did not change, against
+  23,699 fewer nuts taken (#488). Most nut taking must come from moves
+  that name no plant, or from eating and gathering where people already
+  stand; which of those fell was not traced.
+- Not traced: which turns took the nuts; why Hunger came up less; year 1;
+  the other 64 world-draws.
+
+**So.** People did not stop going for nuts because they ate the grain
+they carried. In the reaping weeks Hunger was answered less often in
+every world, and food work under Sustenance moved from fish to grain.
+The nuts are lost along with fewer hunger trips, but the turns that took
+them were not identified.
