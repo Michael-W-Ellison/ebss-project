@@ -35947,7 +35947,8 @@ that people back from reaping carry grain, eat it, and so stop walking
 to the nut trees.
 
 **How.** A probe on each decided turn in days 180 to 209: which part of
-the choice made it (an early rule, a drive by name, fear or anger), the
+the choice made it (an early rule, a drive by name, or the turn's own
+choosing before the drives), the
 action, the food it was for, and whether the agent carried grain. And on
 each answer the Hunger arm gave: the way taken, whether a walk to nuts
 was in the list it chose from, and whether grain was carried. The food
@@ -35969,12 +35970,17 @@ the paired t over the 16.
 | decided by Hunger | 38,875 | 31,567 | −7,308 | 0 | 16 | −5.08 |
 | decided by Sustenance | 51,639 | 45,079 | −6,560 | 7 | 9 | −1.32 |
 | decided by Reproduction | 22,031 | 9,396 | −12,635 | 0 | 16 | −5.98 |
-| decided by fear or anger | 16,212 | 28,045 | +11,833 | 14 | 2 | +5.78 |
+| decided before the drives* | 16,212 | 28,045 | +11,833 | 14 | 2 | +5.78 |
 | decided by Construction | 16,186 | 23,747 | +7,561 | 12 | 4 | +2.55 |
 | decided by Thirst | 52,950 | 49,310 | −3,640 | 3 | 13 | −2.90 |
 | moves to a field of grain | 1,826 | 16,716 | +14,890 | 16 | 0 | +7.83 |
 | moves to fish | 19,580 | 5,486 | −14,094 | 1 | 15 | −6.79 |
 | moves to wild nuts (named) | 378 | 348 | −30 | 6 | 8 | −0.30 |
+
+\* Labelled "fear or anger" when first written. It is everything the
+turn's own choosing decides before the drives are asked: a starving
+body's action, carrying a load home, going without for one's own,
+running and fighting. #490 splits it.
 
 Answers from the Hunger arm. These are more than the turns Hunger
 decided, because the arm is also asked when another drive's errand would
@@ -36013,7 +36019,8 @@ named plant 15,325 to 7,300, checking fish traps 2,909 to 909, fishing
   traced in this window; over the year fish, honey, greens and meat
   together were up 1,004 (#487).
 - **Other drives changed a lot in the same weeks.** Reproduction decided
-  fewer turns in all 16 worlds, and fear or anger and Construction more.
+  fewer turns in all 16 worlds, and the turn's own choosing (*) and
+  Construction more.
   Whether these bear on food was not traced.
 - **The probe could not tie the lost nuts to a choice.** Named moves to
   wild nuts were a few hundred in both and did not change, against
