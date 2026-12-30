@@ -36030,11 +36030,19 @@ named plant 15,325 to 7,300, checking fish traps 2,909 to 909, fishing
 - Not traced: which turns took the nuts; why Hunger came up less; year 1;
   the other 64 world-draws.
 
-**So.** People did not stop going for nuts because they ate the grain
-they carried. In the reaping weeks Hunger was answered less often in
+**So.** The way Hunger chose did not move from going for food to eating
+from the pack. In the reaping weeks Hunger was answered less often in
 every world, and food work under Sustenance moved from fish to grain.
 The nuts are lost along with fewer hunger trips, but the turns that took
 them were not identified.
+
+*Corrected by #491.* This looked at the way chosen, not at what the
+action did. Going for wild food is often an Eat at a plant, and eating
+takes from the pack before it picks anything. #491 found that on Hunger
+turns, energy eaten from the pack rose and energy eaten from plants
+fell, in nearly every world, and that nuts picked while eating on Hunger
+turns were most of the nuts lost. So carried food did take the place of
+nuts, inside the eating action rather than in the choice.
 
 ### 490. Trace: why hunger comes up less while grain is reaped
 
@@ -36126,3 +36134,105 @@ its strong turns barely changed. It came up less because most of its
 turns are a fed body's small want, taken only when nothing ranked above
 it has an answer, and in the reaping weeks carrying grain home and
 building took those turns first.
+
+### 491. Trace: whether the lost hunger turns cost food
+
+**Why.** In the reaping weeks under #485, Hunger decided fewer turns
+(#489, #490). This traces whether that meant less food eaten, and which
+turns took the nuts that were lost (#488).
+
+**How.** The #490 probe, plus: each time food goes into a body, the
+energy and units that went down, by the branch that decided the turn
+and by the line of code that ate it; each time food is taken from a
+plant (gathered, or picked while eating), the amount by kind, wild or
+field, and the branch; and at the start of days 180 and 210, the number
+alive, the days into their reserve and the food in stomach and gut,
+summed over the living. Same 16 world-draws as #486 to #490, under #481
+and #485, with farming. All 32 runs match their measurement runs on the
+day-720 counts, field crop fallen and put by at the end, and nuts and
+field grain taken in days 180 to 209 equal #488's to the unit. Year 2,
+days 180 to 209 unless said, summed over the 16; "up" and "down" count
+worlds, and t is the paired t over the 16. Energy is in the units
+`physiology::eat` charges the stomach in.
+
+The Eat action eats from the pack first (`eating`, eating.rs line 181)
+and picks at a plant only when nothing is carried (line 374). Line 70 is
+a sitting from food in the hand.
+
+| | #481 | #485 | change | up | down | t |
+|---|---|---|---|---|---|---|
+| energy eaten | 8,469,981 | 8,388,648 | −81,332 | 8 | 8 | −0.64 |
+| ...on Hunger turns | 7,207,418 | 7,007,085 | −200,334 | 6 | 10 | −0.76 |
+| ...early rule, hungry, food to hand | 1,134,535 | 1,280,884 | +146,349 | 7 | 9 | +0.88 |
+| ...from the pack | 5,947,607 | 7,035,486 | +1,087,879 | 15 | 1 | +4.97 |
+| ...from the pack, Hunger turns | 4,904,242 | 5,831,975 | +927,733 | 14 | 2 | +2.87 |
+| ...picked at a plant | 2,518,685 | 1,345,835 | −1,172,850 | 0 | 16 | −8.25 |
+| ...picked at a plant, Hunger turns | 2,303,176 | 1,175,110 | −1,128,067 | 0 | 16 | −9.10 |
+| units eaten | 246,222 | 267,560 | +21,338 | 13 | 3 | +2.74 |
+| sittings | 51,906 | 55,110 | +3,204 | 13 | 3 | +2.16 |
+
+Energy eaten on all other kinds of turn together was under 2% in both.
+
+Taken from plants:
+
+| | #481 | #485 | change | up | down | t |
+|---|---|---|---|---|---|---|
+| all, wood and stone included | 100,199 | 112,325 | +12,126 | 12 | 4 | +2.36 |
+| wild food | 71,852 | 41,630 | −30,222 | 0 | 16 | −8.21 |
+| nuts | 53,507 | 29,808 | −23,699 | 0 | 16 | −7.73 |
+| ...picked while eating, Hunger turns | 37,039 | 17,923 | −19,116 | 0 | 16 | −6.80 |
+| ...gathered, Curiosity turns | 12,511 | 9,123 | −3,388 | | | |
+| wild grain | 17,806 | 10,786 | −7,020 | 3 | 13 | −3.33 |
+| field grain | 7,751 | 47,396 | +39,645 | 16 | 0 | +8.61 |
+| ...gathered, Sustenance turns | 17 | 44,307 | +44,290 | | | |
+| all kinds, Hunger turns | 52,785 | 26,800 | −25,985 | 0 | 16 | −8.34 |
+
+Times food was picked while eating on Hunger turns: 4,801 and 2,427 (0
+up, 16 down, t −8.11). Times grain or anything else was gathered on
+Sustenance turns: 1,992 and 7,701 (16 up, t +13.58).
+
+Bodies, summed over the living:
+
+| | #481 | #485 | up | down | t |
+|---|---|---|---|---|---|
+| alive, day 180 | 492 | 502 | 6 | 3 | +1.10 |
+| alive, day 210 | 504 | 510 | 5 | 4 | +0.64 |
+| days into reserve, day 180 | 428 | 447 | 7 | 8 | +0.40 |
+| days into reserve, day 210 | 412 | 267 | 3 | 13 | −2.58 |
+
+Food in stomach and gut at day 210 did not change consistently (t
+−0.91).
+
+- **Fewer hunger turns did not mean less eaten.** Energy eaten in the
+  window was the same within 1%, up in 8 worlds and down in 8. On Hunger
+  turns it fell 2.8%, although Hunger decided 19% fewer turns (#490).
+  The turns Hunger lost were mostly ones that ate nothing.
+- **People ate from the pack instead of picking at plants.** Energy
+  eaten from the pack rose in 15 of 16 worlds and energy eaten from
+  plants fell in all 16, nearly all of both on Hunger turns. More units
+  were eaten for the same energy: what came from plants was richer per
+  unit (about 73 against 28 from the pack). Which foods came out of the
+  pack was not traced in this window; #489 found grain carried on 87,763
+  more turns.
+- **This is where the nuts went.** Four fifths of the nuts lost (19,116
+  of 23,699) were nuts picked while eating on Hunger turns, which fell
+  in all 16 worlds. A hungry person with food in the pack eats that
+  first, and so does not pick at the nut tree. Nuts gathered on
+  Curiosity turns fell 3,388, not consistently.
+- **The field grain came from Sustenance.** Nearly all the field grain
+  taken was gathered on Sustenance turns (17 to 44,307).
+- **Bodies were no worse off, and a little better.** By day 210 the
+  living were 267 days into their reserves between them, against 412
+  (13 of 16 worlds down), with as many alive.
+- **This corrects #489.** That trace saw no move from going for food to
+  eating from the pack, because it looked at the way Hunger chose. The
+  move is inside the eating action.
+- Not traced: which foods were eaten from the pack; whether the nuts left
+  on the trees were taken later (nuts recovered 4,964 in days 240 to 269,
+  #488); year 1; the other 64 world-draws.
+
+**So.** The lost hunger turns cost wild food taken, not food eaten.
+People back from reaping eat what they carry before picking at a plant,
+so fewer nuts are picked, while energy eaten stays the same and reserves
+end the reaping weeks a little fuller. The lost nuts are the price of
+eating carried food first, not a shortfall in what people ate.
