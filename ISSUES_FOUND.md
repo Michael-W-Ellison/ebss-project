@@ -36095,9 +36095,9 @@ Turns with hunger pressing under 1, by what decided them: carrying a
 load home +12,547, Construction +7,697, Curiosity +3,329, Reproduction
 −9,992, Hunger −6,060, Thirst −3,070, Sustenance −2,562.
 
-- **Most of Hunger's turns are a fed body's small want.** Four in five
-  turns decided by Hunger had it pressing under 1 and ranked fifth or
-  lower. Such a turn goes to Hunger only when nothing ranked above it
+- **Most of Hunger's turns are a fed body's small want.** Nearly three
+  in four turns decided by Hunger (73% in both) had it pressing under 1
+  and ranked fifth or lower. Such a turn goes to Hunger only when nothing ranked above it
   has an answer. Hunger with the drive active decided few turns (3,455
   and 2,583).
 - **Carrying loads home took turns before any drive was asked.** Turns
