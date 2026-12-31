@@ -36326,3 +36326,127 @@ nuts already in the pack: fewer people were carrying nuts at all. The
 lost nuts were lost before the meal, in what went into the pack and
 what was not picked on the way, not by grain being preferred at the
 meal.
+
+### 493. Trace: how packs are filled in the reaping weeks
+
+**Why.** #492 found that under #485, packs held grain instead of nuts
+and fish, and that fewer people were carrying nuts at all. This traces
+how food got into packs and how it left.
+
+**How.** The #492 probe, plus: every food item put into a pack (in), refused by a
+full pack (refused) or taken out (out), by the line of code that did
+it and the branch that decided the turn; and the food in every living
+person's pack, by item, at the start of days 180 and 210. Same 16
+world-draws under #481 and #485, with farming. All 32 runs match their
+measurement runs on the day-720 counts, field crop fallen and put by at
+the end. Year 2, days 180 to 209, in items, summed over the 16; "up" and
+"down" count worlds, t is the paired t. Nuts count nuts, dried and
+stewed nuts; grain, fish and meat likewise.
+
+Held at day 180, plus in, less out, comes within 1,000 items of held at
+day 210 for every kind (nuts −988 and −860; grain +782 and −148; fish
+−79 and +120; meat −56 and −42). What the remainder is (the packs of
+those who died, changes made to a stack in place) was not traced.
+
+Where it happens:
+- **Into the pack from a plant or a store.** `take_what_fits`
+  (analytics/mod.rs). Gathering, the rest of an armful picked while
+  eating ("one portion goes down here; the rest of the armful goes home
+  in the pack", eating.rs), taking from a store and butchering all go
+  through it. The trace did not split it by caller.
+- **Dried or salted in the pack.** `keeping_it` (eating.rs): the raw
+  stack comes out and the kept stack goes back in. **Cooked:** `a_batch_put_to_the_heat`.
+  **Cut up:** `working` (looking.rs), for example fish into fish
+  portions.
+- **Out of the pack:** eaten (`eat_food_item`, agent.rs), put by
+  (`covering`, keeping.rs) and put down (`putting_down`, keeping.rs).
+
+Nuts:
+
+| | #481 | #485 | change | up | down | t |
+|---|---|---|---|---|---|---|
+| held, day 180 | 2 | 0 | | | | |
+| all in | 54,483 | 32,481 | −22,002 | 0 | 16 | −5.67 |
+| into the pack from a plant or store | 38,378 | 23,385 | −14,993 | 0 | 16 | −6.37 |
+| ...Hunger turns | 16,283 | 7,824 | −8,459 | 0 | 16 | −7.04 |
+| ...Curiosity turns | 17,753 | 13,703 | −4,050 | 7 | 9 | −1.48 |
+| ...Preparedness turns | 2,590 | 644 | −1,946 | 1 | 15 | −4.92 |
+| dried in the pack | 15,473 | 8,717 | −6,756 | 2 | 14 | −3.95 |
+| ...while carrying a load home | 14,561 | 8,351 | −6,210 | 2 | 14 | −3.71 |
+| eaten from the pack | 21,424 | 13,145 | −8,279 | 1 | 15 | −5.81 |
+| put by | 12,804 | 6,810 | −5,994 | 2 | 14 | −3.71 |
+| put down | 3,041 | 2,566 | −475 | 3 | 13 | −1.59 |
+| held, day 210 | 2,052 | 1,680 | −372 | 7 | 9 | −1.08 |
+
+No nuts were gathered on Hunger turns (the gathering tally from #491
+is 0 there). Nuts put into packs on Hunger turns therefore came from
+the rest of an armful picked while eating, or from a store. Which of
+the two was not traced. Nuts picked while eating on Hunger turns were
+37,039 and 17,923 (#491).
+
+Grain:
+
+| | #481 | #485 | change | up | down | t |
+|---|---|---|---|---|---|---|
+| all in | 30,662 | 117,264 | +86,602 | 16 | 0 | +8.73 |
+| into the pack, Sustenance turns | 289 | 60,419 | +60,130 | 16 | 0 | +11.36 |
+| dried in the pack | 6,782 | 34,017 | +27,235 | 15 | 1 | +6.47 |
+| eaten from the pack | 10,211 | 29,602 | +19,391 | 16 | 0 | +10.57 |
+| put by | 7,444 | 34,464 | +27,020 | 15 | 1 | +6.14 |
+| held, day 210 | 399 | 2,426 | +2,027 | 16 | 0 | +9.57 |
+
+Fish:
+
+| | #481 | #485 | change | up | down | t |
+|---|---|---|---|---|---|---|
+| all in | 15,396 | 5,287 | −10,109 | 0 | 16 | −7.31 |
+| caught (spear and traps) | 4,104 | 1,414 | −2,690 | 0 | 16 | −8.20 |
+| portions from cutting up | 5,432 | 1,718 | −3,714 | 0 | 16 | −6.06 |
+| eaten from the pack | 3,877 | 1,175 | −2,702 | 0 | 16 | −5.58 |
+
+- **The nut tree fed the pack through the meal.** Under #481, Hunger
+  turns put 16,283 nuts into packs without gathering any. When carried
+  grain was eaten first (#491), fewer nuts were picked at the tree and
+  fewer came home in the pack, in all 16 worlds. That is the largest
+  part of the fall (8,459 of 14,993). Preparedness turns took fewer in
+  15 of 16 worlds; Curiosity turns' fall was not consistent.
+- **Fewer nuts carried meant fewer dried and put by.** Nuts dried on the
+  way home fell from 14,561 to 8,351 and nuts put by from 12,804 to
+  6,810, both in 14 of 16 worlds. This is the fall in nuts put in
+  pits that #487 found.
+- **Packs start the window with no nuts in them** (2 and 0 at day 180),
+  so every nut eaten from a pack in these weeks was taken in these
+  weeks.
+- **Grain came in on Sustenance turns** (289 to 60,419). It was dried
+  on the way home, then put by or eaten, all up in 15 or 16 worlds.
+- **Fewer fish were caught,** in all 16 worlds (4,104 to 1,414).
+
+**Found in passing: food that will not fit is thrown away.** Both
+problems are in both #481 and #485, and at HEAD.
+- **Cutting up** (`working`, looking.rs:172): the whole is taken out of
+  the pack first and the portions are put in with `add_item`, whose
+  refusal is ignored. Under #481, 2,755 meat and 2,498 fish cut up in
+  the window gave 4,935 meat portions and 5,359 fish portions that went
+  in, and 16,913 and 7,875 that were refused for weight and lost. Under
+  #485: 11,810 and 2,509 lost.
+- **Spearing fish** (`fishing`, getting.rs:1670): the fish leave the
+  water first (line 1641), and a catch the pack will not take is lost.
+  This happened to 1,937 and 339 fish.
+- **Not lost:** a trap catch that will not fit stays in the trap (3,807
+  and 1,793 refused), and gathering puts back on the bush what will not
+  fit.
+- All food refused: 31,089 and 16,845 (16 down). Most of the drop is
+  less fish and meat being cut up.
+
+- Not traced: which caller of `take_what_fits` put the nuts in on Hunger
+  turns; what the 1,000-item remainders are; why fewer fish were caught
+  (#489 found Sustenance moved from fish to field grain); year 1; the
+  other 64 world-draws.
+
+**So.** Nuts came into packs mostly as the rest of an armful picked by
+a hungry person at the tree, then were dried on the way home and put
+by. Under #485, the hungry ate the grain they already carried, so that
+armful was never picked. Fewer nuts came home, fewer were dried and
+fewer went into pits. Separately, cutting up meat or fish, and spearing fish,
+throw away whatever will not fit in the pack. Under #481, more than
+three meat portions in four were lost that way.
