@@ -36516,10 +36516,8 @@ Store counters, summed over the 80 runs:
 - Fewer skins came off carcasses (down 44%), and less meat was left on
   kills or lost to crows. Skins are counted when a kill is butchered, so
   this points to fewer beasts butchered, but kills were not counted, and
-  why that would follow from this fix was not traced. A guess, not
-  measured: portions that used to be lost now get eaten, so there is
-  less hunger for meat. Fewer hides, then fewer fur coats and fewer
-  carriers, follow from that.
+  why that would follow from this fix was not traced. Fur garment-days
+  and carriers taken on fell with the hides.
 - Camp moves rose by 44 (97 → 141). Why was not traced.
 - Not measured: how much food was laid down instead of lost; whether
   it was picked up again, eaten or left to rot; how many fish went back
