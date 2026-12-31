@@ -36236,3 +36236,93 @@ People back from reaping eat what they carry before picking at a plant,
 so fewer nuts are picked, while energy eaten stays the same and reserves
 end the reaping weeks a little fuller. The lost nuts are the price of
 eating carried food first, not a shortfall in what people ate.
+
+### 492. Trace: which foods came out of the pack
+
+**Why.** #491 found that in the reaping weeks under #485, people ate
+from their packs instead of picking at plants, and that the nuts lost
+were mostly nuts not picked while eating. It did not say which foods
+came out of the pack, or whether grain was eaten while nuts were also
+carried.
+
+**How.** The #491 probe, plus: each time the Eat action eats from the
+pack (eating.rs line 181), the item chosen, the energy and units that
+went down from it, the branch that decided the turn, and whether the
+pack also held any grain and any nuts (by item name, so wild and field
+grain are not told apart). Same 16 world-draws under #481 and #485,
+with farming. All 32 runs match their measurement runs on the day-720
+counts, field crop fallen and put by at the end. Energy eaten from the
+pack equals #491's to the unit (5,947,607 and 7,035,486). Year 2, days
+180 to 209, summed over the 16; "up" and "down" count worlds, t is the
+paired t. Grain counts grain, cooked, dried and stewed grain; nuts and
+the rest likewise.
+
+`find_best_food_to_eat` (agent.rs line 10803) takes the carried food
+with the fewest whole days left before it spoils, and among those the
+one worth most for the nutrient most needed. Which of the two decided
+each sitting was not traced.
+
+Energy eaten from the pack, by food:
+
+| | #481 | #485 | change | up | down | t |
+|---|---|---|---|---|---|---|
+| all | 5,947,607 | 7,035,486 | +1,087,879 | 15 | 1 | +4.97 |
+| grain | 1,608,914 | 4,425,662 | +2,816,748 | 16 | 0 | +10.72 |
+| ...Hunger turns | 1,323,844 | 3,718,419 | +2,394,576 | 16 | 0 | +9.02 |
+| nuts | 3,322,127 | 1,996,166 | −1,325,961 | 0 | 16 | −6.70 |
+| ...Hunger turns | 2,830,610 | 1,671,140 | −1,159,470 | 0 | 16 | −5.82 |
+| fish | 392,957 | 123,163 | −269,794 | 0 | 16 | −5.55 |
+| meat | 381,044 | 272,532 | −108,512 | 3 | 13 | −2.77 |
+| legumes | 64,164 | 61,809 | −2,355 | 4 | 10 | −0.06 |
+| roots | 14,503 | 27,172 | +12,670 | 2 | 5 | +0.74 |
+| other | 159,502 | 126,006 | −33,497 | 7 | 9 | −1.08 |
+
+Units eaten from the pack: grain 49,874 and 146,207 (16 up); nuts
+105,301 and 64,871 (15 down); fish 19,385 and 5,875 (16 down). Grain
+and nuts gave about the same energy per unit (about 30 to 32 in both).
+
+Sittings from the pack, by what it held:
+
+| | #481 | #485 | change | up | down | t |
+|---|---|---|---|---|---|---|
+| all | 19,052 | 20,210 | +1,158 | 12 | 4 | +1.97 |
+| grain held | 6,646 | 13,631 | +6,985 | 16 | 0 | +8.40 |
+| nuts held | 12,149 | 8,514 | −3,635 | 0 | 16 | −6.40 |
+| grain, no nuts | 4,398 | 10,473 | +6,075 | 16 | 0 | +10.85 |
+| nuts, no grain | 9,901 | 5,356 | −4,545 | 0 | 16 | −8.01 |
+| ...nuts eaten | 8,883 | 4,826 | −4,057 | 1 | 15 | −7.93 |
+| both | 2,248 | 3,158 | +910 | 10 | 6 | +1.79 |
+| ...grain eaten | 934 | 2,170 | +1,236 | 14 | 2 | +4.18 |
+| ...nuts eaten | 1,303 | 930 | −373 | 8 | 7 | −0.92 |
+| neither | 2,505 | 1,223 | −1,282 | 2 | 14 | −4.68 |
+
+Sittings at which nuts were eaten from the pack: 10,186 and 5,756 (16
+down). Nuts picked at a plant while eating, any turn: 39,888 and 20,367
+(16 down).
+
+- **The pack swapped nuts and fish for grain.** Grain eaten from the
+  pack nearly tripled, in all 16 worlds. Nuts eaten from it fell 40% and
+  fish 69%, both in all 16. Most of the change was on Hunger turns.
+- **Fewer nuts were carried; grain was rarely eaten in place of them.**
+  Sittings with nuts in the pack fell in all 16 worlds, and sittings
+  with grain but no nuts more than doubled. Of the 4,430 fewer sittings
+  at which nuts were eaten, 4,057 had no grain in the pack. Sittings
+  with both rose 910, not consistently, and in those grain was eaten
+  1,236 more times. Choosing grain over nuts in the pack accounts for a
+  small part of the change.
+- **So nuts fell twice over.** Fewer nuts were eaten from the pack, and
+  (#491) fewer were picked while eating, both in all 16 worlds. People
+  ate grain in their place, and energy eaten stayed the same (#491).
+- **Sittings with neither food fell by half**, from 2,505 to 1,223.
+- Not traced: how nuts and fish got into packs, and why fewer did
+  (#491 found nuts gathered on Curiosity turns fell 3,388, not
+  consistently); whether grain eaten from the pack was field or wild;
+  which rule chose between grain and nuts when both were held; year 1;
+  the other 64 world-draws.
+
+**So.** Under #485, the reapers' packs held grain instead of nuts and
+fish, and they ate it. The grain mostly did not win a choice against
+nuts already in the pack: fewer people were carrying nuts at all. The
+lost nuts were lost before the meal, in what went into the pack and
+what was not picked on the way, not by grain being preferred at the
+meal.
