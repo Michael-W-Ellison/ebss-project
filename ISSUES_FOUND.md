@@ -36450,3 +36450,81 @@ armful was never picked. Fewer nuts came home, fewer were dried and
 fewer went into pits. Separately, cutting up meat or fish, and spearing fish,
 throw away whatever will not fit in the pack. Under #481, more than
 three meat portions in four were lost that way.
+
+### 494. Fix: food that will not fit in the pack is laid down, not lost
+
+**Why.** #493 found that cutting up meat or fish and spearing fish
+throw away whatever a full pack will not take. Under #481, 16,913 meat
+portions and 7,875 fish portions were lost that way in days 180 to 209
+of year 2, and 1,937 speared fish.
+
+**What changed.** Four places now keep what will not fit:
+- **Cutting up** (`working`, looking.rs): the portions go through
+  `into_the_pack_or_on_the_ground`. What fits goes in the pack; the rest
+  is laid down where the work was done, as butchering a kill already did.
+- **Tearing apart by hand** (eating.rs): `pull_apart_by_hand` (agent.rs)
+  now hands the pieces back instead of adding them itself, and the
+  caller puts them in the pack or on the ground the same way.
+- **Cooking** (`a_batch_put_to_the_heat`, eating.rs): a batch that will
+  not go back in the pack is laid down by the fire. It used to fail with
+  "Nowhere to put" after the raw food had been taken out.
+- **Spearing fish** (`fishing`, getting.rs): only what fits is kept;
+  the rest goes back in the water. A thrust that keeps nothing fails.
+
+Drying in the pack (`keeping_it`, eating.rs) uses the same pattern and was
+left alone: #493 saw no refusals there.
+
+**Tests.** Three new ones: a fish cut up into a full pack, and one torn
+apart into a full pack, are laid down rather than lost; a catch with no
+room goes back in the water. The fishing-tools ladder now empties the
+pack after each thrust. With the fix, every tool stopped at one packful
+(11 fish), so it had been counting lost fish as catch. Dice counts: seed
+4242 over 120 turns 6,714 → 7,087; seed 0 over a year 941,743 → 918,885.
+Both are recorded in repeatable_tests.rs.
+
+**Measured.** 80 runs (24 smooth and 16 scattered seeds, two world-draws
+each), 720 days, with farming, against #485 (no source changes since
+then). Paired by run; "up" and "down" count runs; t is the paired t.
+
+| | #485 | #494 | t |
+|---|---|---|---|
+| births | 398 | 396 | |
+| deaths | 2 | 1 | |
+| hunger deaths | 0 | 0 | |
+| alive at day 720 | 1,356 | 1,355 | |
+| camp moves | 97 | 141 | +1.38 and +2.24 (the two world-draws) |
+
+Store counters, summed over the 80 runs:
+
+| | #485 | #494 | up | down | t |
+|---|---|---|---|---|---|
+| put by at the end | 1,585,891 | 1,515,944 | 34 | 46 | −1.76 |
+| in granaries at the end | 77,998 | 74,570 | 41 | 38 | −0.45 |
+| rotted | 126,989 | 127,990 | 42 | 38 | +0.13 |
+| stores found short | 41,398 | 34,033 | 27 | 53 | −3.71 |
+| field crop brought in | 1,542,371 | 1,447,906 | 33 | 46 | −1.01 |
+| field crop fallen | 271,674 | 288,811 | 40 | 39 | +0.56 |
+| meat left on kills (joints) | 7,490 | 4,608 | 21 | 59 | −5.65 |
+| meat the crows had (joints) | 4,897 | 2,376 | 15 | 64 | −6.78 |
+| skins off carcasses (all kinds) | 9,165 | 5,130 | | | |
+| wood put down for hides | 2,680 | 1,269 | 16 | 62 | −7.61 |
+| carriers taken on | 1,081 | 663 | 20 | 55 | −5.27 |
+| fur garment-days | 41,288 | 21,740 | 21 | 53 | −3.84 |
+
+- Births, deaths and survivors did not change. Food put by fell 4.4%,
+  short of clear (t −1.76).
+- Fewer skins came off carcasses (down 44%), and less meat was left on
+  kills or lost to crows. Skins are counted when a kill is butchered, so
+  this points to fewer beasts butchered, but kills were not counted, and
+  why that would follow from this fix was not traced. A guess, not
+  measured: portions that used to be lost now get eaten, so there is
+  less hunger for meat. Fewer hides, then fewer fur coats and fewer
+  carriers, follow from that.
+- Camp moves rose by 44 (97 → 141). Why was not traced.
+- Not measured: how much food was laid down instead of lost; whether
+  it was picked up again, eaten or left to rot; how many fish went back
+  in the water.
+
+**So.** Food no longer vanishes when the pack is full. The change left
+births, deaths and food put by much as they were, but about half as
+many hides came in, and camps moved more often. Neither was traced.
