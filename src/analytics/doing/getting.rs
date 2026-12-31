@@ -1663,16 +1663,34 @@ impl Simulation {
         // A catch is seen by whoever is near (#407)
         self.a_hand_seen_at_work(agent_index, crate::agents::SkillType::Fishing);
 
-        let agent = &mut self.population.agents[agent_index];
         let mut catch =
             crate::agents::InventoryItem::new_with_weight("fish".to_string(), taken, 0.8);
         catch.food_data = food_data;
-        agent.inventory.add_item(catch);
-        agent.state.waste_carried +=
-            taken as f32 * crate::world::Soil::WHAT_A_FISH_LEAVES * Self::OFFAL_SHARE;
+
+        // What will not go in the pack goes back in the water. This was a
+        // bare `add_item`, whose refusal nobody read, after the fish had
+        // already left the reach: a full pack speared fish out of the river
+        // and into nothing (#493). The traps leave theirs in the trap, and
+        // gathering puts back on the bush; this is the same.
+        let kept = self.take_what_fits(agent_index, &catch);
+        let back = taken - kept;
+        if back > 0 {
+            if let Some(resource) = self.world.get_resource_at_mut(&reach) {
+                resource.amount += back;
+            }
+        }
+
+        let agent = &mut self.population.agents[agent_index];
         agent
             .skills
             .practise(crate::agents::SkillType::Fishing, 12, turn_now);
+        if kept == 0 {
+            return ActionResult::failure("No room for a fish".to_string())
+                .with_energy_cost(Self::WHAT_A_THRUST_COSTS);
+        }
+        let taken = kept;
+        agent.state.waste_carried +=
+            taken as f32 * crate::world::Soil::WHAT_A_FISH_LEAVES * Self::OFFAL_SHARE;
 
         debug!("Agent {} took {} fish from {:?}", agent.id, taken, reach);
 

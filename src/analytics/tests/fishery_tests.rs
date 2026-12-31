@@ -261,6 +261,12 @@ fn an_agent_at_the_water_catches_something() {
         for _ in 0..60 {
             simulation.population.agents[0].state.position = (2, 1, 0);
             simulation.execute_action(&Action::Fish, 0);
+            // Each catch carried off, so the pack stays open. A catch that
+            // will not fit goes back in the water now (#493), so without
+            // this every tool tops out at a packful and the ladder measures
+            // the pack, not the tool.
+            let caught = simulation.population.agents[0].how_many_i_have("fish");
+            simulation.population.agents[0].inventory.remove_item("fish", caught);
         }
         let after = simulation.world.resources.iter()
             .filter(|r| r.resource_type == ResourceType::Fish)
@@ -767,4 +773,47 @@ fn a_short_larder_sends_a_fed_man_to_the_water() {
         None,
         "with forty days put by in the spring there is nothing to go out for"
     );
+}
+
+/// A speared fish the pack has no room for goes back in the water. It used to
+/// leave the river and then be refused by the pack, and so leave the world
+/// (#493).
+#[test]
+fn a_catch_with_no_room_for_it_goes_back_in_the_water() {
+    crate::core::dice::seed(4_100);
+
+    let mut world = a_world_with_a_river();
+    world.resources.retain(|r| r.resource_type != ResourceType::Fish);
+    world
+        .resources
+        .push(ResourceNode::new(ResourceType::Fish, Position::new(2, 0), 400));
+
+    let mut population = Population::new();
+    population.spawn_agent(AgentConfig::default());
+    population.agents[0].state.position = (2, 1, 0);
+    let spear = population.agents[0].a_tool_fresh_from_these_hands("spear", 1, 1.0);
+    population.agents[0].inventory.add_item(spear);
+
+    let mut simulation = Simulation::new(world, population);
+    let in_the_river = |simulation: &Simulation| {
+        simulation.world.resources.iter()
+            .filter(|r| r.resource_type == ResourceType::Fish)
+            .map(|r| r.amount)
+            .sum::<u32>()
+    };
+    let before = in_the_river(&simulation);
+    for _ in 0..60 {
+        simulation.population.agents[0].state.position = (2, 1, 0);
+        // Full to the last ounce before every thrust: what a pack holds is
+        // worked out again from the body and what there is to carry things
+        // in (`update_inventory_capacity_from_transport`), so a limit set once
+        // does not stay set.
+        let inventory = &mut simulation.population.agents[0].inventory;
+        inventory.max_weight = inventory.current_weight();
+        let result = simulation.execute_action(&Action::Fish, 0);
+        assert!(!result.success, "a full pack lands nothing: {:?}", result.message);
+    }
+
+    assert_eq!(simulation.population.agents[0].how_many_i_have("fish"), 0);
+    assert_eq!(in_the_river(&simulation), before, "every fish is still in the river");
 }

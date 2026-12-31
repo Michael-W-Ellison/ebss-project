@@ -135,13 +135,18 @@ impl Simulation {
         // and no edge to cut it: hands will have to do (#300).
         let current_turn = self.current_turn;
         let database = &self.food_database;
-        let agent = &mut self.population.agents[agent_index];
-        if agent
-            .pull_apart_by_hand(|as_food| database.create_food_data(&as_food, current_turn))
-            .is_some()
-        {
-            debug!("Agent {} pulled a whole one apart by hand to eat", agent.id);
+        let torn = self.population.agents[agent_index]
+            .pull_apart_by_hand(|as_food| database.create_food_data(&as_food, current_turn));
+        if let Some(pieces) = torn {
+            debug!(
+                "Agent {} pulled a whole one apart by hand to eat",
+                self.population.agents[agent_index].id
+            );
+            // What will not go in the pack is laid down here (#493).
+            let at = self.population.agents[agent_index].state.position;
+            self.into_the_pack_or_on_the_ground(agent_index, vec![pieces], crate::world::Position::new(at.0, at.1));
         }
+        let agent = &mut self.population.agents[agent_index];
         let carried_food = agent.find_best_food_to_eat();
 
         // A sitting down to eat, not a single berry.
@@ -698,12 +703,12 @@ impl Simulation {
             batch.item_id = batch.item_id.replacen("cooked_", "stewed_", 1);
         }
 
-        if !agent.inventory.add_item(batch) {
-            return ActionResult::failure(format!(
-                "Nowhere to put {} {} coming off the fire",
-                quantity, chosen
-            ));
-        }
+        // What will not go back in the pack is set down by the fire. This
+        // used to report "nowhere to put it" and drop the batch, which had
+        // already come out of the pack, on the floor of nowhere (#493).
+        let here = crate::world::Position::new(agent.state.position.0, agent.state.position.1);
+        self.into_the_pack_or_on_the_ground(agent_index, vec![batch], here);
+        let agent = &mut self.population.agents[agent_index];
 
         agent
             .skills

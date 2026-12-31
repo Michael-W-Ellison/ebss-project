@@ -66,14 +66,16 @@ fn hands_save_half_of_what_a_knife_does() {
     let mut simulation = hungry_with_fish(1, false);
     let agent = &mut simulation.population.agents[0];
     let database = FoodDatabase::new();
-    let pieces = agent.pull_apart_by_hand(|as_food| database.create_food_data(&as_food, 0));
+    let pieces = agent
+        .pull_apart_by_hand(|as_food| database.create_food_data(&as_food, 0))
+        .expect("a fish and no edge: torn by hand");
     let by_knife = crate::environment::making::how_to_work("cut", "fish")
         .expect("a fish can be cut")
         .how_many;
 
-    assert_eq!(pieces, Some((by_knife / 2).max(1)));
+    assert_eq!(pieces.quantity, (by_knife / 2).max(1));
+    assert_eq!(pieces.item_id, "fishportions");
     assert_eq!(agent.how_many_i_have("fish"), 0);
-    assert_eq!(agent.how_many_i_have("fishportions"), (by_knife / 2).max(1));
 }
 
 /// With an edge to hand the fish is cut properly, not torn.
@@ -84,7 +86,7 @@ fn with_a_knife_the_fish_is_not_torn() {
     let database = FoodDatabase::new();
 
     assert!(agent.what_flesh_i_should_cut_up().is_some(), "the knife cuts it");
-    assert_eq!(agent.pull_apart_by_hand(|as_food| database.create_food_data(&as_food, 0)), None);
+    assert!(agent.pull_apart_by_hand(|as_food| database.create_food_data(&as_food, 0)).is_none());
     assert_eq!(agent.how_many_i_have("fish"), 2);
 }
 
@@ -167,5 +169,63 @@ fn hunger_offers_supper_out_of_a_joint_with_no_knife() {
     assert!(
         matches!(simulation.food_action(agent, at, false), Some(Action::Eat { .. })),
         "hunger should offer to eat what is in the pack"
+    );
+}
+
+/// What a fish lying in the open comes to, in portions.
+fn portions_on_the_ground(simulation: &Simulation) -> u32 {
+    simulation
+        .world
+        .dropped
+        .iter()
+        .filter(|lying| lying.item.item_id == "fishportions")
+        .map(|lying| lying.item.quantity)
+        .sum()
+}
+
+/// A fish cut up with no room in the pack for what it comes to: the portions
+/// are laid down where the work was done, not lost. They used to go into
+/// `add_item`, which refused them, after the fish had already come out of
+/// the pack (#493).
+#[test]
+fn a_fish_cut_up_into_a_full_pack_is_laid_down_not_lost() {
+    let mut simulation = hungry_with_fish(1, true);
+    let agent = &mut simulation.population.agents[0];
+    agent.inventory.max_weight = agent.inventory.current_weight();
+
+    let result = simulation.execute_action(
+        &Action::Work { verb: "cut".to_string(), to: "fish".to_string() },
+        0,
+    );
+
+    assert!(result.success, "the cut should be made: {:?}", result.message);
+    let agent = &simulation.population.agents[0];
+    assert_eq!(agent.how_many_i_have("fish"), 0, "the fish was cut");
+    assert_eq!(agent.how_many_i_have("fishportions"), 0, "nothing fits in a full pack");
+    assert!(
+        portions_on_the_ground(&simulation) > 0,
+        "what the fish came to should be lying where it was cut"
+    );
+}
+
+/// The same for a fish torn apart by hand: what will not go in the pack is
+/// laid down (#493).
+#[test]
+fn a_fish_torn_apart_into_a_full_pack_is_laid_down_not_lost() {
+    let mut simulation = hungry_with_fish(1, false);
+    let agent = &mut simulation.population.agents[0];
+    agent.inventory.max_weight = agent.inventory.current_weight();
+    let by_knife = crate::environment::making::how_to_work("cut", "fish")
+        .expect("a fish can be cut")
+        .how_many;
+
+    simulation.execute_action(&Action::Eat { food_type: "generic".to_string() }, 0);
+
+    let agent = &simulation.population.agents[0];
+    assert_eq!(agent.how_many_i_have("fish"), 0, "the fish came apart");
+    assert_eq!(
+        agent.how_many_i_have("fishportions") + portions_on_the_ground(&simulation),
+        (by_knife / 2).max(1),
+        "every piece is in the pack or on the ground, or was eaten"
     );
 }

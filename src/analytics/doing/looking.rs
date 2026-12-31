@@ -168,8 +168,22 @@ impl Simulation {
             if working.wants_water > 0.0 {
                 agent.draw_from_what_i_carry(working.wants_water);
             }
+        }
 
-            agent.inventory.add_item(made);
+        // What it came to goes in the pack, and what will not go in is laid
+        // down where the work was done. This was a bare `add_item`, whose
+        // refusal nobody read: the whole had already come out of the pack,
+        // so a full pack turned a joint into nothing at all. Measured in the
+        // reaping weeks of year 2, more than three meat portions in four cut
+        // went that way (#493).
+        let here = {
+            let at = self.population.agents[agent_index].state.position;
+            crate::world::Position::new(at.0, at.1)
+        };
+        self.into_the_pack_or_on_the_ground(agent_index, vec![made], here);
+
+        {
+            let agent = &mut self.population.agents[agent_index];
             agent.skills.practise(working.hands, 12, turn_now);
             // And one more of these done, which is what a practised hand at
             // this one thing comes of (#335, #336).

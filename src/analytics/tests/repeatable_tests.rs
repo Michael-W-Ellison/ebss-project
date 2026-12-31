@@ -274,7 +274,10 @@ fn a_fixed_world_rolls_a_recorded_number_of_times() {
     // take from, and a whole fish counts as something to eat.
     // Down to 6,714 for #454: an action decided on the minute clock is
     // charged for the minute it has, not for a whole half hour.
-    const WHAT_SEED_4242_ROLLS_IN_120_TURNS: u64 = 6_714;
+    // Up to 7,087 for #494: food cut up, torn apart or cooked that will not
+    // fit in the pack is laid on the ground rather than lost, and a speared
+    // fish that will not fit goes back in the water.
+    const WHAT_SEED_4242_ROLLS_IN_120_TURNS: u64 = 7_087;
 
     let (_, rolled) = a_world_from(4_242, LONG_ENOUGH_TO_TELL);
 
@@ -738,7 +741,10 @@ fn a_fixed_world_rolls_a_recorded_number_of_times_over_a_whole_year() {
     // Down 0.5% to 941,743 for #468: only a camp that has settled to farm,
     // instead of moving on, breaks ground, and only within a walk of where
     // it settled; a settled camp sleeps there and does not drift.
-    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 941_743;
+    // Down 2.4% to 918,885 for #494: food cut up, torn apart or cooked that
+    // will not fit in the pack is laid on the ground rather than lost, and a
+    // speared fish that will not fit goes back in the water.
+    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 918_885;
 
     let a_year = crate::environment::seasons::PLANNING_PERIODS_PER_YEAR as usize;
     let (_, rolled) = a_world_from(0, a_year);

@@ -5748,11 +5748,11 @@ impl Agent {
     /// is slow and it wastes what a knife would have saved, so it gives half
     /// of what a cut would, and never less than one piece. Only without an
     /// edge: with one, the cut is the better way, and `food_action` takes it
-    /// first. `Some(how many pieces)` when something came apart.
+    /// first. `Some(the pieces)` when something came apart, for the caller to put away.
     pub fn pull_apart_by_hand(
         &mut self,
         fresh: impl Fn(crate::world::ItemType) -> Option<crate::world::nutrition::FoodData>,
-    ) -> Option<u32> {
+    ) -> Option<InventoryItem> {
         if !self.could_pull_apart_by_hand() {
             return None;
         }
@@ -5764,8 +5764,11 @@ impl Agent {
             made.food_data = fresh(as_food);
         }
         self.inventory.remove_item(working.to, working.how_much);
-        self.inventory.add_item(made);
-        Some(pieces)
+        // Handed back rather than put in the pack: the pieces can weigh more
+        // than the whole, and what will not go in has to be laid down
+        // somewhere, which takes the world. It used to be a bare `add_item`
+        // here, and what it refused was gone (#493).
+        Some(made)
     }
 
     /// Whether supper would have to come out of a whole fish or joint by hand:
