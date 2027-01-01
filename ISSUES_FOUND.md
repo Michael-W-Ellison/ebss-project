@@ -36526,3 +36526,109 @@ Store counters, summed over the 80 runs:
 **So.** Food no longer vanishes when the pack is full. The change left
 births, deaths and food put by much as they were, but about half as
 many hides came in, and camps moved more often. Neither was traced.
+
+### 495. Trace: why fewer hides came in after #494
+
+**Why.** #494 found that skins off carcasses fell by 44% (9,165 → 5,130
+over 80 runs), and that meat left on kills and fur garment-days fell with
+them. This traces why.
+
+**How.** Probes on #485 (8c2c6b2) and #494 (bf378b0), same 16 world-draws as
+#491–#493, 720 days, with farming. Both years are counted in full, not a
+window. Two passes. The first counts every hunt or fight chosen, by the
+rule that chose it and the place in the code. It also counts what came of
+each, the gates on a hunt in the food, meat and skins wants, every carcass
+butchered (by caller and species), and the animals alive at each year's
+end. The second adds:
+- every ask of the hunting want, with whether the person wanted a hunt for
+  skins and whether they craved meat
+- once a day, how many living people past infancy craved meat
+- every meal of meat, by item, and whether the eater was craving
+- what was offered to a full pack through `into_the_pack_or_on_the_ground`
+  and what was laid down, by caller and item
+
+In both passes all 32 runs match their measurement runs on the day-720
+counts, field crop fallen, put by at the end, meat left on kills and the
+skin counts (160 of 160). Figures are summed over the 16; "up" and "down"
+count worlds; t is the paired t.
+
+What came down:
+
+| | #485 | #494 | up | down | t |
+|---|---|---|---|---|---|
+| carcasses butchered | 204 | 121 | 2 | 12 | −3.33 |
+| ...from a hunt (getting.rs) | 196 | 117 | | | |
+| ...from a fight (fighting.rs) | 8 | 4 | | | |
+| skins off them | 1,804 | 900 | 2 | 14 | −3.91 |
+| wild animals alive at year end (both years) | 1,327,683 | 1,353,666 | 6 | 10 | +0.74 |
+
+No kept beast was slaughtered in either. Game did not run short.
+
+Hunts chosen, by what chose them:
+
+| | #485 | #494 |
+|---|---|---|
+| Preparedness, a hunt for the store (store.rs) | 773 | 701 |
+| Curiosity, a way tried (afforded.rs) | 1,006 | 181 |
+| Hunger, the meat want (quarry.rs, `going_after_meat`) | 541 | 206 |
+| Hunger, the skins want (quarry.rs, `going_after_skins`) | 210 | 134 |
+| all hunts and fights | 2,582 | 1,243 |
+
+- **Hunger's meat want** fell in 15 of 16 worlds (t −5.22).
+- **Curiosity's hunts** came from five scattered worlds. 645 and 90 of all
+  hunts ended "Cannot hunt somebody's kept beast", which fits these hunts
+  being at kept beasts, but results were not split by what chose the hunt.
+  The smooth worlds had none.
+- **How hunts went** did not change much: misses, wounds and kills fell
+  roughly in step with the hunts.
+
+**Meat craving.** The hunting want (`hunting_action`, quarry.rs) sends
+somebody after meat only if they crave it: a week since they last ate meat
+(`craves_meat`, agent.rs). Meat portions and strips, raw or kept, count as
+meat; fish does not.
+
+| | #485 | #494 | up | down | t |
+|---|---|---|---|---|---|
+| person-days craving meat | 71,334 | 52,517 | 1 | 15 | −5.20 |
+| person-days not craving | 66,906 | 85,723 | 15 | 1 | +5.20 |
+| asks of the hunting want, craving | 488,694 | 324,097 | 2 | 14 | −5.44 |
+| meals of meat | 59,479 | 92,821 | 14 | 2 | +5.17 |
+| ...cooked meat portions | 27,729 | 48,542 | | | |
+| ...dried meat portions | 10,673 | 15,342 | | | |
+| ...stewed meat portions | 4,165 | 7,339 | | | |
+| ...raw meat portions | 14,061 | 14,839 | | | |
+| ...strips, all kinds | 2,851 | 6,759 | | | |
+| meals of meat while craving | 4,481 | 3,931 | 2 | 14 | −3.24 |
+
+Every meal of meat came from the pack in both (the counter for flesh
+eaten where it lay saw none).
+
+**What was laid down** instead of lost (only #494 has these callers):
+- **Cutting up** (`working`, looking.rs): 766,737 items offered; 410,823
+  laid down. Of those, 199,098 were fish portions, 182,429 meat portions,
+  17,448 fish strips and 9,590 meat strips.
+- **Cooking** (eating.rs): 212,053 offered; 34 laid down.
+- **Tearing apart by hand** (eating.rs): 64,159 offered; 10,569 laid down,
+  all fish portions.
+
+Cooking turns went from 29,685 to 43,666 (first pass). Under #485 a cooked
+batch that would not go back in the pack failed after the raw food was
+taken out. Which of the extra cooked meat meals are batches #485 lost was
+not traced. Whether the laid-down portions were picked up again was not
+traced either. PickUp turns rose from 67,542 to 70,526.
+
+**Cold.** Chilly person-days did not change: 121,108 → 122,487 over the 80
+measurement runs (t +0.53). Fur garment-days fell 41,288 → 21,740 and all
+dressed person-days fell 144,063 → 128,707 (t −2.68). Linen was 65,388 →
+69,369 (t +0.96).
+
+- Not traced: what became of the 410,823 items laid down by cutting up
+  (picked up, eaten, rotted); why so much more is cut up than fits; results
+  split by what chose the hunt; why camps moved more (#494).
+
+**So.** Under #494, people ate meat about half as often again (59,479 →
+92,821 meals). Cooked meat portions made up 20,813 of the rise. So fewer went a
+week without meat (craving person-days down 26%). Hunger sends people after
+game only when they crave meat, so hunger's hunts fell from 541 to 206,
+kills from 196 to 117, and skins by half. Game was as plentiful as before,
+and nobody was colder for it.
