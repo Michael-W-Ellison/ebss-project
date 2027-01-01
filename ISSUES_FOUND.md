@@ -36631,4 +36631,4 @@ dressed person-days fell 144,063 → 128,707 (t −2.68). Linen was 65,388 →
 week without meat (craving person-days down 26%). Hunger sends people after
 game only when they crave meat, so hunger's hunts fell from 541 to 206,
 kills from 196 to 117, and skins by half. Game was as plentiful as before,
-and nobody was colder for it.
+and chilly person-days did not change.
