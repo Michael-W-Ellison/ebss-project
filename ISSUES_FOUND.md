@@ -36723,4 +36723,4 @@ into the pack, 4,742 put back, 4 lost.
 the spot, but 96% of it rots on the ground instead; 1.2% is picked up
 again. Most of it is fish and meat portions cut while hungry. A quarter of
 a million more units are put down one at a time by people finding out what
-becomes of food left out. Those rot too, by design of the experiment.
+becomes of food left out. Those rot too.
