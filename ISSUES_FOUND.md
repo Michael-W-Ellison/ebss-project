@@ -36632,3 +36632,95 @@ week without meat (craving person-days down 26%). Hunger sends people after
 game only when they crave meat, so hunger's hunts fell from 541 to 206,
 kills from 196 to 117, and skins by half. Game was as plentiful as before,
 and chilly person-days did not change.
+
+### 496. Trace: what becomes of food laid down under #494
+
+A probe followed every piece of food put into `world.dropped` under #494
+(bf378b0) on the 16 trace world-draws, 720 days each. It counted what laid
+it down and what the person's turn was doing, every pick-up and whether the
+pack took it, everything that rotted and by which rule, what dried in the
+sun, and what was still lying at each year's end. All counts are units of
+food, not stacks. The 80 check lines (`BD D0720`, `STORE field_crop_fallen`,
+`STORE put_by_at_the_end`, `STORE meat_left_on_kills`, `STORE skins_`)
+match the #494 measurement runs, so the probe did not change the runs.
+
+**What laid food down** (695,650 units over both years):
+
+| caller | units | mostly while |
+|---|---|---|
+| cutting up, looking.rs `working` | 409,127 | Hunger 379,809; Preparedness 26,638 |
+| the PutDown experiment, keeping.rs `putting_down` | 246,056 | Curiosity, all of it |
+| making room to gather, getting.rs | 18,553 | Curiosity 6,771; hungry, eat or store 6,410 |
+| put back after a pick-up found no room, keeping.rs | 10,922 | Utility 4,742; Preparedness 3,282; Curiosity 2,898 |
+| tearing apart by hand, eating.rs | 10,569 | Hunger 8,916 |
+| noticing.rs, outside a turn | 389 | |
+| cooking, eating.rs | 34 | |
+
+Cutting laid 199,098 fish portions, 182,429 meat portions, 17,448 fish
+strips, 9,590 meat strips, 373 nutmeal and 189 flour. (#495 counted 410,823
+items from the same line; this probe counts food only.) The PutDown
+experiment laid fish 33,268, legumes 27,462, meat 21,735, roots 18,752,
+fish portions 17,835, dried legumes 16,550 and meat portions 15,570, then
+smaller amounts of every other food.
+
+**What became of it:**
+
+| fate | units |
+|---|---|
+| picked up into the pack | 8,050 |
+| picked up, no room, put back (counted again as laid above) | 10,922 |
+| picked up, refused by the pack, lost | 42 |
+| rotted, gone off | 480,664 |
+| rotted, lain too long | 188,038 |
+| still lying at the end of year 2 | 8,092 |
+
+In minus out is −158 over the two years (695,650 laid; 695,808 picked up,
+rotted or still lying). Where that small difference comes from was not
+traced. By year: year 1 laid 323,967, rotted 306,504, left 8,603 lying at
+its end; year 2 laid 371,683, rotted 362,198, left 8,092 lying.
+
+So 96% of the food laid down rotted where it lay. Leaving out the 10,922
+put back, 684,728 units went down fresh and 8,050 came back into a pack
+(1.2%).
+
+Portions, from all callers:
+- **Fish portions**: 229,706 laid; 590 into a pack; 1,601 put back;
+  225,960 rotted (218,063 gone off); 9,191 dried in the sun.
+- **Meat portions**: 202,832 laid; 808 into a pack; 4,720 put back;
+  196,791 rotted (144,967 gone off, 51,824 lain too long); 53,475 dried in
+  the sun.
+
+Drying in the sun happened to 110,228 units in all: meat portions 53,475,
+roots 14,146, fish strips 13,183, fish portions 9,191, meat strips 8,791,
+grain 6,349, other food 4,946 and greens 147. Dried food goes on lying and
+is counted in the rot and pick-up figures under its dried name.
+
+Pick-ups by drive: Preparedness 4,303 into the pack, 3,282 put back, 35
+lost. Curiosity 3,621 into the pack, 2,898 put back, 3 lost. Utility 126
+into the pack, 4,742 put back, 4 lost.
+
+**From the code** (read, not measured):
+- Cutting weighs more than the whole. A caught fish is made at 0.8 a unit
+  (getting.rs). Every portion or strip is made at 1.0 a unit
+  (`new_with_weight(makes, came_off, 1.0)`, looking.rs). One fish gives
+  2 portions, times up to 2 for a practised hand and up to 2 for a good
+  tool: 2 to 8 units, 2.0 to 8.0 in weight. One meat gives 3 to 12. Each
+  portion gets food data for the whole food type
+  (`create_food_data(Fish)` or `(Meat)`). Whether eating scales that by
+  portion size (`nutrition::Piece`) was not checked.
+- The PutDown experiment lays down one unit at a time when the person has
+  more than 2 of a food. They are not already watching a piece of it. They
+  have tried it fewer than 20 times (`ENOUGH_TIMES_TO_HAVE_A_VIEW`).
+- A pick-up from the ground checks weight only, then calls
+  `inventory.add_item` and ignores its result. When the pack has no slot
+  for a new kind of item, the food is gone: 42 units over the 16 runs.
+
+- Not traced: why the Hunger drive cuts up so much more than the pack can
+  take; whether any of the laid-down food was eaten where it lay (#495 saw
+  no meat eaten that way); what the PutDown experiments taught; camp moves.
+
+**So.** Under #494, cut-up food that will not fit is no longer destroyed on
+the spot, but 96% of it rots on the ground instead; 1.2% is picked up
+again. Most of it is fish and meat portions cut while hungry. A quarter of
+a million more units are put down one at a time by people finding out what
+becomes of food left out. Those rot too, by design of the experiment.
