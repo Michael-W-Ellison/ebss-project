@@ -36746,17 +36746,17 @@ They made 657,344 portions (fish 356,814, meat 300,530). The pack took
 | none kept, pack had no weight to spare | 8,057 |
 | none kept, no free slot | 2 |
 
-Most fish cuts gave 5 portions (44,832 of 71,818); most meat cuts gave 7 or
-8 (27,028 of 37,527). Of the cuts that kept only some, 45,515 had room for
+Most fish cuts gave 5 portions (44,832 of 70,818); most meat cuts gave 7 or
+8 (27,028 of 38,527). Of the cuts that kept only some, 45,515 had room for
 between 1 and 2 portions, and 54,069 had the pack 90–97% full. Where
 anything was laid, packs held on average 39.1 of 41.1 weight. The heaviest
 things in them were wood (6.8 a pack), fish portions already carried (4.2),
 whole meat (2.5), whole fish (2.5), a fishing net (2.4), a bow (2.0), a hand
 axe (1.7) and meat portions already carried (1.6).
 
-43,164 hungry cuts (39%) came 12 to 48 minutes after the same person's last
+43,470 hungry cuts (40%) came 12 to 48 minutes after the same person's last
 cut, which is their next or second chance to decide (a decision comes every
-30 minutes). 31,296 were made standing where 5 or more portions of the same
+30 minutes). 47,783 were made standing where 5 or more portions of the same
 kind already lay.
 
 **Who cut.** The second pass recorded the person's state at each cut:
