@@ -314,10 +314,19 @@ fn a_grudge_reaches_the_bond_from_across_the_map() {
 /// eighty-three, and six worlds make all of them coming up empty about one
 /// chance in two hundred. Each world is built on its own thread, so asking
 /// twice as many costs no more time.
+///
+/// **Sixteen, and why it went red at six (#498).** Measured on 48 seeded
+/// worlds a side, somebody was named rival or enemy by turn four thousand in
+/// 17 worlds before #498 and 14 after, and somebody had a soured bond in 31
+/// and 24. Neither difference is more than chance (Fisher's exact test,
+/// p = 0.66 and p = 0.22). At those rates six worlds all come up with nobody
+/// named about one time in fourteen before #498 and one in eight after, not
+/// one in two hundred, and the six here fell that way after #498. Sixteen
+/// make it about one in 250.
 #[test]
 fn a_settlement_ends_up_with_enemies_in_it() {
     let worlds: Vec<(usize, usize)> = std::thread::scope(|scope| {
-        let built: Vec<_> = (0..6u64)
+        let built: Vec<_> = (0..16u64)
             .map(|seed| {
                 scope.spawn(move || {
                     crate::core::dice::seed(seed);
@@ -365,7 +374,7 @@ fn a_settlement_ends_up_with_enemies_in_it() {
 
     assert!(
         soured > 0,
-        "in four thousand turns, in one of six settlements, somebody should \
+        "in four thousand turns, in one of sixteen settlements, somebody should \
          have fallen out with somebody"
     );
     assert!(

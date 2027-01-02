@@ -382,3 +382,104 @@ fn what_is_already_dried_is_not_put_back_on_the_fire() {
         "only raw food goes on a fire"
     );
 }
+
+// --------------------------------------------------------------------------
+// A raw joint somebody will not eat raw (#498)
+// --------------------------------------------------------------------------
+
+/// Somebody raw flesh has laid up twice, with a knife, whole fish, and raw
+/// fish portions already cut.
+fn wary_with_fish_and_portions(portions: u32) -> Simulation {
+    let mut simulation = one_person();
+    let agent = &mut simulation.population.agents[0];
+    give_them_a_knife(agent);
+    agent.inventory.max_weight = 500.0;
+    agent
+        .times_laid_up
+        .insert(Agent::OFF_RAW_FLESH.to_string(), 2);
+    agent.inventory.add_item(a_meal(ItemType::Fish, "fish", 6));
+    if portions > 0 {
+        agent
+            .inventory
+            .add_item(a_meal(ItemType::Fish, "fishportions", portions));
+    }
+    simulation
+}
+
+/// The raw joints are not supper to this one, so the check that stops a man
+/// with a joint in his hand quartering the rest of the deer found nothing -
+/// and the next fish got cut. Under #494, over half of all hungry cuts were
+/// made like this, and most of what came off was laid down to rot (#497).
+#[test]
+fn nobody_cuts_another_fish_while_raw_portions_wait_on_a_fire() {
+    let simulation = wary_with_fish_and_portions(4);
+    let agent = &simulation.population.agents[0];
+
+    assert_eq!(agent.find_best_food_to_eat(), None, "the raw portions are refused");
+    assert!(agent.a_joint_waiting_on_a_fire());
+    assert!(
+        agent.what_flesh_i_should_cut_up().is_none(),
+        "what is already cut wants a fire, not another fish cut"
+    );
+}
+
+/// With nothing cut, the same person still cuts: this is about what is
+/// already in the pack, not about raw flesh.
+#[test]
+fn with_nothing_cut_the_wary_still_cut() {
+    let simulation = wary_with_fish_and_portions(0);
+    let agent = &simulation.population.agents[0];
+
+    assert!(!agent.a_joint_waiting_on_a_fire());
+    assert!(agent.what_flesh_i_should_cut_up().is_some());
+}
+
+/// Portions that have gone off are not waiting on anything.
+#[test]
+fn rotten_portions_do_not_stop_the_cut() {
+    let mut simulation = wary_with_fish_and_portions(0);
+    let agent = &mut simulation.population.agents[0];
+    let mut gone_off = a_meal(ItemType::Fish, "fishportions", 4);
+    if let Some(food) = gone_off.food_data.as_mut() {
+        food.freshness = 0.0;
+    }
+    agent.inventory.add_item(gone_off);
+
+    assert!(!agent.a_joint_waiting_on_a_fire());
+    assert!(agent.what_flesh_i_should_cut_up().is_some());
+}
+
+/// And cooked portions are supper, so they stop the cut the old way.
+#[test]
+fn a_cooked_joint_is_not_waiting_on_a_fire() {
+    let mut simulation = wary_with_fish_and_portions(0);
+    let agent = &mut simulation.population.agents[0];
+    let mut cooked = a_meal(ItemType::Fish, "fishportions", 2);
+    if let Some(food) = cooked.food_data.as_mut() {
+        food.preparation = PreparationState::Cooked;
+    }
+    agent.inventory.add_item(cooked);
+
+    assert!(!agent.a_joint_waiting_on_a_fire());
+    assert!(agent.what_flesh_i_should_cut_up().is_none());
+}
+
+/// End to end in the chooser: with wood in the pack and no fire, the hungry
+/// one lights a fire for the portions rather than cutting the next fish.
+#[test]
+fn the_wary_light_a_fire_for_what_they_have_cut() {
+    use crate::environment::Action;
+
+    let mut simulation = wary_with_fish_and_portions(4);
+    simulation.population.agents[0]
+        .inventory
+        .add_item(InventoryItem::new_with_weight("wood".to_string(), 40, 2.0));
+
+    let agent = &simulation.population.agents[0];
+    let chosen = simulation.food_action(agent, agent.state.position, false);
+
+    assert!(
+        matches!(chosen, Some(Action::LightFire)),
+        "a fire for the portions already cut, not another fish: {chosen:?}"
+    );
+}

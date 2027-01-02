@@ -744,7 +744,10 @@ fn a_fixed_world_rolls_a_recorded_number_of_times_over_a_whole_year() {
     // Down 2.4% to 918,885 for #494: food cut up, torn apart or cooked that
     // will not fit in the pack is laid on the ground rather than lost, and a
     // speared fish that will not fit goes back in the water.
-    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 918_885;
+    // Up 2.1% to 938,534 for #498: a hungry person holding raw portions
+    // they will not eat raw does not cut up another whole fish or joint, and
+    // goes on to cook or light a fire for what is already cut.
+    const WHAT_SEED_0_ROLLS_IN_A_YEAR: u64 = 938_534;
 
     let a_year = crate::environment::seasons::PLANNING_PERIODS_PER_YEAR as usize;
     let (_, rolled) = a_world_from(0, a_year);

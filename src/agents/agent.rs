@@ -5692,6 +5692,20 @@ impl Agent {
             return None;
         }
 
+        // Nor with a joint already cut that is waiting on a fire. Somebody
+        // raw flesh has laid up twice will not eat a raw joint, so the check
+        // above finds nothing in a pack full of them - and the next fish got
+        // cut, and the next. Measured under #494, 96% of hungry cuts were by
+        // such people, over half of them already holding raw portions of the
+        // same kind, and the next thing they chose after one of those cuts was
+        // another cut more than half the time. Their packs were nine-tenths
+        // full, so most of what came off was laid down and rotted (#496,
+        // #497). What is already cut wants cooking, and `food_action` gets to
+        // cooking and lighting a fire only once this step has nothing to do.
+        if self.a_joint_waiting_on_a_fire() {
+            return None;
+        }
+
         // And only with something to do it with. `cut` wants an edge, and the
         // matrix enforces that before the action runs - so choosing this
         // without one spends the turn and comes straight back refused, which
@@ -5705,6 +5719,26 @@ impl Agent {
 
         self.whole_flesh_that_comes_apart()
             .map(|working| (working.verb.to_string(), working.to.to_string()))
+    }
+
+    /// Flesh in the pack that has already been cut, is still raw and still
+    /// sound: a joint or a strip that is one fire away from supper.
+    pub fn a_joint_waiting_on_a_fire(&self) -> bool {
+        use crate::world::nutrition::{Piece, PreparationState};
+
+        self.inventory
+            .items
+            .iter()
+            .filter(|(_, item)| item.quantity > 0)
+            .filter(|(id, _)| matches!(Piece::of(id), Piece::Portion | Piece::Strip))
+            .filter(|(id, _)| Piece::is_it_flesh(id))
+            .any(|(_, item)| {
+                item.food_data.as_ref().is_some_and(|food| {
+                    food.preparation == PreparationState::Raw
+                        && !food.is_spoiled()
+                        && !food.is_harmful()
+                })
+            })
     }
 
     /// A whole fish or joint in the pack, sound, and how it comes apart.
