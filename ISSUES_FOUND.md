@@ -36811,3 +36811,89 @@ they chose was another cut more than half the time (33,163 of 59,452), and
 cooking or lighting a fire 2.3% of the time. Their packs were already 90%
 full, so most of what came off was laid down, and #496 found nearly all of
 that rots.
+
+### 498. Fix: a raw joint waiting on a fire stops the next hungry cut
+
+**Why.** #497 found that 59,452 hungry cuts were made by people who held
+raw portions they would not eat raw (made ill by raw flesh twice), mostly
+with no lit fire in reach. After such a cut they chose another cut 56% of
+the time, and cooking or lighting a fire 2.3% of the time.
+
+**What changed.** `what_flesh_i_should_cut_up` (agent.rs) now returns
+nothing when the person already holds a raw portion or strip of meat or
+fish that has not gone off and is not harmful
+(`a_joint_waiting_on_a_fire`). The hunger order in `food_action` then
+goes on to cooking, or to lighting a fire when they carry the wood for
+one.
+
+**Tests.** Five new ones in portion_tests.rs: no second cut while raw
+portions wait; with nothing cut, the wary still cut; rotten portions do
+not stop the cut; cooked portions do not stop it; and the wary with wood
+and no fire light one for what they have cut. Seed 0 over a year rolls
+918,885 → 938,534 dice (+2.1%), recorded in repeatable_tests.rs.
+
+`a_settlement_ends_up_with_enemies_in_it` failed after the fix: none of
+its six worlds named anyone a rival or enemy. Over 48 worlds, before
+against after, named worlds went 17 → 14 (Fisher p = 0.66) and worlds
+with a soured bond 31 → 24 (p = 0.22). So the drop is within chance, and
+six worlds had a 1-in-14 chance of all coming up empty even before the
+fix. The test now uses sixteen worlds (about 1 in 250 by chance). The
+reasoning is in the test's doc comment. That test and both repeatable
+tests pass; the full suite was not rerun after these two test edits.
+
+**Measured.** 80 runs (24 smooth and 16 scattered seeds, two world-draws
+each), 720 days, with farming, against #494. Paired by run; "up" and
+"down" count runs; t is the paired t.
+
+| | #494 | #498 | t |
+|---|---|---|---|
+| births | 396 | 386 | +0.15 and −1.07 (the two world-draws) |
+| deaths | 1 | 2 | |
+| hunger deaths | 0 | 0 | |
+| alive at day 720 | 1,355 | 1,344 | +0.15 and −1.16 |
+| camp moves | 141 | 99 | −1.62 and −1.08 |
+
+Store counters, summed over the 80 runs:
+
+| | #494 | #498 | up | down | t |
+|---|---|---|---|---|---|
+| put by at the end | 1,515,944 | 1,478,470 | 33 | 47 | −1.03 |
+| in granaries at the end | 74,570 | 76,210 | 36 | 42 | +0.18 |
+| rotted in stores | 127,990 | 95,827 | 18 | 62 | −5.57 |
+| stores found short | 34,033 | 38,403 | 42 | 38 | +1.89 |
+| field crop brought in | 1,447,906 | 1,197,718 | 26 | 50 | −2.74 |
+| field crop fallen | 288,811 | 223,002 | 24 | 52 | −2.57 |
+| fields at the end | 5,361 | 4,403 | 25 | 51 | −2.91 |
+| staple fields sown | 972 | 402 | 19 | 40 | −2.45 |
+| crops ripened full | 22,422 | 17,558 | 29 | 47 | −3.05 |
+| farmsteads at the end | 534 | 483 | 22 | 35 | −2.16 |
+| meat left on kills (joints) | 4,608 | 7,011 | 60 | 20 | +4.69 |
+| meat the crows had (joints) | 2,376 | 4,223 | 58 | 21 | +5.04 |
+| skins off carcasses (all kinds) | 5,130 | 8,772 | | | |
+| wood put down for hides | 1,269 | 1,885 | 53 | 24 | +3.61 |
+| carriers taken on | 663 | 1,012 | 58 | 20 | +4.10 |
+| fur garment-days | 21,740 | 31,228 | 43 | 29 | +2.14 |
+| wasting person-days | 486 | 328 | 22 | 27 | −1.34 |
+
+- Births, deaths, survivors and food put by did not change clearly.
+- Skins off carcasses rose 71%, back near the 9,165 of #485, and the
+  counters that fell with them under #494 rose again: meat left on kills,
+  meat the crows had, wood put down for hides, carriers, fur
+  garment-days. #495 found that under #494 the butchering of kills had
+  fallen; whether this fix is what brought it back was not traced.
+- Food that rotted in storage pits fell 25% (t −5.57). Why was not
+  traced.
+- Farming fell: field crop brought in −17%, fields at the end −18%,
+  staple fields sown −59%, crops ripened full −22%, farmsteads at the
+  end −10%, each with |t| above 2. Why was not traced.
+- Camp moves fell from 141 to 99, back near the 97 of #485, short of
+  clear in either world-draw.
+- Not measured: how many hungry cuts were made and how much was laid
+  down under #498 (the rotting of laid-down food is not a store counter;
+  #496 counted it with a trace probe); how often people now cook or
+  light a fire instead.
+
+**So.** People holding raw joints they will not eat raw no longer cut up
+more. Hides and the clothing made from them came back to about where
+they were before #494. But less was farmed, with fewer fields, fewer
+staple sowings and fewer farmsteads, and why is not yet known.
