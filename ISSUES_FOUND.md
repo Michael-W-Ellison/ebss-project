@@ -36724,3 +36724,90 @@ the spot, but 96% of it rots on the ground instead; 1.2% is picked up
 again. Most of it is fish and meat portions cut while hungry. A quarter of
 a million more units are put down one at a time by people finding out what
 becomes of food left out. Those rot too.
+
+### 497. Trace: why hungry people cut up more than the pack can take
+
+#496 found that cutting up whole fish and meat while hungry laid 379,809
+units on the ground under #494, nearly all of which rotted. Two probe
+passes on the 16 trace world-draws under #494 (bf378b0), 720 days each,
+looked at every cut of a whole fish or meat in `working` (looking.rs). Both
+passes match the #494 measurement runs on all 80 check lines (`BD D0720`,
+`STORE field_crop_fallen`, `STORE put_by_at_the_end`,
+`STORE meat_left_on_kills`, `STORE skins_`).
+
+**The cuts.** 109,345 of the 109,788 cuts were made under the Hunger drive.
+They made 657,344 portions (fish 356,814, meat 300,530). The pack took
+277,535 (42%) and 379,809 (58%) were laid down.
+
+| outcome of a hungry cut | cuts |
+|---|---|
+| some kept, the rest laid | 74,348 |
+| all kept | 26,938 |
+| none kept, pack had no weight to spare | 8,057 |
+| none kept, no free slot | 2 |
+
+Most fish cuts gave 5 portions (44,832 of 71,818); most meat cuts gave 7 or
+8 (27,028 of 37,527). Of the cuts that kept only some, 45,515 had room for
+between 1 and 2 portions, and 54,069 had the pack 90–97% full. Where
+anything was laid, packs held on average 39.1 of 41.1 weight. The heaviest
+things in them were wood (6.8 a pack), fish portions already carried (4.2),
+whole meat (2.5), whole fish (2.5), a fishing net (2.4), a bow (2.0), a hand
+axe (1.7) and meat portions already carried (1.6).
+
+43,164 hungry cuts (39%) came 12 to 48 minutes after the same person's last
+cut, which is their next or second chance to decide (a decision comes every
+30 minutes). 31,296 were made standing where 5 or more portions of the same
+kind already lay.
+
+**Who cut.** The second pass recorded the person's state at each cut:
+
+| at the hungry cut | cuts |
+|---|---|
+| already held raw portions of the same kind; raw flesh had made them ill | 59,452 |
+| held none; raw flesh had made them ill | 45,604 |
+| held none; raw flesh had not made them ill | 4,289 |
+
+None of the 109,345 was starving. Of the 59,452 who already held raw
+portions, 56,003 had no lit fire in reach and 3,449 did. Every one of them
+carried something worth cooking and was old enough to cook.
+
+**What they did next** (the next action chosen after the cut):
+
+| | already held raw portions | held none, ill off raw |
+|---|---|---|
+| cut another whole fish or meat | 33,163 | 12,329 |
+| eat | 6,659 | 7,205 |
+| put something down | 4,686 | 8,880 |
+| gather | 4,576 | 3,574 |
+| move | 3,309 | 4,845 |
+| light a fire | 765 | 1,226 |
+| cook | 600 | 1,324 |
+
+What was eaten after a cut was not traced.
+
+**From the code** (read, not measured):
+- `find_best_food_to_eat` skips raw flesh for anybody it has made ill twice
+  (`has_this_made_me_ill(OFF_RAW_FLESH)`), unless they are starving or
+  three days into their reserve. To such a person, raw portions in the
+  pack are not food.
+- `what_flesh_i_should_cut_up` cuts a whole fish or meat whenever
+  `find_best_food_to_eat` finds nothing. Its comment says "A man with a
+  joint in his hand does not stop to quarter the rest of the deer before he
+  eats", but a raw joint the person will not eat raw does not stop it.
+- In `food_action` the cut comes before cooking and before lighting a fire.
+  So while any whole fish or meat is left, a person who will not eat raw
+  flesh cuts again instead of cooking what they have already cut.
+
+- Not traced: what share of all people raw flesh has made ill; what the
+  people who ate after a cut ate; how often the loop ended in cooking once
+  the whole flesh ran out.
+
+**So.** Nearly every hungry cut (96%) was by somebody raw flesh had made ill
+twice. They will not eat raw portions, so the portions they carry do not
+count as food, and the cut comes ahead of cooking. Over half the hungry
+cuts were made by people already holding raw portions of the same kind,
+almost always with no lit fire in reach. After such a cut, the next thing
+they chose was another cut more than half the time (33,163 of 59,452), and
+cooking or lighting a fire 2.3% of the time. Their packs were already 90%
+full, so most of what came off was laid down, and #496 found nearly all of
+that rots.
